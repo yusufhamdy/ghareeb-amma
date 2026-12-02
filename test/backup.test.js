@@ -23,7 +23,7 @@ const keys = async () => { const { generateIdentity, identityToRecipient } = awa
 
 test("T-40: export, encrypt, decrypt, compare: byte-identical, and the plaintext is gone", async () => {
   const L = await lib(), k = await keys(), d = tmp(), from = fakeExport(path.join(d, "export")), out = path.join(d, "sealed");
-  const r = spawnSync(process.execPath, [CLI, "seal", "--from", from, "--out", out], { encoding: "utf8", env: { ...process.env, BACKUP_AGE_RECIPIENT: k.recipient } });
+  const r = spawnSync(process.execPath, [CLI, "seal", "--from", from, "--out", out], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "", BACKUP_AGE_RECIPIENT: k.recipient } });
   assert.strictEqual(r.status, 0, r.stderr);
   assert.ok(!fs.existsSync(from), "the plaintext export was deleted");
   const [name] = fs.readdirSync(out); assert.match(name, /^backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.age$/);
@@ -48,7 +48,7 @@ test("T-40: another key cannot read it, and a changed file is refused", async ()
 test("the recipient must be a public key: a private key is refused, with nothing written", async () => {
   const L = await lib(), k = await keys(), d = tmp(), from = fakeExport(path.join(d, "export")), out = path.join(d, "sealed");
   assert.throws(() => L.assertRecipient(k.identity), /public key/); assert.throws(() => L.assertRecipient(""), /public key/); assert.throws(() => L.assertRecipient(undefined), /public key/);
-  const r = spawnSync(process.execPath, [CLI, "seal", "--from", from, "--out", out], { encoding: "utf8", env: { ...process.env, BACKUP_AGE_RECIPIENT: k.identity } });
+  const r = spawnSync(process.execPath, [CLI, "seal", "--from", from, "--out", out], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "", BACKUP_AGE_RECIPIENT: k.identity } });
   assert.notStrictEqual(r.status, 0); assert.ok(!fs.existsSync(out)); assert.ok(fs.existsSync(from), "the export is kept for another try");
   assert.ok(!(r.stdout + r.stderr).includes(k.identity), "the key is not echoed");
   fs.rmSync(d, { recursive: true, force: true });
@@ -111,6 +111,6 @@ test("the rehearsal refuses without a local emulator", () => {
 
 test("the export refuses the emulator unless told, and production when told", () => {
   const f = path.join(ROOT, "scripts", "firestore-export.mjs");
-  const r = spawnSync(process.execPath, [f, "--out", path.join(os.tmpdir(), "no")], { encoding: "utf8", env: { ...process.env, FIRESTORE_EMULATOR_HOST: "127.0.0.1:1" } }); assert.strictEqual(r.status, 1); assert.match(r.stderr, /refusing/);
+  const r = spawnSync(process.execPath, [f, "--out", path.join(os.tmpdir(), "no")], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "", FIRESTORE_EMULATOR_HOST: "127.0.0.1:1" } }); assert.strictEqual(r.status, 1); assert.match(r.stderr, /refusing/);
   const e = { ...process.env }; delete e.FIRESTORE_EMULATOR_HOST; const r2 = spawnSync(process.execPath, [f, "--emulator", "--out", path.join(os.tmpdir(), "no")], { encoding: "utf8", env: e }); assert.strictEqual(r2.status, 1); assert.match(r2.stderr, /emulator/);
 });

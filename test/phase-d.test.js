@@ -254,9 +254,14 @@ test("D4: navigating between routes never fades the new page (all themes)", { ti
         { hash: "#/word/78-0", sel: "#app .acts.v3" },
         { hash: "#/challenge", sel: "#app .cg .dy" },
       ];
-      // First load on home: the first card must already be at final look.
-      const load = await cs(page, "#app .sb", ["opacity"]);
-      assert.ok(load && parseFloat(load.opacity) >= 0.98, style + "/" + mode + ": first load is not faded");
+      // First load on home: the first card must already be at final look in the first frame it exists. The app renders
+      // after its data and the QCF table (/qcf-v2.json, fetched by script) arrive, which can be after the load event,
+      // so the check waits for that first render and reads the opacity in that same frame (polling every frame).
+      const load = await page.waitForFunction(() => {
+        const el = document.querySelector("#app .sb");
+        return el ? { opacity: getComputedStyle(el).opacity } : null;
+      }, null, { polling: "raf", timeout: 20000 }).then((h) => h.jsonValue());
+      assert.ok(load && parseFloat(load.opacity) >= 0.98, style + "/" + mode + ": first load is not faded (opacity " + (load && load.opacity) + ")");
 
       for (const r of routes) {
         const samples = await sampleNav(page, r.hash, r.sel);

@@ -383,7 +383,7 @@ How they are tested:
 | `.github/workflows/ci.yml` | CI | `pull_request` (all), and push to branch `rebuild` | `changes`: a pull request that changes only `*.md` files runs no suite. `tests`: `npm test` in 4 parallel shards by test file (`scripts/ci/shard-tests.mjs`, balanced by `scripts/ci/shard-durations.json`, 2 files at a time per 2-core runner). `checks`: `npm run rules:test`, `node scripts/ci/checks.mjs`, `pwsh scripts/check-private.ps1`, `npm run client:verify`. `Verify` (the one final status): fails unless every shard and the checks passed and every test file ran exactly once on the same commit; on a Markdown-only change it runs `checks.mjs` and `check-private` instead. It then records the verified git tree as the artifact `ci-passed-tree-<tree>` (30 days). Caches: npm (setup-node), Playwright Chromium and the Firestore emulator jar, keyed on the locked versions | nothing |
 | `.github/workflows/release.yml` | Release | push to `main`, and `workflow_call` from Publish (input `sha`) | Checks the commit is the latest `origin/main`; `npm ci`; `npm test` (with Java 21 and Chromium; no deploy on any failure) unless this exact tree already passed (below); `csp-update.mjs --check`; signs in through Workload Identity; `firebase deploy --only hosting`; `node scripts/smoke-live.mjs https://ghareebalquran.com` (the home page, and the first word of the deployed `words.json` as an app route and as its static page, never a fixed word) | **Hosting only** (never rules) |
 | `.github/workflows/backup.yml` | Backup | daily cron `17 3 * * *` (03:17 UTC) and manual | Section 8 | nothing (writes the backups repo) |
-| `.github/workflows/publish.yml` | Publish | cron `*/15 * * * *` and manual, on `main`, only while `PUBLISH_ENABLED` is `true` | `check`: reads only the Firestore rev and the public challenge (REST, `ghareeb-backup`, read-only) and compares them with `public/rev.json` and `challenge.json` on `main`; the same, and the run ends. It checks out only a list of files and installs nothing, so every module `publish-plan.mjs` loads must be on that list; `test/publish-auto.test.js` runs the real command in exactly those files. `build`: `publish-plan.mjs plan`, `publish-build.mjs --publish`, then `npm test`, rules tests, CSP check, `checks.mjs`, `check-private`, the credential guard. `commit` (auto): pushes "Publish: Firestore rev N" to `main`. `deploy`: calls Release. `pr` (otherwise): opens or updates the PR from `publish/next`. `remember`: marks a failed, unchanged or PR state so it is not rebuilt every 15 minutes. Concurrency group `publish`. Manual inputs `allow_removals` and `removed_surahs` (empty for the usual run): with a count, always a PR, past the 10% ceiling, exact count required (section 4.2) | **Hosting, through Release** (an automatic publish); never Firestore |
+| `.github/workflows/publish.yml` | Publish | cron `*/15 * * * *` and manual, on `main`, only while `PUBLISH_ENABLED` is `true` | `check`: reads only the Firestore rev and the public challenge (REST, `ghareeb-backup`, read-only) and compares them with `public/rev.json` and `challenge.json` on `main`; the same, and the run ends. It checks out only a list of files and installs nothing, so every module `publish-plan.mjs` loads must be on that list; `test/publish-auto.test.js` runs the real command in exactly those files. `build`: `publish-plan.mjs plan`, `publish-build.mjs --publish`, then `npm test` (the `[timing]` tests only when the code is not proven to be a tree CI passed, below), rules tests, CSP check, `checks.mjs`, `check-private`, the credential guard. `commit` (auto): pushes "Publish: Firestore rev N" to `main`. `deploy`: calls Release. `pr` (otherwise): opens or updates the PR from `publish/next`. `remember`: marks an unchanged or PR state so it is not rebuilt every 15 minutes (never a failed one). Concurrency group `publish`. Manual inputs `allow_removals` and `removed_surahs` (empty for the usual run): with a count, always a PR, past the 10% ceiling, exact count required (section 4.2) | **Hosting, through Release** (an automatic publish); never Firestore |
 | `.github/workflows/keepalive.yml` | Keepalive | monthly cron `41 5 1 * *` (05:41 UTC on the 1st) and manual, on `main` | Re-enables Publish, Backup and itself through the GitHub API (`gh api -X PUT .../actions/workflows/<file>/enable`). A workflow the owner turned off by hand (`disabled_manually`) is left off. Permissions: `actions: write` only; no checkout, commit, data or deploy | nothing |
 
 - **CI does not run on `main`.** On `main`, Release runs the full test suite before deploying, unless the exact git
@@ -409,15 +409,31 @@ How they are tested:
   workflow. So the Publish `build` job runs the same checks first, and an automatic publish calls Release itself, which
   runs `npm test` again before deploying. `main` has no required status checks or reviews, so the `commit` job can push.
 - **Publish permissions, per job** (the workflow default is none):
-  - `check`, `build`: `contents: read`, `id-token: write` (the read-only sign-in). They can't write the repository.
+  - `check`: `contents: read`, `id-token: write` (the read-only sign-in). It can't write the repository.
+  - `build`: the same, plus `actions: read` and `pull-requests: read` to find the CI run that passed the code (the
+    `[timing]` tests, below). It can't write the repository.
   - `commit`: `contents: write` (push to `main`), `pull-requests: write` (close a publish PR it replaces). No sign-in.
   - `deploy`: `contents: read`, `id-token: write`, passed to Release, which signs in as `WIF_SERVICE_ACCOUNT`.
   - `pr`: `contents: write` (push `publish/next`), `pull-requests: write`. No sign-in.
   - `remember`: none (it saves an Actions cache entry).
 - **The credential never reaches the tests:** the `build` job deletes it and sets the three variables to empty before
   any test, and the step "No Google credential is left" fails the job otherwise. The planned data file is deleted too.
-- **Not rebuilt every 15 minutes:** a run that fails, finds nothing to publish or opens a PR saves a cache entry named
+- **Not rebuilt every 15 minutes:** a run that finds nothing to publish or opens a PR saves a cache entry named
   `publish-seen-<rev>-<challenge hash>-<main commit>`. Scheduled runs skip that state; a manual run ignores it.
+  **A failed run saves none:** the next scheduled run builds the same state again, and each failure e-mails again.
+  (Until December 2026 a failed state was marked too, so one flaky test left an admin save unpublished until the next
+  save.)
+- **Timing tests in a data-only publish.** Tests that measure time or main-thread work (a CPU-throttled run, long
+  tasks, Total Blocking Time, "within N ms") are declared with `timingTest()` from `scripts/ci/timing.cjs`, which tags
+  their names `[timing]`; `test/timing-tag.test.js` fails if such a test uses plain `test()`. They measure the code, not
+  the data, so the Publish `build` job skips them (`SKIP_TIMING_TESTS=1` for `npm test` only) when it proves the code
+  already passed them: C, the last commit on `main` that is not an automatic publish ("Publish: Firestore rev N" by
+  `github-actions[bot]`), has a passing CI run of the pull request merged into it that recorded C's tree (the check
+  Release makes), and nothing but the data the build writes (`words.json`, `challenge.json`, `rev.json`,
+  `sitemap.xml`, `.sitemap-dates.json`, the word, surah and share-image files, the Arabic baseline) differs between C
+  and the tree being published. Anything else (a changed `index.html` or `firebase.json`, an expired artifact, an API
+  error) runs them. Every other test and check always runs; CI and Release always run the `[timing]` tests. The step
+  summary says which case it was.
 - **Failure e-mails:** GitHub e-mails a scheduled workflow's failures to the person who last changed its schedule.
 - **Scheduled workflows are kept on (Keepalive).** In a public repository GitHub turns off scheduled workflows after
   60 days without repository activity, which would stop Publish and Backup without any error. Keepalive runs monthly
@@ -529,6 +545,12 @@ case by case, and a manual run with an exact count past the ceiling),
 `backup-rehearsal-emulator.test.js` (T-41), and the browser part of `public-isolation.test.js`. Each runs a script from
 `scripts/checks/` inside `firebase emulators:exec`; `scripts/checks/README.md` describes each one.
 
+**No test data in a run's summary:** a check that starts `publish-build.mjs`, `publish-plan.mjs` or `backup.mjs`
+passes it `CHILD_ENV`, the environment with `GITHUB_STEP_SUMMARY` and `GITHUB_OUTPUT` empty, so a deliberate test edit
+(such as `publish-emulator.mjs` adding a letter to ayah 100:1) never shows in the real Publish or CI summary or outputs
+(`test/publish-reliability.test.js`). Until December 2026 every Publish summary listed that edit as
+"al-adiyat-1 ayah 100:1 ... Hafs v22"; the published data always matched (73 of 73 ayat).
+
 **Vendored Firebase SDK:** the admin checks serve the admin's SDK from `scripts/checks/vendor/firebasejs-10.14.1/`
 (`firebase-app.js`, `firebase-auth.js`, `firebase-firestore.js`; byte-identical to gstatic's 10.14.1 and to the
 `firebase@10.14.1` npm package, Apache-2.0). `scripts/checks/firebase-sdk-local.mjs` checks each file against its
@@ -564,6 +586,12 @@ names and counts.
 - `test/admin-v2.test.js` A11Y-4 waits up to 10 s for the file picker (raised from 3 s in `c67dad8`).
 - `test/phase-h.test.js` H1 once failed only because the emulator exited with an error on shutdown, after the check
   itself passed.
+- The `[timing]` tests (section 7) depend on the runner's speed: `phase-j.test.js` K4 failed a Publish with a day
+  median TBT of 345 ms (runs 347/345/47). A data-only Publish skips them once CI has passed the code.
+- `test/phase-d.test.js` D4 read the home's first card at the `load` event, but the app renders after its data and the
+  QCF table (`/qcf-v2.json`, fetched by script) arrive, which can be later on a slow runner; it failed two Publish runs
+  with "first load is not faded" when the card did not exist yet. It now waits for the first render and reads that
+  frame. Not a timing test; it runs everywhere.
 - CI runners sometimes fail to reach Google hosts (network timeout). Re-run the failed job once; if it fails again,
   investigate.
 
@@ -637,8 +665,8 @@ sources, headwords or the word list yourself (section 11).**
      PR (step 3) and never publishes by itself; a count that does not match exactly fails;
    - a test failure means the data would break the site.
 
-   The same state is not tried again by the schedule. Fix the data in the admin (a new save starts over), or run
-   Publish by hand (Actions > Publish > Run workflow, on `main`) to retry after a passing fix to `main` or a flaky test.
+   The schedule builds the same state again every 15 minutes (each failure e-mails), so a fix to `main` or a flaky
+   test needs nothing more; to stop the e-mails for a data problem, fix the data in the admin (a new save starts over).
 
 **To publish right away:** Actions > Publish > Run workflow, on `main`, with `allow_removals` left empty.
 

@@ -16,7 +16,10 @@ const PROJECT = "demo-ghareeb"; process.env.GCLOUD_PROJECT = PROJECT;
 const admin = require("firebase-admin"); admin.initializeApp({ projectId: PROJECT }); const db = admin.firestore(), { Timestamp } = admin.firestore;
 let fail = 0, passed = 0; const check = (id, ok, x) => { console.log((ok ? "PASS  " : "FAIL  ") + id + (!ok && x !== undefined ? "  " + JSON.stringify(x) : "")); if (ok) passed++; else fail++; };
 const clear = async () => { for (const c of await db.listCollections()) await db.recursiveDelete(c); };
-const run = (args, env) => spawnSync(process.execPath, args, { cwd: REPO, encoding: "utf8", env: { ...process.env, ...env } });
+// A child's environment without the GitHub Actions step summary and output files: run inside a workflow step (npm test
+// in Publish or CI), a command must not write this check's test data into the real run's summary or outputs.
+const CHILD_ENV = { ...process.env, GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "" };
+const run = (args, env) => spawnSync(process.execPath, args, { cwd: REPO, encoding: "utf8", env: { ...CHILD_ENV, ...env } });
 const sortK = (v) => v && typeof v.toMillis === "function" ? { ts: v.toMillis(), n: v.nanoseconds } : Array.isArray(v) ? v.map(sortK) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortK(v[k])])) : v;
 const dump = async () => { const o = {}; for (const c of await db.listCollections()) for (const d of (await c.get()).docs) o[c.id + "/" + d.id] = JSON.stringify(sortK(d.data())); return o; };
 
