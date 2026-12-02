@@ -1,6 +1,6 @@
 {
- "startDate": "2026-11-21",
- "releasedUpTo": 6,
+ "startDate": "2026-11-22",
+ "releasedUpTo": 11,
  "days": [
   {
    "d": 1,
@@ -171,7 +171,10 @@
      "اثقالها"
     ]
    ],
-   "reel": ""
+   "reel": "",
+   "reelIg": "https://www.instagram.com/reel/DgYNpRazECu/",
+   "reelTt": "https://www.tiktok.com/@yusuf.hamdy/video/7713749482931768594",
+   "reelYt": "https://youtube.com/shorts/6ZJ_Z44boWE"
   },
   {
    "d": 11,
@@ -181,7 +184,10 @@
      "منفكين"
     ]
    ],
-   "reel": ""
+   "reel": "",
+   "reelIg": "https://www.instagram.com/reel/DgaycaHh4MP/",
+   "reelTt": "https://www.tiktok.com/@yusuf.hamdy/video/7714402840617225492",
+   "reelYt": "https://youtube.com/shorts/wUGOa3gNcjA"
   },
   {
    "d": 12,

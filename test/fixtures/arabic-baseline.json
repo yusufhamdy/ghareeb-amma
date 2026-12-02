@@ -1,8 +1,8 @@
 {
  "meta": {
   "version": 2,
-  "generatedAtUtc": "2026-11-30T00:02:48.466Z",
-  "headCommit": "0077759603b991001e412f76abd1c58ebf212710",
+  "generatedAtUtc": "2026-12-02T04:47:24.257Z",
+  "headCommit": "21bdeada7b0c7093c6252f0ee4a5baacab78d14a",
   "method": "sha256 of every JSON leaf (fields) or of the raw bytes (hashes); committed files only; no normalization"
  },
  "fields": {
@@ -667,10 +667,16 @@
    ".days[8].w[5][1]": "f2f5013652c48124b1a910f9e488586097a45219606f5d9cb8f27728d4da1506",
    ".days[9].d": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
    ".days[9].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[9].reelIg": "3ab13425eb65e4d3c6b41a471e2fce0374802002f733b767464d40a1f2c216b8",
+   ".days[9].reelTt": "03eba5783fdd43751f7a732ec79a8a99a296a48b0edf44003625627098a64510",
+   ".days[9].reelYt": "a57b0668337d47e5ebb7c174d1bab169ebfa2e7d254cd2d8c34f18e39c9234ac",
    ".days[9].w[0][0]": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
    ".days[9].w[0][1]": "f779ea08dc4f2303ac63bde647d279ebcddd2cf2080bcebf328730b7c7c60be3",
    ".days[10].d": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
    ".days[10].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[10].reelIg": "69d5cb1a3617e01c42366f0fe4428ae1b9256299442096cc34902e73264c84a9",
+   ".days[10].reelTt": "da8b90eb84bbbc772ee5d06f24985a02cca04f0e767fbdacc939bf635c4d6344",
+   ".days[10].reelYt": "8bc96f3b5d48e0c5f3c232dc632746461d8a79e3082ee3d57b65b726d8c260d8",
    ".days[10].w[0][0]": "29db0c6782dbd5000559ef4d9e953e300e2b479eed26d887ef3f92b921c06a67",
    ".days[10].w[0][1]": "48fbacba28c825c4b2396b70e5d926fb664f3569ec9038c57e156dd9b6ec274b",
    ".days[11].d": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
@@ -813,8 +819,8 @@
    ".days[29].w[1][1]": "854d197eb1cdf4174dc65a670f2121e2737d8d361c1397f154a401c0470f712c",
    ".days[29].w[2][0]": "349c41201b62db851192665c504b350ff98c6b45fb62a8a2161f78b6534d8de9",
    ".days[29].w[2][1]": "7f4ee019f82790b4532ae4cf9fa5b041f9fac2941bd1795532e1bc9fffa1add4",
-   ".releasedUpTo": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
-   ".startDate": "29c899a7eeb66757d2c487522ae381f50b2d409276b71f0e2c611b0008beb0f0"
+   ".releasedUpTo": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+   ".startDate": "0974e9ca5d11e5ffc2478070456a4335d0899cf7f33cb7239a701e58659caf91"
   }
  },
  "hashes": {
