@@ -64,7 +64,7 @@ test("the guard recognises time measurements and ignores the rest", () => {
 test("timingTest: the [timing] tag always, and a skip only when SKIP_TIMING_TESTS is 1", () => {
   assert.strictEqual(TAG, "[timing] ");
   assert.strictEqual(typeof timingTest, "function");
-  const probe = path.join(DIR, "fixtures", "timing-probe.cjs");
+  const probe = path.join(DIR, "..", "scripts", "ci", "timing-probe.cjs");
   const run = (v) => {
     const env = Object.assign({}, process.env); delete env.SKIP_TIMING_TESTS; delete env.NODE_TEST_CONTEXT;
     if (v != null) env.SKIP_TIMING_TESTS = v;
