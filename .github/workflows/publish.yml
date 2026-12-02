@@ -276,14 +276,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          set -uo pipefail
+          # GitHub runs this with bash -e: a lookup that finds nothing must not end the step, so -e is off here
+          set +e -uo pipefail
           DATA='^(public/(words\.json|challenge\.json|rev\.json|sitemap\.xml|\.sitemap-dates\.json|word/[^/]+\.html|surah/[^/]+\.html|og/word/[^/]+\.png)|test/fixtures/arabic-baseline\.json)$'
           skip=false; c=$(git rev-parse HEAD); n=0
           while [ -n "$c" ] && [ "$n" -lt 100 ] && git log -1 --format='%an|%s' "$c" | grep -Eq '^github-actions\[bot\]\|Publish: Firestore rev [0-9]+$'; do
             c=$(git rev-parse -q --verify "$c^" 2>/dev/null) || c=""; n=$((n+1))
           done
           if [ -z "$c" ] || [ "$n" -ge 100 ]; then why="no commit before the automatic publishes found"; else
-            code=$( { git diff --name-only "$c" --; git ls-files --others --exclude-standard; } | sort -u | grep -Ev "$DATA" | wc -l )
+            code=$( { git diff --name-only "$c" --; git ls-files --others --exclude-standard; } | sort -u | { grep -Ev "$DATA" || true; } | wc -l )
             if [ "$code" -ne 0 ]; then why="$code file(s) besides the published data differ from $c"; else
               tree=$(git rev-parse "$c^{tree}")
               pr=$(gh api "repos/$REPO/commits/$c/pulls" --jq '[.[]|select(.merged_at!=null and .base.ref=="main")][0]|select(.!=null)|"\(.number) \(.head.sha)"' 2>/dev/null)

@@ -58,7 +58,8 @@ function timingDecision(c) {
     const table = Object.entries(answers).map(([k, v]) => '  *"' + k + '"*) ' + "printf '%s\\n' '" + v + "';;").join("\n");
     fs.writeFileSync(path.join(bin, "gh"), "#!/usr/bin/env bash\ncase \"$2\" in\n" + table + "\n  *) exit 1;;\nesac\n", { mode: 0o755 });
     const env = Object.assign({}, process.env, { PATH: bin + path.delimiter + process.env.PATH, REPO: "owner/repo", GH_TOKEN: "x", GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: sum });
-    const r = spawnSync("bash", ["-c", step.run], { cwd: dir, encoding: "utf8", env });
+    // exactly as GitHub runs a step: bash --noprofile --norc -eo pipefail
+    const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run], { cwd: dir, encoding: "utf8", env });
     assert.strictEqual(r.status, 0, r.stderr);
     return { skip: fs.readFileSync(out, "utf8").trim() === "skip_timing=true", why: fs.readFileSync(sum, "utf8").trim() };
   } finally {
