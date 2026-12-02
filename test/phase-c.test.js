@@ -8,6 +8,7 @@
  * unavailable.
  */
 const test = require("node:test");
+const { timingTest } = require("../scripts/ci/timing.cjs");
 const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
@@ -318,7 +319,7 @@ test("F5: shade header lines get line-height >=1.5 and an 8px gap at 3 widths", 
 // ---------------------------------------------------------------------------
 // C1: roulette overlay for the draw buttons
 // ---------------------------------------------------------------------------
-test("C1: draw opens a reel overlay; skip lands on a word route; reduced-motion is quick", { timeout: 120000 }, async (t) => {
+test("C1: draw opens a reel overlay; skip lands on a word route; reduced motion skips the overlay", { timeout: 120000 }, async (t) => {
   const env = await setup(t, { set: { snd: true } });
   if (!env) return;
   try {
@@ -361,6 +362,20 @@ test("C1: draw opens a reel overlay; skip lands on a word route; reduced-motion 
     await nav(page, "#/word/78-0");
     await page.waitForSelector('#app [data-a="rnd"]', { timeout: 20000 });
     const prev2 = await page.evaluate(() => location.hash);
+    await page.click('#app [data-a="rnd"]');
+    await page.waitForFunction((p) => location.hash !== p && /^#\/word\/.+/.test(location.hash), prev2, { timeout: 3000 });
+    assert.equal(await page.$("#rou"), null, "no lingering overlay under reduced motion");
+  } finally { await rm.close(); }
+});
+
+timingTest("C1t: under reduced motion the draw resolves to the result within 500ms", { timeout: 120000 }, async (t) => {
+  const rm = await setup(t, { reducedMotion: "reduce" });
+  if (!rm) return;
+  try {
+    const page = await rm.page(1440, 900);
+    await nav(page, "#/word/78-0");
+    await page.waitForSelector('#app [data-a="rnd"]', { timeout: 20000 });
+    const prev2 = await page.evaluate(() => location.hash);
     // Time the app's own work inside the page: from the click event reaching the
     // document to the route change, so runner/CDP round trips are not counted.
     await page.evaluate(() => {
@@ -373,7 +388,6 @@ test("C1: draw opens a reel overlay; skip lands on a word route; reduced-motion 
     await page.waitForFunction(() => window.__C1.t1 != null, null, { timeout: 3000 });
     const ms = Math.round(await page.evaluate(() => window.__C1.t1 - window.__C1.t0));
     assert.ok(ms <= 500, "reduced motion resolves to the result in <=500ms (got " + ms + "ms)");
-    assert.equal(await page.$("#rou"), null, "no lingering overlay under reduced motion");
   } finally { await rm.close(); }
 });
 

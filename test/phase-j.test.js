@@ -8,6 +8,7 @@
  * ASCII-only; Arabic only as \uXXXX escapes if needed.
  */
 const test = require("node:test");
+const { timingTest } = require("../scripts/ci/timing.cjs");
 const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
@@ -166,7 +167,7 @@ test("K4: leaving a route leaves no interval, oscillator or rAF loop alive", { t
   } finally { await e.close(); }
 });
 
-test("K4: at 4x CPU no navigation over 200ms, TBT under 300ms, and a clean exit from the challenge", { timeout: 180000 }, async (t) => {
+timingTest("K4: at 4x CPU no navigation over 200ms, TBT under 300ms, and a clean exit from the challenge", { timeout: 180000 }, async (t) => {
   const e = await envOrSkip(t);
   if (!e) return;
   try {
@@ -234,7 +235,7 @@ test("K4b: the action rows only clip while the search collapses, so button shado
   } finally { await e.close(); }
 });
 
-test("K4c: a burst of typing is coalesced into one result rebuild instead of one per key", { timeout: 180000 }, async (t) => {
+timingTest("K4c: a burst of typing is coalesced into one result rebuild instead of one per key", { timeout: 180000 }, async (t) => {
   const e = await envOrSkip(t);
   if (!e) return;
   try {

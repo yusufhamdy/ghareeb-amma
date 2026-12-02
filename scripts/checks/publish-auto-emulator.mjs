@@ -62,7 +62,10 @@ async function seed({ list, rev, steps = [], challenge = chToFirestore(CH) }) {
   }
 }
 
-const node = (args) => { const r = spawnSync(process.execPath, args, { encoding: "utf8", timeout: 600000, env: process.env }); return { status: r.status, out: (r.stdout || "") + (r.stderr || "") }; };
+// A child's environment without the GitHub Actions step summary and output files: run inside a workflow step (npm test
+// in Publish or CI), a command must not write this check's test data into the real run's summary or outputs.
+const CHILD_ENV = { ...process.env, GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "" };
+const node = (args) => { const r = spawnSync(process.execPath, args, { encoding: "utf8", timeout: 600000, env: CHILD_ENV }); return { status: r.status, out: (r.stdout || "") + (r.stderr || "") }; };
 const outputs = (out) => Object.fromEntries(out.split("\n").map((l) => l.match(/^  ([a-z_]+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2]]));
 // the workflow, step by step: check, plan, build; returns what it would do next. owner: a run started by hand with
 // allow_removals ({ allow, surahs }), which the workflow always builds as a pull request with --owner-review; otherwise an

@@ -57,11 +57,14 @@ function treeFiles(dir) {
 }
 const changedFiles = (a, b) => [...new Set([...a.keys(), ...b.keys()])].filter((f) => a.get(f) !== b.get(f)).sort();
 
+// A child's environment without the GitHub Actions step summary and output files: run inside a workflow step (npm test
+// in Publish or CI), a command must not write this check's test data into the real run's summary or outputs.
+const CHILD_ENV = { ...process.env, GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "" };
 // the publish command as the workflow runs it, in a fresh process reading the emulator
 function publish(work, extra = []) {
   const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "publish-build.mjs"), "--publish", "--project", PROJECT,
     "--site", path.join(work, "site"), "--firebase-json", path.join(work, "firebase.json"),
-    "--summary", path.join(work, "summary.json"), "--report", path.join(work, "report.md"), ...extra], { encoding: "utf8", timeout: 600000, env: process.env });
+    "--summary", path.join(work, "summary.json"), "--report", path.join(work, "report.md"), ...extra], { encoding: "utf8", timeout: 600000, env: CHILD_ENV });
   return { status: r.status, out: (r.stdout || "") + (r.stderr || ""), summary: fs.existsSync(path.join(work, "summary.json")) ? readJson(path.join(work, "summary.json")) : null };
 }
 function workCopy() {

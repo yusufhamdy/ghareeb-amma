@@ -9,6 +9,9 @@ name: Publish
 #   build   a new rev: plans (scripts/publish-plan.mjs), builds with the PR #18 safeguards (publish-build.mjs), removes
 #           the Google credential, then runs the full checks: npm test, rules tests, CSP, checks.mjs, check-private.
 #           Any failure: nothing is committed, opened or deployed, and the run fails (GitHub e-mails the owner).
+#           The [timing] tests (scripts/ci/timing.cjs: CPU-throttled runs, long tasks, "within N ms") measure the code,
+#           not the data, so npm test skips them only when the code being published (every file except the data the
+#           build writes) is exactly a tree a CI run passed, timing tests included. Anything unproven: they run.
 #   commit  "auto": edits and additions, or at most 7 removed words each removed by an admin save (history kind
 #           "edit") after the published rev. Commits the generated files to main ("Publish: Firestore rev N").
 #   deploy  calls release.yml (the one deploy path) for that commit. A push made with GITHUB_TOKEN never starts
@@ -18,10 +21,11 @@ name: Publish
 #           More removals than the 10% ceiling fail the build instead; the owner then runs Publish by hand with
 #           allow_removals set to the exact count (and removed_surahs), which always opens a pull request and may go
 #           past that ceiling, because the owner reviews it. The exact count must still match.
-#   remember  a run that failed, found nothing to publish or opened a pull request leaves a marker (a cache entry named
-#           after the rev, the challenge and main), so the next runs skip that state instead of building it again
-#           every 15 minutes. Any new save, challenge change or commit to main makes a new state. A run started by hand
-#           ignores the markers.
+#   remember  a run that found nothing to publish or opened a pull request leaves a marker (a cache entry named after
+#           the rev, the challenge and main), so the next runs skip that state instead of building it again every 15
+#           minutes. A failed run leaves none: the next scheduled run builds the same state again (and, if it fails
+#           again, e-mails again), so a state that would pass is never left unpublished. Any new save, challenge change
+#           or commit to main makes a new state. A run started by hand ignores the markers.
 #
 # The job log names revs, counts, slugs, surah numbers and file names only; document content appears only in a
 # publish pull request's description and in the published files.
@@ -125,7 +129,7 @@ jobs:
         run: |
           if [ "$CHANGED" = "true" ] && [ "$SEEN" != "true" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
           if [ "$CHANGED" != "true" ]; then echo "the site matches Firestore: nothing to publish" >> "$GITHUB_STEP_SUMMARY"; fi
-          if [ "$SEEN" = "true" ]; then echo "this rev was already handled (failed, nothing to publish, or a PR is waiting); run Publish by hand to try again" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ "$SEEN" = "true" ]; then echo "this rev was already handled (nothing to publish, or a PR is waiting); run Publish by hand to build it again" >> "$GITHUB_STEP_SUMMARY"; fi
 
   build:
     name: Build and check the publish
@@ -136,6 +140,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      actions: read # find the CI run that passed this code (the timing tests)
+      pull-requests: read
     outputs:
       result: ${{ steps.result.outputs.result }}
       rev: ${{ steps.plan.outputs.rev }}
@@ -259,8 +265,48 @@ jobs:
           if [ "$left" -ne 0 ]; then echo "::error::$left credential file(s) from the sign-in step still exist"; bad=1; fi
           exit "$bad"
 
+      # The [timing] tests measure the code, not the data. They are skipped only when the code is proven to be a tree
+      # CI passed: C, the last commit on main that is not an automatic publish, recorded "ci-passed-tree-<tree>" from a
+      # passing CI run of the pull request merged into it (the check release.yml makes), and nothing but the data the
+      # build writes differs between C and the working tree being published. Anything not found or not equal: they run.
+      - name: Did this code already pass CI? (the timing tests)
+        id: code
+        if: steps.build.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          DATA='^(public/(words\.json|challenge\.json|rev\.json|sitemap\.xml|\.sitemap-dates\.json|word/[^/]+\.html|surah/[^/]+\.html|og/word/[^/]+\.png)|test/fixtures/arabic-baseline\.json)$'
+          skip=false; c=$(git rev-parse HEAD); n=0
+          while [ -n "$c" ] && [ "$n" -lt 100 ] && git log -1 --format='%an|%s' "$c" | grep -Eq '^github-actions\[bot\]\|Publish: Firestore rev [0-9]+$'; do
+            c=$(git rev-parse -q --verify "$c^" 2>/dev/null) || c=""; n=$((n+1))
+          done
+          if [ -z "$c" ] || [ "$n" -ge 100 ]; then why="no commit before the automatic publishes found"; else
+            code=$( { git diff --name-only "$c" --; git ls-files --others --exclude-standard; } | sort -u | grep -Ev "$DATA" | wc -l )
+            if [ "$code" -ne 0 ]; then why="$code file(s) besides the published data differ from $c"; else
+              tree=$(git rev-parse "$c^{tree}")
+              pr=$(gh api "repos/$REPO/commits/$c/pulls" --jq '[.[]|select(.merged_at!=null and .base.ref=="main")][0]|select(.!=null)|"\(.number) \(.head.sha)"' 2>/dev/null)
+              if [ -z "$pr" ]; then why="no merged pull request found for $c"; else
+                read -r num head <<<"$pr"
+                why="no passing CI run of pull request #$num recorded tree $tree"
+                for id in $(gh api "repos/$REPO/actions/artifacts?name=ci-passed-tree-$tree&per_page=50" --jq '.artifacts[]|select(.expired==false)|.workflow_run.id' 2>/dev/null); do
+                  run=$(gh api "repos/$REPO/actions/runs/$id" --jq '[.path,.status,.conclusion,.event,.head_repository.full_name,.head_sha]|join(" ")' 2>/dev/null)
+                  if [ "$run" = ".github/workflows/ci.yml completed success pull_request $REPO $head" ]; then
+                    skip=true; why="only data changed since $c, and CI run $id passed the full suite on its tree $tree (pull request #$num)"; break
+                  fi
+                done
+              fi
+            fi
+          fi
+          echo "skip_timing=$skip" >> "$GITHUB_OUTPUT"
+          if [ "$skip" = true ]; then msg="[timing] tests skipped: $why."; else msg="[timing] tests run: $why."; fi
+          echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Unit tests
         if: steps.build.outputs.changed == 'true'
+        env:
+          SKIP_TIMING_TESTS: ${{ steps.code.outputs.skip_timing == 'true' && '1' || '' }}
         run: npm test
 
       - name: Firestore emulator rules tests
@@ -445,9 +491,10 @@ jobs:
   remember:
     name: Remember this state
     needs: [check, build, pr]
+    # never after a failure: a failed state is built again by the next scheduled run
     if: >-
-      always() && needs.check.outputs.changed == 'true' && (
-        needs.build.result == 'failure' || needs.build.outputs.result == 'none' || needs.pr.result == 'success')
+      always() && needs.check.outputs.changed == 'true' && needs.build.result == 'success' && (
+        needs.build.outputs.result == 'none' || needs.pr.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

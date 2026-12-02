@@ -66,6 +66,9 @@ node scripts/ci/checks.mjs
 - Browser checks against the live site or the preview load `scripts/ci/no-analytics.cjs`
   (`node --require ./scripts/ci/no-analytics.cjs ...`), so they never count as visits in Cloudflare Web Analytics.
   `npm test` and CI load it already.
+- A test that measures time or main-thread work (CPU throttling, long tasks, TBT, "within N ms") is declared with
+  `timingTest()` from `scripts/ci/timing.cjs` (tag `[timing]`); `test/timing-tag.test.js` enforces it. Publish skips
+  that category only for code CI already passed (handbook 7).
 - If you changed files the service worker caches, bump `CACHE_NAME` in `public/sw.js` and the version asserted in
   `test/public-isolation.test.js`.
 - CI (`.github/workflows/ci.yml`) runs on every PR. Only the owner approves a merge to `main`.

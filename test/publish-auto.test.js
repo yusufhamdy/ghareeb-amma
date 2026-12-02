@@ -171,7 +171,8 @@ test("publish.yml: every 15 minutes and by hand, on main, only while PUBLISH_ENA
 test("publish.yml: each job has only the permissions it needs", () => {
   const j = workflow("publish.yml").jobs;
   assert.deepStrictEqual(j.check.permissions, { contents: "read", "id-token": "write" });
-  assert.deepStrictEqual(j.build.permissions, { contents: "read", "id-token": "write" });
+  // actions/pull-requests read: the build looks up the CI run that passed this code (the [timing] tests)
+  assert.deepStrictEqual(j.build.permissions, { contents: "read", "id-token": "write", actions: "read", "pull-requests": "read" });
   assert.deepStrictEqual(j.commit.permissions, { contents: "write", "pull-requests": "write" });
   // actions/pull-requests read: Release looks up the CI run that verified the tree (it reads nothing else)
   assert.deepStrictEqual(j.deploy.permissions, { contents: "read", "id-token": "write", actions: "read", "pull-requests": "read" });
