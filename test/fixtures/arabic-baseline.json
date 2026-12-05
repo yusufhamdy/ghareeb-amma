@@ -1,8 +1,8 @@
 {
  "meta": {
   "version": 2,
-  "generatedAtUtc": "2026-12-03T21:51:03.174Z",
-  "headCommit": "d9b1facce91aab1324eb72f6d86c1ffee0d7236b",
+  "generatedAtUtc": "2026-12-05T21:38:35.918Z",
+  "headCommit": "6f2cd4c52473ebc9a0b513702308d209a1ec5111",
   "method": "sha256 of every JSON leaf (fields) or of the raw bytes (hashes); committed files only; no normalization"
  },
  "fields": {
@@ -681,12 +681,18 @@
    ".days[10].w[0][1]": "48fbacba28c825c4b2396b70e5d926fb664f3569ec9038c57e156dd9b6ec274b",
    ".days[11].d": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
    ".days[11].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[11].reelIg": "dd2266d1ab20714ae6b4edc5e39ca46ae1a4c84e55b9f31e245cd5d140415c60",
+   ".days[11].reelTt": "bb550942a4c47050678f1a237e4cbd083682d1b5e2be7fe454951482728c0088",
+   ".days[11].reelYt": "cf32686ff391cc46c697e94062bc5b24fecfb7699580711c8fd079a08fc5a224",
    ".days[11].w[0][0]": "7b1a278f5abe8e9da907fc9c29dfd432d60dc76e17b0fabab659d2a508bc65c4",
    ".days[11].w[0][1]": "d0a1bde3bbb671dd68fc9bddad61cc8ae5282c9499bcd329a5837836f5d18384",
    ".days[11].w[1][0]": "7b1a278f5abe8e9da907fc9c29dfd432d60dc76e17b0fabab659d2a508bc65c4",
    ".days[11].w[1][1]": "e20a71cdb94312134b1989c0e3c88f5e0e3688803336c0d6b9ac60d77484b5b3",
    ".days[12].d": "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278",
    ".days[12].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[12].reelIg": "0269c4f0c60b72d3170526be1e17a8101e8d55d4d3a391b7df4e5a6f83eddf49",
+   ".days[12].reelTt": "e41f494d310606c410f8c1fef0eb9d842ffc0148431837820dac2a97cb086b36",
+   ".days[12].reelYt": "fff59e1e0d4891bc52af072d2eae386c645545af68af1f17cb5b8ac569fa415f",
    ".days[12].w[0][0]": "e3d6c4d4599e00882384ca981ee287ed961fa5f3828e2adb5e9ea890ab0d0525",
    ".days[12].w[0][1]": "e2d0dc27a57531d5d1df5f7684a25d044a8802fff4c67d8cb9c50b1f8f677d71",
    ".days[13].d": "8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61",
