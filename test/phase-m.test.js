@@ -15,6 +15,7 @@
  */
 
 const test = require("node:test");
+const { appReady } = require("../scripts/ci/settle.cjs");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const fs = require("node:fs");
@@ -150,6 +151,7 @@ test("phase M: static card spacing matches the app", async (t) => {
           );
           await p.goto(base + page, { waitUntil: "domcontentloaded" });
           await p.waitForSelector(".wrap, #app", { timeout: 15000 });
+          await appReady(p, 15000);
           await p.waitForTimeout(300);
           const r = await p.evaluate(PROBE);
           const label = page + " " + th.style + "@" + width;

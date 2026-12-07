@@ -10,6 +10,7 @@
  * unavailable.
  */
 const test = require("node:test");
+const { transitionsDone } = require("../scripts/ci/settle.cjs");
 const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
@@ -149,6 +150,7 @@ test("B2: results are one centered card column and the whole row is the hover ta
     // hovering applies to the whole card row
     const before = await page.$eval("#res .list.rs .row", (e) => getComputedStyle(e).transform);
     await page.hover("#res .list.rs .row");
+    await transitionsDone(page, "#res .list.rs .row");
     const after = await page.$eval("#res .list.rs .row", (e) => getComputedStyle(e).transform);
     assert.notEqual(before, after, "hovering the row transforms the whole card");
   } finally { await env.close(); }
@@ -206,6 +208,7 @@ test("B4: hovering a card shows a soft shadow without moving, social tile is cen
 
     const t0 = await page.$eval(cardSel, (e) => getComputedStyle(e).transform);
     await page.hover(cardSel);
+    await transitionsDone(page, cardSel);
     const t1 = await page.$eval(cardSel, (e) => ({ tr: getComputedStyle(e).transform, sh: getComputedStyle(e).boxShadow }));
     assert.equal(t1.tr, t0, "hovering a card does not move it (shadow only)");
     assert.ok(t1.sh !== "none", "hovering a card applies a soft shadow/glow");
@@ -232,6 +235,7 @@ test("B4: hovering a card shows a soft shadow without moving, social tile is cen
     await page.waitForSelector("#app a.g.card", { timeout: 20000 });
     const cardSel = "#app a.g.card";
     await page.hover(cardSel);
+    await transitionsDone(page, cardSel);
     const tr = await page.$eval(cardSel, (e) => getComputedStyle(e).transform);
     assert.equal(tr, "none", "prefers-reduced-motion disables hover transform (colour only)");
   } finally { await rmv.close(); }

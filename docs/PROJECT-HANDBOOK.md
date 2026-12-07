@@ -592,6 +592,14 @@ names and counts.
   QCF table (`/qcf-v2.json`, fetched by script) arrive, which can be later on a slow runner; it failed two Publish runs
   with "first load is not faded" when the card did not exist yet. It now waits for the first render and reads that
   frame. Not a timing test; it runs everywhere.
+- `test/seo-crawlable.test.js` read the URL of the tab a Ctrl+click opens while it was still `about:blank` (Publish
+  run 47728999904, December 2026). It now waits for the tab to navigate. The same audit fixed three more early reads:
+  `phase-b.test.js` B2 and B4 read a hover style while its CSS transition was still at the start value, and
+  `phase-e.test.js` E2 (failed a Publish in November) took its "before" boxes after a fixed 700 ms sleep, before the
+  late Quran page fonts had settled. Waits on the bare `#app` (in the static HTML, so ready at once) now wait for the
+  first render. The waits live in `scripts/ci/settle.cjs` (`appReady`, `transitionsDone`, `layoutStable`);
+  `test/race-guard.test.js` fails on a new tab read before its URL, a bare `#app` wait, or a style read right after a
+  hover. Click handlers that update the page synchronously need no wait: Playwright returns after they ran.
 - CI runners sometimes fail to reach Google hosts (network timeout). Re-run the failed job once; if it fails again,
   investigate.
 

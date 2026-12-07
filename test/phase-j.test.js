@@ -8,6 +8,7 @@
  * ASCII-only; Arabic only as \uXXXX escapes if needed.
  */
 const test = require("node:test");
+const { appReady } = require("../scripts/ci/settle.cjs");
 const { timingTest } = require("../scripts/ci/timing.cjs");
 const assert = require("node:assert");
 const fs = require("fs");
@@ -100,7 +101,7 @@ async function open(env, set) {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
   await page.addInitScript({ content: TIMER_PROBE });
   await page.goto(env.base + "/index.html", { waitUntil: "load" });
-  await page.waitForSelector("#app", { timeout: 20000 });
+  await appReady(page);
   return page;
 }
 
@@ -150,7 +151,7 @@ test("K4: leaving a route leaves no interval, oscillator or rAF loop alive", { t
     const live = await page.evaluate(() => window.__K4.iv.size);
     assert.ok(live >= 1, "the roulette really starts an interval (got " + live + ")");
     await page.evaluate(() => { location.hash = "#/"; });
-    await page.waitForSelector("#app", { timeout: 20000 });
+    await page.waitForSelector("#app .sb", { timeout: 20000 });
     await page.waitForTimeout(120);
     const after = await page.evaluate(() => ({ iv: window.__K4.iv.size, osc: window.__K4.osc, rou: !!document.getElementById("rou") }));
     assert.strictEqual(after.iv, 0, "no interval survives the route change");
@@ -198,7 +199,7 @@ timingTest("K4: at 4x CPU no navigation over 200ms, TBT under 300ms, and a clean
       await goHash(page, "#/challenge", "#app .card");
       await page.evaluate(() => { window.__LT.length = 0; });
       await page.evaluate(() => { location.hash = "#/"; });
-      await page.waitForSelector("#app", { timeout: 20000 });
+      await page.waitForSelector("#app .sb", { timeout: 20000 });
       await page.waitForTimeout(800);
       exits.push(Math.max(0, ...(await page.evaluate(() => window.__LT.slice()))));
     }

@@ -17,6 +17,7 @@
  * arabic-guard baseline. Skips cleanly when Chromium is unavailable.
  */
 const test = require("node:test");
+const { appReady } = require("../scripts/ci/settle.cjs");
 const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
@@ -146,7 +147,7 @@ test("card image: the measured layout never overlaps and never clips", { timeout
     await page.emulateMedia({ colorScheme: "light" });
     await page.addInitScript({ content: dataScript(fs.readFileSync(path.join(PUBLIC, "words.json"), "utf8"), WORDS_SET) });
     await page.goto(srv.base + "/index.html", { waitUntil: "load" });
-    await page.waitForSelector("#app", { timeout: 20000 });
+    await appReady(page);
 
     // step 1.4: the renderer must measure with the real fonts, not a fallback.
     await page.evaluate(() => cardFonts());
@@ -192,7 +193,7 @@ test("card image: a desktop tap saves a PNG file directly", { timeout: 180000 },
     await page.addInitScript({ content: dataScript(fs.readFileSync(path.join(PUBLIC, "words.json"), "utf8"), WORDS_SET) });
     await page.addInitScript({ content: SHARE_PROBE });
     await page.goto(srv.base + "/index.html", { waitUntil: "load" });
-    await page.waitForSelector("#app", { timeout: 20000 });
+    await appReady(page);
     assert.equal(await page.evaluate(() => matchMedia("(hover: none) and (pointer: coarse)").matches), false,
       "the desktop harness is not a touch device");
 
@@ -232,7 +233,7 @@ test("card image: a mobile tap shares the PNG and cancelling does nothing", { ti
     await page.addInitScript({ content: dataScript(fs.readFileSync(path.join(PUBLIC, "words.json"), "utf8"), WORDS_SET) });
     await page.addInitScript({ content: SHARE_PROBE });
     await page.goto(srv.base + "/index.html", { waitUntil: "load" });
-    await page.waitForSelector("#app", { timeout: 20000 });
+    await appReady(page);
     assert.equal(await page.evaluate(() => cardMobile()), true, "the mobile harness is a touch device");
 
     const open = async () => {
