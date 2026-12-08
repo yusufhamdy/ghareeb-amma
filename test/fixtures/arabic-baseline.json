@@ -1,8 +1,8 @@
 {
  "meta": {
   "version": 2,
-  "generatedAtUtc": "2026-12-07T04:27:42.043Z",
-  "headCommit": "c4e79bca7c46ecc933c25fde1fe6e0a3234167c1",
+  "generatedAtUtc": "2026-12-08T19:34:32.681Z",
+  "headCommit": "f60a3d65666750a8837dec49896711f53632c6db",
   "method": "sha256 of every JSON leaf (fields) or of the raw bytes (hashes); committed files only; no normalization"
  },
  "fields": {
@@ -706,6 +706,9 @@
    ".days[13].w[1][1]": "73cb574eebd2183ffe3a0550c952cfbfa47c3a95fac70a55afe285bbd9a97656",
    ".days[14].d": "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
    ".days[14].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[14].reelIg": "7ca06a403889e2a4d70a17c08d326b07e22fe771b62cf5e88328620bbf0ff523",
+   ".days[14].reelTt": "d9332327d7ca7df21ea4a0851c06abdaf23bd8021c5368e1b60b05d0d5cac6ec",
+   ".days[14].reelYt": "9691bc7c21c0a5f8832dfd31835cc27375abba75a474974490fa61210aed7eb0",
    ".days[14].w[0][0]": "8241649609f88ccd2a0a5b233a07a538ec313ff6adf695aa44a969dbca39f67d",
    ".days[14].w[0][1]": "f26d613bd2a3fe94e01ce140f0e24e83d2586ddbc60637ae4473bfdab846f076",
    ".days[14].w[1][0]": "8241649609f88ccd2a0a5b233a07a538ec313ff6adf695aa44a969dbca39f67d",
