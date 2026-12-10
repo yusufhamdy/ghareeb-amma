@@ -210,7 +210,7 @@ let MD=null,POPSKIP=false,MDDOWN=null;
 function lock(){document.documentElement.classList.toggle("lock",!!MD||dlgOpen())}
 function winState(){if(!MD)return"";if(MD.kind==="word"||MD.kind==="surah"){if(!ED)return"";const{err,base,warned,gone,conf,res,...r}=ED;return WordMerge.canon(r)}if(MD.kind==="day")return WordMerge.canon(EDD?{w:EDD.w,links:EDD.links,note:EDD.note}:null);return""}
 const winDirty=()=>!!MD&&winState()!==MD.base0;
-const metaDirty=()=>!!META&&!!CH&&(String(META.startDate||"")!==String(CH.startDate||"")||String(META.releasedUpTo==null?"":META.releasedUpTo).trim()!==(CH.releasedUpTo==null?"":String(CH.releasedUpTo))||JSON.stringify(schParse(META.sch))!==JSON.stringify(CH.schedule||[]));
+const metaDirty=()=>!!META&&!!CH&&(String(META.startDate||"")!==String(CH.startDate||"")||String(META.releasedUpTo==null?"":META.releasedUpTo).trim()!==(CH.releasedUpTo==null?"":String(CH.releasedUpTo))||!WordMerge.same(schParse(META.sch),CH.schedule||[]));
 /* the challenge settings draft; schedule rows are kept as typed (strings) until the save */
 const metaDraft=()=>({startDate:CH.startDate||"",releasedUpTo:CH.releasedUpTo==null?"":String(CH.releasedUpTo),sch:(CH.schedule||[]).map(e=>({from:String(e.from),every:String(e.every),date:e.date})),err:{}});
 const schParse=rows=>(rows||[]).map(r=>({from:String(r.from).trim()===""?NaN:+r.from,date:String(r.date||""),every:String(r.every).trim()===""?NaN:+r.every}));
