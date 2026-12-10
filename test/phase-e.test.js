@@ -11,6 +11,7 @@
  * Each test skips cleanly when Chromium is unavailable.
  */
 const test = require("node:test");
+const { layoutStable } = require("../scripts/ci/settle.cjs");
 const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
@@ -198,6 +199,8 @@ test("E2: answering a quiz option never moves the screen or replays the entrance
       await nav(page, "#/quiz");
       await page.waitForSelector("#app .opts .opt", { timeout: 20000 });
       await page.waitForTimeout(700);
+      // the baseline is taken only once the fonts are in and the boxes have stopped changing
+      await layoutStable(page, "#app");
       const first = await page.$eval("#app .opts .opt", (e) => e.dataset.o);
 
       await page.evaluate(() => {

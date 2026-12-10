@@ -146,8 +146,11 @@ test("app links: static hrefs that exist, in-app routing on a plain click, the s
     const before = await p.evaluate(() => location.hash);
     const pill = await p.$eval("#app a.pill", (a) => a.getAttribute("href"));
     const [tab] = await Promise.all([ctx.waitForEvent("page"), p.click("#app a.pill", { modifiers: ["Control"] })]);
+    // the new tab starts as about:blank: wait for its own navigation before reading its URL
+    await tab.waitForURL((u) => u.protocol !== "about:", { timeout: 20000 });
     await tab.waitForLoadState("domcontentloaded");
     assert.strictEqual(new URL(tab.url()).pathname, pill, "the new tab is the static surah page");
+    await tab.close();
     assert.strictEqual(await p.evaluate(() => location.hash), before, "the app stayed on its page");
 
     // without scripts the home page shows the surah links
