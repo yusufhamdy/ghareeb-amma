@@ -53,6 +53,8 @@ function buildFirestoreChallenge(challenge) {
   return {
     startDate: c.startDate == null ? null : c.startDate,
     releasedUpTo: c.releasedUpTo == null ? null : c.releasedUpTo,
+    // the schedule changes only when there is one (Firestore rules accept the field only as a list of 1 to 10)
+    ...(Array.isArray(c.schedule) && c.schedule.length ? { schedule: c.schedule.map((e) => ({ from: e.from, date: e.date, every: e.every })) } : {}),
     days: (Array.isArray(c.days) ? c.days : []).map((d) => ({
       d: (d && d.d) || 0,
       w: (d && Array.isArray(d.w) ? d.w : []).map((u) => {

@@ -269,6 +269,14 @@ test('admins write only the known public documents, in their shapes, and delete 
   await assertFails(db.doc('public/challenge').set({ startDate: null, releasedUpTo: 1.5, days: [] }));
   await assertFails(db.doc('public/challenge').set({ startDate: null, releasedUpTo: 1, days: {} }));
   await assertFails(db.doc('public/challenge').set({ startDate: null, releasedUpTo: 1, days: [], notes: { 1: 'leak' } }));
+  // schedule changes: a list of 1 to 10 entries, only when there is one (the admin leaves the field out otherwise)
+  const sch = (n) => Array.from({ length: n }, (_, i) => ({ from: 18 + i, date: '2026-12-12', every: 2 }));
+  await assertSucceeds(db.doc('public/challenge').set({ startDate: '2026-11-25', releasedUpTo: 17, schedule: sch(1), days: [] }));
+  await assertSucceeds(db.doc('public/challenge').set({ startDate: '2026-11-25', releasedUpTo: 17, schedule: sch(10), days: [] }));
+  await assertSucceeds(db.doc('public/challenge').set({ startDate: '2026-11-25', releasedUpTo: 17, days: [] }));
+  await assertFails(db.doc('public/challenge').set({ startDate: '2026-11-25', releasedUpTo: 17, schedule: [], days: [] }));
+  await assertFails(db.doc('public/challenge').set({ startDate: '2026-11-25', releasedUpTo: 17, schedule: sch(11), days: [] }));
+  await assertFails(db.doc('public/challenge').set({ startDate: '2026-11-25', releasedUpTo: 17, schedule: { from: 18 }, days: [] }));
   // notes: day-number keys and text values only
   await assertSucceeds(db.doc('admin/challengeNotes').set({ 3: 'note' }, { merge: true }));
   await assertSucceeds(db.doc('admin/challengeNotes').set({ 3: '' }, { merge: true }));

@@ -25,7 +25,63 @@
       startDate: typeof src.startDate === "string" ? src.startDate : null,
       releasedUpTo: src.releasedUpTo == null ? null : Number(src.releasedUpTo),
       days: Array.isArray(src.days) ? src.days.slice() : [],
+      schedule: normalizeSchedule(src.schedule),
     };
+  }
+
+  /*
+   * Schedule changes: mirror of shared/challenge.js (normalizeSchedule, dayDate,
+   * validateSchedule). Day n uses the last entry with from <= n and opens on
+   * date + (n - from) * every days at 22:00 Cairo; days before the first entry
+   * follow startDate. The admin previews the dates and blocks a save that
+   * validateSchedule() rejects.
+   */
+  var SCHEDULE_MAX = 10, EVERY_MAX = 7;
+  function validDate(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function addDays(s, n) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+    if (!m) throw new Error("expected YYYY-MM-DD, got: " + s);
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)).toISOString().slice(0, 10);
+  }
+  function realDate(s) { return validDate(s) && addDays(s, 0) === s; }
+
+  function normalizeSchedule(list) {
+    return (Array.isArray(list) ? list : []).map(function (x) {
+      var e = x && typeof x === "object" ? x : {};
+      return { from: Number(e.from), date: typeof e.date === "string" ? e.date : "", every: Number(e.every) };
+    });
+  }
+
+  function dayDate(state, dayNumber) {
+    var s = normalizeState(state), n = Number(dayNumber), e = null;
+    s.schedule.forEach(function (x) { if (x.from <= n) e = x; });
+    if (e) return realDate(e.date) ? addDays(e.date, (n - e.from) * e.every) : null;
+    return validDate(s.startDate) ? addDays(s.startDate, n - 1) : null;
+  }
+
+  function validateSchedule(state) {
+    var src = state && typeof state === "object" ? state : {};
+    var out = [];
+    if (src.schedule == null) return out;
+    if (!Array.isArray(src.schedule)) return [{ i: -1, field: "schedule", code: "list" }];
+    if (src.schedule.length > SCHEDULE_MAX) out.push({ i: -1, field: "schedule", code: "many" });
+    var N = Array.isArray(src.days) ? src.days.length : 0, prevFrom = 1;
+    src.schedule.forEach(function (x, i) {
+      var e = x && typeof x === "object" ? x : {};
+      var okFrom = Number.isInteger(e.from) && e.from >= 2 && e.from <= N;
+      if (!okFrom) out.push({ i: i, field: "from", code: "from" });
+      if (!(Number.isInteger(e.every) && e.every >= 1 && e.every <= EVERY_MAX)) out.push({ i: i, field: "every", code: "every" });
+      if (!realDate(e.date)) out.push({ i: i, field: "date", code: "date" });
+      if (okFrom && e.from <= prevFrom && i > 0) out.push({ i: i, field: "from", code: "order" });
+      if (okFrom) prevFrom = Math.max(prevFrom, e.from);
+    });
+    if (out.length) return out;
+    var s = normalizeState(src);
+    s.schedule.forEach(function (e, i) {
+      var before = dayDate(s, e.from - 1);
+      if (before && !(e.date > before)) out.push({ i: i, field: "date", code: "early" });
+    });
+    return out;
   }
 
   /**
@@ -117,6 +173,11 @@
 
   return {
     normalizeState: normalizeState,
+    normalizeSchedule: normalizeSchedule,
+    dayDate: dayDate,
+    validateSchedule: validateSchedule,
+    SCHEDULE_MAX: SCHEDULE_MAX,
+    EVERY_MAX: EVERY_MAX,
     rouletteSelect: rouletteSelect,
     validateDayReferences: validateDayReferences,
     toTuples: toTuples,
