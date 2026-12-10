@@ -1,8 +1,8 @@
 {
  "meta": {
   "version": 2,
-  "generatedAtUtc": "2026-12-08T21:26:22.200Z",
-  "headCommit": "9871d6abe23327b7294c1442ecdde2843cb2975e",
+  "generatedAtUtc": "2026-12-10T19:59:18.447Z",
+  "headCommit": "74c0030e3f6a6e1c625ee705f66fa22b119afd18",
   "method": "sha256 of every JSON leaf (fields) or of the raw bytes (hashes); committed files only; no normalization"
  },
  "fields": {
@@ -834,8 +834,8 @@
    ".days[29].w[1][1]": "854d197eb1cdf4174dc65a670f2121e2737d8d361c1397f154a401c0470f712c",
    ".days[29].w[2][0]": "349c41201b62db851192665c504b350ff98c6b45fb62a8a2161f78b6534d8de9",
    ".days[29].w[2][1]": "7f4ee019f82790b4532ae4cf9fa5b041f9fac2941bd1795532e1bc9fffa1add4",
-   ".releasedUpTo": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
-   ".startDate": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+   ".releasedUpTo": "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+   ".startDate": "661df755a6fb12fe02c26c036e7f26e1958b88fe84e39ad3156c4a67968ecf2e"
   }
  },
  "hashes": {
