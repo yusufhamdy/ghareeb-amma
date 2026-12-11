@@ -107,10 +107,26 @@ test('Firestore payloads never contain arrays inside arrays (data + challenge)',
   assert.strictEqual(hasArrayOfArrays(challenge), true, 'JSON baseline uses array-of-array tuple refs by design');
 });
 
+// The committed file has a schedule once the admin set one (Publish writes it), and none before: check both shapes.
+const SCH = [{ from: 18, date: '2026-12-12', every: 2 }];
+const withSchedule = Object.assign({}, challenge, { schedule: SCH });
+const withoutSchedule = Object.assign({}, challenge); delete withoutSchedule.schedule;
+
+test('buildFirestoreChallenge keeps a schedule exactly, and adds none when there is none', () => {
+  const a = buildFirestoreChallenge(withSchedule), b = buildFirestoreChallenge(withoutSchedule);
+  assert.deepStrictEqual(Object.keys(a), ['startDate', 'releasedUpTo', 'schedule', 'days']);
+  assert.deepStrictEqual(a.schedule, SCH);
+  assert.deepStrictEqual(Object.keys(b), ['startDate', 'releasedUpTo', 'days']);
+  assert.deepStrictEqual(Object.keys(buildFirestoreChallenge(Object.assign({}, challenge, { schedule: [] }))), ['startDate', 'releasedUpTo', 'days'], 'an empty list is not stored');
+  assert.deepStrictEqual(Object.assign({}, a, { schedule: undefined, days: undefined }), Object.assign({}, b, { schedule: undefined, days: undefined }), 'the other fields are the same');
+});
+
 test('buildFirestoreChallenge stores refs as objects and round-trips to tuples', () => {
   const chDoc = buildFirestoreChallenge(challenge);
   assert.strictEqual(chDoc.days.length, challenge.days.length, 'challenge keeps every day');
-  assert.deepStrictEqual(Object.keys(chDoc), ['startDate', 'releasedUpTo', 'days']);
+  // the exact key list: schedule is there exactly when the committed file has one
+  assert.deepStrictEqual(Object.keys(chDoc), Array.isArray(challenge.schedule) && challenge.schedule.length ? ['startDate', 'releasedUpTo', 'schedule', 'days'] : ['startDate', 'releasedUpTo', 'days']);
+  if (chDoc.schedule) assert.deepStrictEqual(chDoc.schedule, challenge.schedule, 'the schedule is stored as it is');
   // every day keeps d/reel and stores w as plain { no, word } objects
   chDoc.days.forEach((d, i) => {
     assert.strictEqual(d.d, challenge.days[i].d);

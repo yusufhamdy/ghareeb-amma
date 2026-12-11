@@ -142,7 +142,8 @@ function canon(v) {
 
 function checkDoc(doc) {
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) throw new Error("public/challenge is not a document");
-  const extra = Object.keys(doc).filter((k) => !["startDate", "releasedUpTo", "days"].includes(k));
+  // the document's own fields (firestore.rules validChallenge); "schedule" is there only when the admin set one
+  const extra = Object.keys(doc).filter((k) => !["startDate", "releasedUpTo", "schedule", "days"].includes(k));
   if (extra.length) throw new Error("public/challenge has unexpected fields: " + extra.join(", "));
   if (!Array.isArray(doc.days)) throw new Error("public/challenge has no days list");
 }
