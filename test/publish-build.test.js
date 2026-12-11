@@ -13,6 +13,9 @@
  *        days and a bad date;
  *   T-35 private notes in the challenge document never reach any written file;
  *   T-37 two publishes of the same input give identical bytes, rev.json included;
+ *   T-39 the full plan and build on a challenge with a schedule (and without): Firestore's shape publishes the
+ *        committed challenge.json with the schedule in place, the planner agrees, it rebuilds byte for byte, two
+ *        publishes are identical, and adding or removing the schedule changes only challenge.json and rev.json;
  *   T-38 the Firestore read uses the Firestore client (no initializeApp, which fails under Workload Identity) and reads
  *        only public/data and public/challenge;
  *   and the generator's copy of the site's word key is the site's own.
@@ -67,7 +70,8 @@ function firestoreShape(mod, list, ch) {
   const surahs = list
     .map((s) => rev({ ...s, no: mod.surahNumber(s.surah), ayahs: s.ayahs.map((a) => rev({ ...a, segments: a.segments.map(rev) })) }))
     .sort((a, b) => a.no - b.no);
-  const challengeDoc = { days: ch.days.map((d) => rev({ ...d, w: d.w.map(([no, word]) => ({ word, no })) })), releasedUpTo: ch.releasedUpTo, startDate: ch.startDate };
+  // schedule: only when there is one (the admin never stores an empty list), its entries' keys in another order
+  const challengeDoc = { days: ch.days.map((d) => rev({ ...d, w: d.w.map(([no, word]) => ({ word, no })) })), ...(Array.isArray(ch.schedule) && ch.schedule.length ? { schedule: ch.schedule.map(rev) } : {}), releasedUpTo: ch.releasedUpTo, startDate: ch.startDate };
   return { surahs, challengeDoc };
 }
 
@@ -294,6 +298,59 @@ test("T-37: two publishes of the same input give identical bytes", async () => {
     assert.strictEqual(fs.readFileSync(a.fb, "utf8"), fs.readFileSync(b.fb, "utf8"), "same redirects");
     assert.deepStrictEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(a.site, "rev.json"), "utf8"))), ["rev", "hash", "words"], "rev.json has no time in it");
   } finally { cleanup(a); cleanup(b); }
+});
+
+test("T-39: the full plan and build carry a schedule through Firestore's shape, challenge.json and the site", async () => {
+  const mod = await load();
+  const plan = await import(pathToFileURL(path.join(ROOT, "scripts", "publish-plan.mjs")).href);
+  // the live state on 2026-12-11: a schedule from day 18, and day 17's three links (the links are format-valid test values)
+  const SCH = [{ from: 18, date: "2026-12-12", every: 2 }];
+  const LINKS = { reelIg: "https://www.instagram.com/p/AAAAAAAAAAA/", reelTt: "https://www.tiktok.com/@u/video/7717759138079526165", reelYt: "https://youtube.com/shorts/BdclD3-2J0c" };
+  const variant = (withSchedule) => {
+    const ch = challenge(); delete ch.schedule;
+    ch.startDate = "2026-11-25"; ch.releasedUpTo = 17;
+    Object.assign(ch.days.find((d) => d.d === 17), LINKS);
+    return withSchedule ? Object.assign({}, { startDate: ch.startDate, releasedUpTo: ch.releasedUpTo, schedule: SCH, days: ch.days }) : ch;
+  };
+  for (const withSchedule of [true, false]) {
+    const ch = variant(withSchedule), fsData = firestoreShape(mod, words(), ch);
+    assert.strictEqual("schedule" in fsData.challengeDoc, withSchedule, "the fixture holds a schedule exactly when the case has one");
+    const a = siteCopy(), b = siteCopy();
+    try {
+      // 1. Firestore's shape -> committed challenge.json: the schedule is there, in its place, exactly as set
+      const first = mod.publishToTree({ surahs: fsData.surahs, challenge: fsData.challengeDoc, rev: 9 }, a.opt());
+      assert.ok(first.summary.write.includes("challenge.json"), "the challenge file is written");
+      const text = fs.readFileSync(path.join(a.site, "challenge.json"), "utf8");
+      const out = JSON.parse(text);
+      assert.deepStrictEqual(Object.keys(out), withSchedule ? ["startDate", "releasedUpTo", "schedule", "days"] : ["startDate", "releasedUpTo", "days"]);
+      if (withSchedule) assert.deepStrictEqual(out.schedule, SCH, "the schedule is published as set");
+      assert.ok(text === plan.challengeFile(fsData.challengeDoc), "the planner computes the same file");
+      assert.ok(text === JSON.stringify(mod.publicChallenge(ch), null, 1), "the JSON shape publishes the same file");
+      assert.strictEqual(out.startDate, "2026-11-25");
+      assert.strictEqual(out.releasedUpTo, 17);
+      assert.ok(Object.keys(LINKS).every((k) => out.days.find((d) => d.d === 17)[k] === LINKS[k]), "day 17's links are kept");
+      assert.ok(JSON.stringify(out.days.map((d) => [d.d, d.w])) === JSON.stringify(ch.days.map((d) => [d.d, d.w])), "days, words and order unchanged");
+      // 2. the planner sees nothing left to publish
+      const cmp = plan.compare(a.site, 9, fsData.challengeDoc);
+      assert.strictEqual(cmp.same, true, JSON.stringify({ revChanged: cmp.revChanged, challengeChanged: cmp.challengeChanged }));
+      // 3. byte for byte: the committed result rebuilds itself, from Firestore's shape and from the JSON shape
+      const before = treeHash(a.dir);
+      for (const input of [fsData.challengeDoc, JSON.parse(text)]) {
+        const again = mod.publishToTree({ surahs: fsData.surahs, challenge: input, rev: 9 }, a.opt());
+        assert.strictEqual(again.summary.changed, false, "no change: " + JSON.stringify({ write: again.summary.write, remove: again.summary.remove }));
+        assert.strictEqual(treeHash(a.dir), before, "nothing written");
+      }
+      // 4. two publishes of the same input give identical bytes
+      mod.publishToTree({ surahs: firestoreShape(mod, words(), ch).surahs, challenge: ch, rev: 9 }, b.opt());
+      assert.strictEqual(treeHash(b.site), treeHash(a.site), "same site");
+      assert.strictEqual(fs.readFileSync(b.fb, "utf8"), fs.readFileSync(a.fb, "utf8"), "same redirects");
+      // 5. adding or removing the schedule is a change the planner and the build both see
+      const other = firestoreShape(mod, words(), variant(!withSchedule)).challengeDoc;
+      assert.strictEqual(plan.compare(a.site, 9, other).challengeChanged, true, "the planner sees the schedule change");
+      const flip = mod.publishToTree({ surahs: fsData.surahs, challenge: other, rev: 9 }, a.opt());
+      assert.deepStrictEqual(flip.summary.write.sort(), ["challenge.json", "rev.json"], "only the challenge file and rev.json change");
+    } finally { cleanup(a); cleanup(b); }
+  }
 });
 
 test("T-38: the Firestore read uses the Firestore client and only the two public documents", async () => {

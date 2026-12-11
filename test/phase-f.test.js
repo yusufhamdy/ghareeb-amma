@@ -534,7 +534,9 @@ test("F2: day 5 previous goes to day 4; day 1 previous and the last day next are
 test("F2: a locked next day shows a disabled next pill with a lock line", { timeout: 180000 }, async (t) => {
   const raw = JSON.parse(fs.readFileSync(path.join(PUBLIC, "challenge.json"), "utf8"));
   // scheduled release: day 1 open by the override, day 2 opens at 22:00 Cairo on its own date (far in the future here)
-  const env = await setup(t, { ch: Object.assign({}, raw, { startDate: "2099-11-21", releasedUpTo: 1 }), prog: { done: [] } });
+  // without the committed schedule: its dates are real ones (2026), which would open later days against a 2099 start
+  const ch = Object.assign({}, raw, { startDate: "2099-11-21", releasedUpTo: 1 }); delete ch.schedule;
+  const env = await setup(t, { ch, prog: { done: [] } });
   if (!env) return;
   try {
     const page = await env.page(1440, 900);

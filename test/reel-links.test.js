@@ -96,6 +96,18 @@ test("planWrite sets only the day's empty link fields and never overwrites a set
   assert.deepStrictEqual(q.next.days[0], doc().days[0], "other days are untouched");
 });
 
+test("planWrite accepts a document with a schedule and keeps it exactly", () => {
+  const SCH = [{ from: 2, date: "2026-12-12", every: 2 }];
+  const a = Object.assign(doc(), { schedule: SCH });
+  const p = C.planWrite(a, 2, L);
+  assert.deepStrictEqual(p.written, ["reelIg", "reelTt", "reelYt"]);
+  assert.deepStrictEqual(p.next.schedule, SCH, "the schedule is written back unchanged");
+  assert.deepStrictEqual(Object.keys(p.next), ["startDate", "releasedUpTo", "days", "schedule"]);
+  assert.ok(C.sameExcept(a, p.next, 1, p.written), "only the day's link fields differ");
+  const moved = JSON.parse(JSON.stringify(p.next)); moved.schedule[0].every = 3;
+  assert.ok(!C.sameExcept(a, moved, 1, p.written), "a changed schedule counts as a change");
+});
+
 test("planWrite refuses an invalid link, a missing or repeated day, and an unexpected document", () => {
   assert.throws(() => C.planWrite(doc(), 2, { reelYt: "https://www.youtube.com/watch?v=VBe6C_Ts9j0" }), /invalid YouTube/);
   assert.throws(() => C.planWrite(doc(), 9, L), /not in the challenge/);
