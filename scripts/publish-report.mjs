@@ -57,6 +57,8 @@ export function diffChallenge(a, b) {
     out.push({ d: (y || x).d, keys });
   }
   for (const k of ["startDate", "releasedUpTo"]) if ((a || {})[k] !== (b || {})[k]) out.push({ top: k, before: (a || {})[k], after: (b || {})[k] });
+  const sch = (x) => JSON.stringify((x || {}).schedule || []);
+  if (sch(a) !== sch(b)) out.push({ top: "schedule", before: sch(a), after: sch(b) });
   return out;
 }
 

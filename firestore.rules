@@ -36,9 +36,10 @@ service cloud.firestore {
         && d.surahs is list && d.surahs.size() <= 114
         && (!('savedAt' in d) || d.savedAt is timestamp);
     }
-    // public/challenge: start date, released day and the days
+    // public/challenge: start date, released day, schedule changes (only when there is one) and the days
     function validChallenge(d) {
-      return d.keys().hasAll(['days']) && d.keys().hasOnly(['startDate', 'releasedUpTo', 'days'])
+      return d.keys().hasAll(['days']) && d.keys().hasOnly(['startDate', 'releasedUpTo', 'schedule', 'days'])
+        && (!('schedule' in d) || (d.schedule is list && d.schedule.size() >= 1 && d.schedule.size() <= 10))
         && (!('startDate' in d) || d.startDate == null || (d.startDate is string && d.startDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
         && (!('releasedUpTo' in d) || d.releasedUpTo == null || (d.releasedUpTo is int && d.releasedUpTo >= 0 && d.releasedUpTo <= 366))
         && d.days is list && d.days.size() <= 366;

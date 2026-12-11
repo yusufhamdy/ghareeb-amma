@@ -866,6 +866,8 @@ export function checkChallenge(pub, surahs, committedChallenge) {
   });
   if (pub.startDate != null && !(/^\d{4}-\d{2}-\d{2}$/.test(pub.startDate) && !isNaN(Date.parse(pub.startDate)))) p.push("startDate is not a date");
   if (pub.releasedUpTo != null && !(Number.isInteger(pub.releasedUpTo) && pub.releasedUpTo >= 0 && pub.releasedUpTo <= days.length)) p.push("releasedUpTo is not a day number");
+  // schedule changes (shared/challenge.js validateSchedule): the same rule the admin applies before a save
+  for (const e of challenge.validateSchedule(pub)) p.push("schedule" + (e.i >= 0 ? " entry " + (e.i + 1) : "") + ": " + e.field + " is invalid (" + e.code + ")");
   if (p.length) throw new Error("refusing to publish; challenge:\n" + p.join("\n"));
 }
 

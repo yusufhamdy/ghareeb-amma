@@ -14,6 +14,14 @@
  * the meanings of ALL of its words. Without a startDate only the override
  * opens days.
  *
+ * SCHEDULE CHANGES (owner decision, 2026-12): `schedule` is an optional list of
+ * { from, date, every }. Day n uses the last entry with from <= n and opens at
+ * 22:00 Cairo on date + (n - from) * every days; days before the first entry
+ * follow startDate, one a day. Example: [{ from: 18, date: '2026-12-12',
+ * every: 2 }] opens day 18 on 12 Dec, day 19 on 14 Dec, day 30 on 5 Jan 2027.
+ * validateSchedule() lists what makes a schedule unusable (the admin blocks the
+ * save, the publish build refuses). The field is absent when there is no entry.
+ *
  * `computeUnlocked` is THE release rule (mirrored by released() in
  * public/index.html); every other function goes through it.
  *
@@ -68,11 +76,29 @@ function addDays(s, n) {
 
 const validDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
-/** The instant (ms) day n opens: 22:00 Cairo on startDate + (n - 1). null without a valid startDate. */
+/** A real calendar date written YYYY-MM-DD (2026-02-30 is not). */
+const realDate = (s) => validDate(s) && addDays(s, 0) === s;
+
+/** The schedule entry day n follows (the last with from <= n), or null for the startDate rule. */
+function entryFor(s, n) {
+  let e = null;
+  for (const x of s.schedule) if (x.from <= n) e = x;
+  return e;
+}
+
+/** The Cairo date (YYYY-MM-DD) day n opens on, or null when it has none (no startDate before the first entry). */
+function dayDate(state, dayNumber) {
+  const s = normalizeState(state), n = Number(dayNumber);
+  const e = entryFor(s, n);
+  if (e) return realDate(e.date) ? addDays(e.date, (n - e.from) * e.every) : null;
+  return validDate(s.startDate) ? addDays(s.startDate, n - 1) : null;
+}
+
+/** The instant (ms) day n opens: 22:00 Cairo on its date (dayDate). null when it has no date. */
 function dayOpensAt(state, dayNumber) {
-  const s = normalizeState(state);
-  if (!validDate(s.startDate)) return null;
-  const [y, m, d] = addDays(s.startDate, Number(dayNumber) - 1).split('-').map(Number);
+  const date = dayDate(state, dayNumber);
+  if (!date) return null;
+  const [y, m, d] = date.split('-').map(Number);
   const guess = Date.UTC(y, m - 1, d, OPEN_HOUR);
   const off = (t) => {
     const p = cairoParts(t);
@@ -82,13 +108,62 @@ function dayOpensAt(state, dayNumber) {
   return guess - off(guess - off(guess)); // the offset at the opening instant itself (daylight saving)
 }
 
-/** Days opened by the schedule alone at an instant (0..N). */
+/**
+ * Days opened by the schedule alone at an instant (0..N): the highest day whose
+ * date is before today in Cairo, or today once it is 22:00 in Cairo. Compared
+ * as Cairo wall-clock dates, so daylight saving cannot shift a day.
+ */
 function scheduledCount(state, now) {
   const s = normalizeState(state);
-  if (!validDate(s.startDate)) return 0;
   const p = cairoParts(now);
-  const k = daysBetween(s.startDate, p.date) + (p.hour >= OPEN_HOUR ? 1 : 0);
-  return clamp(k, 0, s.days.length);
+  let k = 0;
+  for (let n = 1; n <= s.days.length; n++) {
+    const date = dayDate(s, n);
+    if (date && (date < p.date || (date === p.date && p.hour >= OPEN_HOUR))) k = n;
+  }
+  return k;
+}
+
+/**
+ * What makes a schedule unusable, as { i, field, code } (i = entry index, -1 for
+ * the list). Codes: list (not a list), many (over 10 entries), from, every, date,
+ * order (from not increasing), early (the entry's first date is not after the
+ * day before it).
+ */
+const SCHEDULE_MAX = 10, EVERY_MAX = 7;
+function validateSchedule(state) {
+  const src = state && typeof state === 'object' ? state : {};
+  const out = [];
+  if (src.schedule == null) return out;
+  if (!Array.isArray(src.schedule)) return [{ i: -1, field: 'schedule', code: 'list' }];
+  if (src.schedule.length > SCHEDULE_MAX) out.push({ i: -1, field: 'schedule', code: 'many' });
+  const N = Array.isArray(src.days) ? src.days.length : 0;
+  let prevFrom = 1;
+  src.schedule.forEach((x, i) => {
+    const e = x && typeof x === 'object' ? x : {};
+    const okFrom = Number.isInteger(e.from) && e.from >= 2 && e.from <= N;
+    if (!okFrom) out.push({ i, field: 'from', code: 'from' });
+    if (!(Number.isInteger(e.every) && e.every >= 1 && e.every <= EVERY_MAX)) out.push({ i, field: 'every', code: 'every' });
+    if (!realDate(e.date)) out.push({ i, field: 'date', code: 'date' });
+    if (okFrom && e.from <= prevFrom && i > 0) out.push({ i, field: 'from', code: 'order' });
+    if (okFrom) prevFrom = Math.max(prevFrom, e.from);
+  });
+  if (out.length) return out;
+  // every entry starts after the day before it opens (so dates never repeat or go backwards)
+  const s = normalizeState(src);
+  s.schedule.forEach((e, i) => {
+    const before = dayDate(s, e.from - 1);
+    if (before && !(e.date > before)) out.push({ i, field: 'date', code: 'early' });
+  });
+  return out;
+}
+
+/** The schedule entries as { from, date, every } (numbers and a string); [] when absent or not a list. */
+function normalizeSchedule(list) {
+  return (Array.isArray(list) ? list : []).map((x) => {
+    const e = x && typeof x === 'object' ? x : {};
+    return { from: Number(e.from), date: typeof e.date === 'string' ? e.date : '', every: Number(e.every) };
+  });
 }
 
 /**
@@ -103,6 +178,7 @@ function normalizeState(state) {
     releasedUpTo:
       src.releasedUpTo == null ? null : Number(src.releasedUpTo),
     days,
+    schedule: normalizeSchedule(src.schedule),
   };
 }
 
@@ -286,19 +362,22 @@ function validateDayReferences(state, resolve) {
 
 /**
  * Strip everything that must never reach a non-admin client. Public challenge
- * is exactly { startDate, releasedUpTo, days:[{d,w,reel}] }.
+ * is exactly { startDate, releasedUpTo, schedule?, days:[{d,w,reel}] }; schedule
+ * only when it has an entry, so a challenge without one is unchanged.
  */
 function sanitizePublicChallenge(state) {
   const s = normalizeState(state);
-  return {
+  const out = {
     startDate: s.startDate,
     releasedUpTo: s.releasedUpTo == null ? null : Number(s.releasedUpTo),
-    days: s.days.map((day) => ({
+  };
+  if (s.schedule.length) out.schedule = s.schedule.map((e) => ({ from: e.from, date: e.date, every: e.every }));
+  out.days = s.days.map((day) => ({
       d: Number(day.d),
       w: Array.isArray(day.w) ? day.w.map((r) => (Array.isArray(r) ? [r[0], r[1]] : r)) : [],
       reel: day && day.reel ? String(day.reel) : '',
-    })),
-  };
+    }));
+  return out;
 }
 
 /**
@@ -319,7 +398,11 @@ module.exports = {
   cairoDateString,
   cairoParts,
   addDays,
+  dayDate,
   dayOpensAt,
+  validateSchedule,
+  SCHEDULE_MAX,
+  EVERY_MAX,
   scheduledCount,
   daysBetween,
   normalizeState,

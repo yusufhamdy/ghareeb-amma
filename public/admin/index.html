@@ -210,7 +210,27 @@ let MD=null,POPSKIP=false,MDDOWN=null;
 function lock(){document.documentElement.classList.toggle("lock",!!MD||dlgOpen())}
 function winState(){if(!MD)return"";if(MD.kind==="word"||MD.kind==="surah"){if(!ED)return"";const{err,base,warned,gone,conf,res,...r}=ED;return WordMerge.canon(r)}if(MD.kind==="day")return WordMerge.canon(EDD?{w:EDD.w,links:EDD.links,note:EDD.note}:null);return""}
 const winDirty=()=>!!MD&&winState()!==MD.base0;
-const metaDirty=()=>!!META&&!!CH&&(String(META.startDate||"")!==String(CH.startDate||"")||String(META.releasedUpTo==null?"":META.releasedUpTo).trim()!==(CH.releasedUpTo==null?"":String(CH.releasedUpTo)));
+const metaDirty=()=>!!META&&!!CH&&(String(META.startDate||"")!==String(CH.startDate||"")||String(META.releasedUpTo==null?"":META.releasedUpTo).trim()!==(CH.releasedUpTo==null?"":String(CH.releasedUpTo))||!WordMerge.same(schParse(META.sch),CH.schedule||[]));
+/* the challenge settings draft; schedule rows are kept as typed (strings) until the save */
+const metaDraft=()=>({startDate:CH.startDate||"",releasedUpTo:CH.releasedUpTo==null?"":String(CH.releasedUpTo),sch:(CH.schedule||[]).map(e=>({from:String(e.from),every:String(e.every),date:e.date})),err:{}});
+const schParse=rows=>(rows||[]).map(r=>({from:String(r.from).trim()===""?NaN:+r.from,date:String(r.date||""),every:String(r.every).trim()===""?NaN:+r.every}));
+const SCH_ERR={from:n=>"رقم اليوم من 2 إلى "+n+".",order:()=>"يجب أن يكون رقم اليوم أكبر من رقم اليوم في التغيير السابق.",every:()=>"عدد الأيام من 1 إلى 7.",date:()=>"اختر تاريخًا صحيحًا.",early:()=>"يجب أن يكون هذا التاريخ بعد موعد اليوم السابق له.",many:()=>"عشرة تغييرات على الأكثر.",list:()=>"الجدول غير صالح."};
+const AR_DT=new Intl.DateTimeFormat("ar-EG-u-nu-latn",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+/* the schedule rows' problems for this draft, as {row index: message} (-1: the whole list) */
+function schErrors(M){const st={startDate:M.startDate||null,days:CH.days,schedule:schParse(M.sch)},o={};CL.validateSchedule(st).forEach(p=>{if(o[p.i]==null)o[p.i]=SCH_ERR[p.code](CH.days.length)});return o}
+/* preview: every day from the one before the first change to the last, with its opening date (or that it is open now) */
+function schPreview(M){const rows=schParse(M.sch);if(!rows.length)return "";const er=schErrors(M);if(Object.keys(er).length)return '<div class="sm dg" style="margin-top:8px">صحّح الأخطاء أعلاه لعرض المواعيد.</div>';
+ const st={startDate:M.startDate||null,days:CH.days,schedule:rows},ru=String(M.releasedUpTo).trim()===""?0:+M.releasedUpTo,first=Math.max(1,Math.min(...rows.map(r=>r.from))-1),out=[];
+ for(let n=first;n<=CH.days.length;n++){const dd=CL.dayDate(st,n);out.push('<div class="row"><span class="nb">'+n+'</span><span class="t">'+(n<=ru?"مفتوح":dd?esc(AR_DT.format(new Date(dd+"T00:00:00Z")))+"، 10:00 مساءً":"بلا موعد")+'</span></div>')}
+ return '<div class="sm" style="margin-top:10px">المعاينة (بتوقيت القاهرة):</div><div class="g card" id="sch-pv-list">'+out.join("")+"</div>"}
+function schRows(M){const er=schErrors(M);return (M.sch||[]).map((r,i)=>`<div class="schr" data-i="${i}" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0">
+<label class="sm" for="sch-f-${i}">من اليوم</label><input class="in" style="width:5.5em" id="sch-f-${i}" type="number" min="2" max="${CH.days.length}" inputmode="numeric" data-f="m.sch.${i}.from" value="${esc(r.from)}">
+<label class="sm" for="sch-e-${i}">يوم كل</label><input class="in" style="width:4.5em" id="sch-e-${i}" type="number" min="1" max="7" inputmode="numeric" data-f="m.sch.${i}.every" value="${esc(r.every)}"><span class="sm">أيام</span>
+<label class="sm" for="sch-d-${i}">بداية من</label><input class="in" style="width:auto" id="sch-d-${i}" type="date" data-f="m.sch.${i}.date" value="${esc(r.date)}">
+<button class="g sm2" data-a="schDel" data-v="${i}">حذف</button>
+${er[i]!=null?'<div class="sm dg ferr" role="alert" style="flex-basis:100%">'+esc(er[i])+"</div>":""}</div>`).join("")+(er[-1]!=null?'<div class="sm dg ferr" role="alert">'+esc(er[-1])+"</div>":"")}
+/* after typing in a schedule row: refresh the row messages, the preview and the save button without a full repaint (keeps the focus) */
+function schRefresh(){if(!META)return;const er=schErrors(META);document.querySelectorAll("#sch .schr").forEach(el=>{const i=+el.dataset.i,x=el.querySelector(".ferr");if(er[i]!=null){if(x)x.textContent=er[i];else{const d=document.createElement("div");d.className="sm dg ferr";d.setAttribute("role","alert");d.style.flexBasis="100%";d.textContent=er[i];el.appendChild(d)}}else if(x)x.remove()});const pv=$("#sch-pv");if(pv)pv.innerHTML=schPreview(META);const b=$('[data-a="chSaveMeta"]');if(b)b.disabled=Object.keys(er).length>0}
 const dirty=()=>winDirty()||metaDirty();
 function selOf(el){if(!el||!el.getAttribute)return null;if(el.id&&el.id!=="app")return"#"+el.id;const f=el.getAttribute("data-f");if(f)return'[data-f="'+f+'"]';const a=el.getAttribute("data-a"),v=el.getAttribute("data-v");if(a)return'[data-a="'+a+'"]'+(v!=null?'[data-v="'+v+'"]':"");return null}
 function winHtml(title,body,foot){return`<div class="mb" role="dialog" aria-modal="true" aria-labelledby="mdt"><div class="mh"><h2 id="mdt">${title}</h2><button class="ib x" data-a="close" aria-label="إغلاق">${IC_X}</button></div><div class="mbd">${NEWER&&!(ED&&ED.conf)?`<div class="g demo wnew" role="status"><span>توجد نسخة أحدث من البيانات، ولديك هنا تعديلات غير محفوظة. يمكنك الحفظ فتُدمج تعديلاتك مع النسخة الأحدث، أو إعادة التحميل مع تجاهل تعديلاتك.</span><button class="g sm2" data-a="reloadNewer">${IC_RETRY}إعادة التحميل</button></div>`:""}${MD&&MD.err?`<div class="werr" role="alert"><span>${esc(MD.err)}</span>${MD.login?'<button class="g sm2" data-a="login">الدخول بحساب جوجل</button>':""}${MD.retry?`<button class="g sm2" data-a="retry">${IC_RETRY}إعادة المحاولة</button>`:""}</div>`:""}${body}</div><div class="mft">${foot}</div></div>`}
@@ -423,9 +443,10 @@ const RL=[["reelIg","ig","رابط إنستجرام","إنستجرام",["instag
 function linkHost(u){try{const x=new URL(u);return x.protocol==="https:"?x.hostname.toLowerCase():null}catch(e){return null}}
 function linkOk(u,r){const h=linkHost(u);return !!h&&r[4].includes(h)}
 function withLinks(days,src){return days.map((d,i)=>{const o=(src||[])[i]||{};RL.forEach(r=>{if(typeof o[r[0]]==="string"&&o[r[0]])d[r[0]]=o[r[0]]});return d})}
-function chFromDoc(x){return {startDate:x.startDate==null?null:x.startDate,releasedUpTo:x.releasedUpTo==null?null:x.releasedUpTo,days:withLinks(CL.toTuples(x.days||[]),x.days)}}
+function chFromDoc(x){return {startDate:x.startDate==null?null:x.startDate,releasedUpTo:x.releasedUpTo==null?null:x.releasedUpTo,schedule:CL.normalizeSchedule(x.schedule),days:withLinks(CL.toTuples(x.days||[]),x.days)}}
 const chFromLocal=chFromDoc;
-function chDoc(c){return {startDate:c.startDate==null?null:c.startDate,releasedUpTo:c.releasedUpTo==null?null:c.releasedUpTo,days:withLinks(CL.toObjects(c.days),c.days)}}
+/* the field "schedule" only when it has an entry: a challenge without one is written exactly as before (and the rules from before it accept it) */
+function chDoc(c){const o={startDate:c.startDate==null?null:c.startDate,releasedUpTo:c.releasedUpTo==null?null:c.releasedUpTo};if(Array.isArray(c.schedule)&&c.schedule.length)o.schedule=c.schedule.map(e=>({from:e.from,date:e.date,every:e.every}));o.days=withLinks(CL.toObjects(c.days),c.days);return o}
 function linkNames(d){return RL.filter(r=>d[r[0]]).map(r=>r[3])}
 function existSet(){const s=new Set();D.surahs.forEach(e=>e.words.forEach(w=>s.add((e.no||0)+"::"+NM(w))));return s}
 function wordOk(ref){return existSet().has(ref[0]+"::"+NM(ref[1]))}
@@ -434,14 +455,17 @@ const dayKey=d=>WordMerge.canon([d.w||[],d.reel||"",...RL.map(r=>d[r[0]]||"")]);
 function tabC(){
  if(!CH)return '<div class="g card" style="padding:16px">جارٍ تحميل التحدي…</div>';
  const bad=CL.validateDayReferences(CH,r=>wordOk(r)).map(p=>({d:p.day,ref:p.ref}));
- const M=META||{startDate:CH.startDate||"",releasedUpTo:CH.releasedUpTo==null?"":String(CH.releasedUpTo),err:{}};
+ const M=META||metaDraft();
  return`<div class="g demo">تُحفظ التعديلات هنا عند الضغط على «حفظ»، ولا تظهر للزوار إلا بعد النشر التالي للموقع.</div><div class="g c2"><div class="sm">إعدادات التحدي</div>
 <label class="lb" for="m-sd">تاريخ البداية (للخطة المستقبلية: إصدار كل يوم بتاريخه)</label>
 <input class="in" id="m-sd" type="date" data-f="m.startDate" value="${esc(M.startDate||"")}">
 <label class="lb" for="m-ru">فتح الأيام يدويًا حتى اليوم (اتركه فارغًا ليبقى الفتح متسلسلًا)</label>
 <input class="in" id="m-ru" type="number" min="0" max="${CH.days.length}" inputmode="numeric" data-f="m.releasedUpTo" value="${esc(M.releasedUpTo)}"${fe(M.err,"releasedUpTo","ru")}>${fd(M.err,"releasedUpTo","ru")}
+<div class="lb" style="margin-top:10px">تغييرات الجدول (اختياري): من يوم معيّن، يُفتح يوم كل عدد من الأيام بداية من تاريخ، الساعة 10 مساءً بتوقيت القاهرة</div>
+<div id="sch">${schRows(M)}</div><button class="g pill" data-a="schAdd" style="margin-top:4px">+ إضافة تغيير</button>
+<div id="sch-pv">${schPreview(M)}</div>
 ${META?'<div class="sm" style="margin-top:8px">لم تُحفظ هذه الإعدادات بعد.</div>':""}
-<div class="acts" style="margin-top:12px"><button class="pill btn" data-a="chSaveMeta">حفظ الإعدادات</button><button class="g pill" data-a="chStatus">عرض حالة الإصدار</button><button class="g pill" data-a="chExport">تصدير ملف التحدي</button></div>
+<div class="acts" style="margin-top:12px"><button class="pill btn" data-a="chSaveMeta"${Object.keys(schErrors(M)).length?" disabled":""}>حفظ الإعدادات</button><button class="g pill" data-a="chStatus">عرض حالة الإصدار</button><button class="g pill" data-a="chExport">تصدير ملف التحدي</button></div>
 <div class="sm" style="margin-top:8px">القاعدة الحالية: الإصدار متسلسل. اليوم 1 مفتوح، وكل يوم يُفتح بعد إتمام اليوم السابق.</div>
 ${bad.length?`<div class="sm dg" style="margin-top:8px">تنبيه: ${bad.length} من كلمات الأيام غير موجودة في البيانات: ${bad.slice(0,6).map(b=>`<span class="q">${esc(b.ref[1])}</span>`).join("، ")}</div>`:""}
 </div>
@@ -834,12 +858,15 @@ async function act(a,v,btn){
  else if(a==="hRestore")await restoreAsk(+v,btn);
  else if(a==="dMode"){if(!DF||DF.mode===v)return;DF.mode=v;DF.loading=true;paint(`[data-a="dMode"][data-v="${v}"]`,true);diffLoad(DF)}
  else if(a==="dRetry"){if(DF)diffLoad(DF)}
- else if(a==="chSaveMeta"){if(!CH)return;const M=META||{startDate:CH.startDate||"",releasedUpTo:CH.releasedUpTo==null?"":String(CH.releasedUpTo),err:{}},raw=String(M.releasedUpTo).trim(),n=raw===""?null:+raw;
+ else if(a==="chSaveMeta"){if(!CH)return;const M=META||metaDraft(),raw=String(M.releasedUpTo).trim(),n=raw===""?null:+raw;
   if(n!=null&&(!Number.isInteger(n)||n<0||n>CH.days.length)){META=Object.assign(M,{err:{releasedUpTo:"اكتب رقمًا صحيحًا من 0 إلى "+CH.days.length+"، أو اتركه فارغًا."}});render();const i=$('[data-f="m.releasedUpTo"]');if(i)i.focus();return}
-  const sd=M.startDate||null;
-  await saving(btn,async()=>{try{CH=await store.chUpdate(c=>{c.startDate=sd;c.releasedUpTo=n;return c});META=null;toast("تم حفظ إعدادات التحدي، وستظهر على الموقع بعد النشر التالي.");render()}catch(e){toast(errMsg(e,"الحفظ")+" الإعدادات المكتوبة ما زالت في الحقول.",true)}})}
+  const sd=M.startDate||null,sch=schParse(M.sch);
+  if(Object.keys(schErrors(M)).length){META=M;render();return}
+  await saving(btn,async()=>{try{CH=await store.chUpdate(c=>{c.startDate=sd;c.releasedUpTo=n;if(sch.length)c.schedule=sch;else delete c.schedule;return c});META=null;toast("تم حفظ إعدادات التحدي، وستظهر على الموقع بعد النشر التالي.");render()}catch(e){toast(errMsg(e,"الحفظ")+" الإعدادات المكتوبة ما زالت في الحقول.",true)}})}
+ else if(a==="schAdd"){if(!CH)return;META=META||metaDraft();if(META.sch.length>=CL.SCHEDULE_MAX)return;const last=schParse(META.sch).pop();META.sch.push({from:last&&Number.isInteger(last.from)?String(last.from+1):"",every:"1",date:""});render();const i=$("#sch-f-"+(META.sch.length-1));if(i)i.focus()}
+ else if(a==="schDel"){if(!CH)return;META=META||metaDraft();META.sch.splice(+btn.dataset.v,1);render()}
  else if(a==="chStatus"){if(CH)openWin("status",statusHtml,btn)}
- else if(a==="chExport"){if(!CH)return;const b=new Blob([JSON.stringify({startDate:CH.startDate,releasedUpTo:CH.releasedUpTo,days:CH.days},null,1)],{type:"application/json"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="challenge.json";l.click()}
+ else if(a==="chExport"){if(!CH)return;const b=new Blob([JSON.stringify(Object.assign({startDate:CH.startDate,releasedUpTo:CH.releasedUpTo},CH.schedule&&CH.schedule.length?{schedule:CH.schedule}:{},{days:CH.days}),null,1)],{type:"application/json"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="challenge.json";l.click()}
  else if(a==="chDay"){await sync();if(MD)return;if(CH)openDay(v,btn)}
  else if(a==="chDelW"){if(!EDD)return;const idx=+v,r=EDD.w[idx];if(!r)return;ask({title:"إزالة «"+r[1]+"» من اليوم "+EDD.d+"؟",body:"تُزال من هذه النافذة فقط، ولا يُحفظ شيء حتى تضغط «حفظ اليوم».",yes:"إزالة",danger:true,trig:btn,onYes:()=>{EDD.w.splice(idx,1);delete EDD.err.words;repaint(EDD.w.length?`[data-a="chDelW"][data-v="${Math.min(idx,EDD.w.length-1)}"]`:'[data-f="c.addS"]')}})}
  else if(a==="chAddW"){if(!EDD)return;const x=EDD;delete x.err.add;if(x.addS===""||x.addW===""){x.err.add="اختر السورة ثم الكلمة.";return repaint('[data-f="c.addS"]')}const e=D.surahs[+x.addS],w=e&&e.words[+x.addW];if(!w){x.err.add="اختر السورة ثم الكلمة.";return repaint('[data-f="c.addS"]')}const ref=[e.no||0,N(w)];if(!wordOk(ref)){x.err.add="الكلمة غير موجودة في البيانات.";return repaint('[data-f="c.addS"]')}if(x.w.some(r=>r[0]===ref[0]&&NM(r[1])===NM(ref[1]))){x.err.add="هذه الكلمة مضافة إلى هذا اليوم بالفعل.";return repaint('[data-f="c.addS"]')}x.w.push(ref);x.addW="";repaint('[data-a="chAddW"]')}
@@ -860,7 +887,7 @@ document.addEventListener("input",e=>{
  if(f==="fs"){FS=t.value;return render()}
  if(f==="ns"){if(SERR){SERR="";const x=$("#fe-ns");if(x)x.remove()}return}
  if(f==="ae"){if(AERR){AERR="";const x=$("#fe-ae");if(x)x.remove();t.removeAttribute("aria-invalid")}return}
- if(f.indexOf("m.")===0){if(!CH)return;META=META||{startDate:CH.startDate||"",releasedUpTo:CH.releasedUpTo==null?"":String(CH.releasedUpTo),err:{}};META[f.slice(2)]=t.value;return}
+ if(f.indexOf("m.")===0){if(!CH)return;META=META||metaDraft();const k=f.slice(2).split(".");if(k[0]==="sch"){const r=META.sch[+k[1]];if(r){r[k[2]]=t.value;schRefresh()}return}META[k[0]]=t.value;if(k[0]==="startDate"||k[0]==="releasedUpTo")schRefresh();return}
  if(f.indexOf("cf.")===0){if(!ED||!ED.conf)return;const k=f.slice(3);ED.conf.picks[k]=t.value;if(ED.conf.err[k]){delete ED.conf.err[k];const x=t.closest(".cf").querySelector(".ferr");if(x)x.remove()}return}
  if(f.indexOf("c.")===0){const k=f.slice(2);if(!EDD)return;
   if(k==="addS"){EDD.addS=t.value;EDD.addW="";delete EDD.err.add;repaint('[data-f="c.addS"]')}

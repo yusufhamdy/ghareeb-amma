@@ -218,7 +218,7 @@ Every path below is readable by admins only; the public site never reads Firesto
 | Path | Fields | Notes |
 |---|---|---|
 | `public/data` | `rev` (int), `surahs` (list, at most 114), `updatedAt` (timestamp), `by` (the writer's Firebase uid) | The words. Each surah entry: `surah` (name), `no` (surah number), `words`, `meanings`, `ayahs` (parallel lists by index), `source`. Each ayah: `label` and `segments`, each segment `{num, before, hl, after}` (`hl` is the highlighted word). |
-| `public/challenge` | `startDate` (null or `YYYY-MM-DD`), `releasedUpTo` (null or int), `days` (list, at most 366) | The 30-day plan. Each day `{d, w, reel...}`; `w` lists `[surahNo, word]` pairs. Release (owner decision, 2026-11): day N opens at 22:00 Africa/Cairo on `startDate` + (N - 1) days, for everyone; `releasedUpTo` opens days up to it at once (admin override); finishing a day never opens the next early. One rule: `computeUnlocked` in `shared/challenge.js`, mirrored by `released()` in `public/index.html`, which re-checks at each opening time without a reload (`test/challenge-schedule.test.js`). |
+| `public/challenge` | `startDate` (null or `YYYY-MM-DD`), `releasedUpTo` (null or int), `schedule` (only when it has an entry: a list of 1 to 10 `{from, date, every}`), `days` (list, at most 366) | The 30-day plan. Each day `{d, w, reel...}`; `w` lists `[surahNo, word]` pairs. Release (owner decision, 2026-11): day N opens at 22:00 Africa/Cairo on `startDate` + (N - 1) days, for everyone; `releasedUpTo` opens days up to it at once (admin override); finishing a day never opens the next early. Schedule changes (owner decision, 2026-12): day N uses the last `schedule` entry with `from` <= N and opens at 22:00 Cairo on `date` + (N - `from`) x `every` days; days before the first entry follow `startDate`. Since 2026-12: `[{from: 18, date: "2026-12-12", every: 2}]` (day 18 on 12 Dec, day 30 on 5 Jan 2027). `validateSchedule` (`from` 2..days and increasing, `every` 1..7, a real date after the day before it) blocks the admin save and the publish build; the admin previews every date. One rule: `computeUnlocked` in `shared/challenge.js`, mirrored by `released()` in `public/index.html`, which re-checks at each opening time without a reload (`test/challenge-schedule.test.js`). |
 | `public/prev` | `rev`, `surahs`, `savedAt` | The last copy from before version history. The admin no longer writes it; kept as a last resort. |
 | `snapshots/{rev}` | `rev`, `surahs` | The full words of version `rev`. Create-only. |
 | `history/{rev}` | `rev`, `kind`, `summary` (max 300 chars), `by` (uid), `byEmail`, `at` (server time), `restoredFrom` (only when `kind` is `restore`) | One row per version. `kind` is one of `edit`, `import`, `restore`, `baseline`. Create-only. |
@@ -237,7 +237,7 @@ Every path below is readable by admins only; the public site never reads Firesto
 ### 4.2 Published JSON and how it is produced
 
 - `public/words.json`: a list of surahs `{surah, words, meanings, ayahs, source}` (no `no` field).
-  `public/challenge.json`: `{startDate, releasedUpTo, days}`. The private notes never appear in either
+  `public/challenge.json`: `{startDate, releasedUpTo, schedule?, days}` (`schedule` only when it has an entry, so a challenge without one is unchanged). The private notes never appear in either
   (`scripts/check-private.ps1`, `test/privacy.test.js`).
 - **Today the published files are the committed ones.** `release.yml` deploys `public/` from `main`, including
   `words.json` and `challenge.json` as committed. They last changed in `3731447` (2026-10-30). Live hashes on
@@ -356,7 +356,7 @@ Helpers:
 |---|---|---|---|
 | `public/data` | admins | admins, only in the exact shape (`rev`, `surahs`, `updatedAt`, `by`; `by` must be the writer's uid) **and** `savedWithHistory()`: `rev` goes up by exactly 1 (or is 1 for a new document), `updatedAt` is the server time, the old version has its history row, and the new version's history row and snapshot (with the same `surahs`) are written in the same transaction | nobody |
 | `public/prev` | admins | admins, in its shape | nobody |
-| `public/challenge` | admins | admins, in its shape (`startDate` date string or null, `releasedUpTo` 0..366 or null, `days` at most 366) | nobody |
+| `public/challenge` | admins | admins, in its shape (`startDate` date string or null, `releasedUpTo` 0..366 or null, `schedule` absent or a list of 1 to 10, `days` at most 366; the admin leaves `schedule` out when it has no entry, so a save without one is also valid under the rules from before it) | nobody |
 | `snapshots/{id}` | admins | admins, if `id` equals `rev`, and it records either the baseline (the exact current words) or the save in the same transaction | nobody (no update either) |
 | `history/{id}` | admins | admins, if the shape is exact, `by`/`byEmail` are the writer's, `at` is the server time, `kind` is valid, `restoredFrom` only with `restore`, and it matches the snapshot / save in the same transaction | nobody (no update either) |
 | `config/admins` | admins | **owner only**, lowercase addresses, at most 50 | owner only |
@@ -869,7 +869,7 @@ IDs come from the local audit and plan (`scripts/checks/out/admin-audit/REPORT.m
 | `__DATA_SRC__` | Set to `'json'` by the public app: its data came from the published files |
 | Segments | Parts of an ayah: `before`, `hl` (the highlighted word), `after`, with `num` |
 | Headword | The word being explained, as shown in large type |
-| Challenge, day, `releasedUpTo` | The 30-day plan; days open by `startDate` or up to `releasedUpTo` |
+| Challenge, day, `releasedUpTo`, `schedule` | The 30-day plan; days open by `startDate` and the `schedule` changes, or up to `releasedUpTo` |
 | Private notes | The owner's per-day notes in `admin/challengeNotes`; never public |
 | `gq-*` | `localStorage` keys of the public site (settings, progress) |
 | Seal / upload | The two backup steps: encrypt to the age recipient, then push to the backups repo |
