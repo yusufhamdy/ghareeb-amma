@@ -1,6 +1,13 @@
 {
  "startDate": "2026-11-25",
  "releasedUpTo": 17,
+ "schedule": [
+  {
+   "from": 18,
+   "date": "2026-12-12",
+   "every": 2
+  }
+ ],
  "days": [
   {
    "d": 1,
@@ -286,7 +293,10 @@
      "مسغبه"
     ]
    ],
-   "reel": ""
+   "reel": "",
+   "reelIg": "https://www.instagram.com/p/Dgx9rwbxQC0/",
+   "reelTt": "https://www.tiktok.com/@yusuf.hamdy/video/7717759138079526165",
+   "reelYt": "https://youtube.com/shorts/BdclD3-2J0c"
   },
   {
    "d": 18,
