@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  var TITLE = "\u062B\u0628\u0651\u062A \u063A\u0631\u064A\u0628 \u0627\u0644\u0642\u0631\u0622\u0646 \u0639\u0644\u0649 \u0634\u0627\u0634\u062A\u0643 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629";
+  var TITLE = "\u062B\u0628\u0651\u062A \u063A\u0631\u064A\u0628 \u0627\u0644\u0642\u0631\u0622\u0646 \u0643\u062A\u0637\u0628\u064A\u0642 \u0639\u0644\u0649 \u0634\u0627\u0634\u062A\u0643 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629";
   var ADD_HOME = "\u00AB\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629\u00BB";
   var TEXT = {
     prompt: { title: TITLE, steps: [] },
@@ -26,14 +26,14 @@
       ]
     },
     inapp: {
-      title: "\u0644\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u0645\u0648\u0642\u0639\u060C \u0627\u0641\u062A\u062D\u0647 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D",
+      title: "\u0644\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u0645\u0648\u0642\u0639 \u0643\u062A\u0637\u0628\u064A\u0642\u060C \u0627\u0641\u062A\u062D\u0647 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D",
       steps: [
         "1. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u22EF \u0641\u064A \u0627\u0644\u0623\u0639\u0644\u0649",
         "2. \u0627\u062E\u062A\u0631 \u00AB\u0641\u062A\u062D \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D\u00BB"
       ]
     }
   };
-  var INSTALL = "\u062A\u062B\u0628\u064A\u062A";
+  var INSTALL = "\u062A\u062B\u0628\u064A\u062A \u0643\u062A\u0637\u0628\u064A\u0642";
   var CLOSE = "\u0625\u063A\u0644\u0627\u0642";
   var SEEN = "gq-inst";
 
@@ -158,14 +158,14 @@
     ring.appendChild(icon(X_PATH, 18));
     x.appendChild(ring);
     x.addEventListener("click", function () { markSeen(); hide(); });
-    box.appendChild(logo);
-    box.appendChild(body);
     if (k === "prompt") {
       var go = el("button", "btn inst-go", INSTALL);
       go.type = "button";
       go.addEventListener("click", runPrompt);
-      box.appendChild(go);
+      body.appendChild(go);
     }
+    box.appendChild(logo);
+    box.appendChild(body);
     box.appendChild(x);
     if (k === "ios26" || k === "iosOld") {
       var down = el("span", "inst-ar inst-ar-" + (k === "ios26" ? "end" : "mid"));

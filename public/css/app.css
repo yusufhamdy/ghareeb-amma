@@ -534,12 +534,11 @@ body:not(.shade) .cg:has(>:last-child:nth-child(10n+9))>:nth-last-child(-n+9){po
 .inst-lg{width:48px;height:48px;border-radius:12px;flex:none}
 .inst-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:5px;font-size:13px;line-height:1.6}
 .inst-t{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:2px}.inst-s{color:var(--mu)}
-.inst-go{height:40px;padding:0 18px;flex:none}
+.inst-go{align-self:flex-start;height:40px;margin-top:8px;padding:0 18px;white-space:nowrap}
 /* the close button: a 44x44 target around a 32px circle; its circle sits as far from the top and left edges as the
-   logo from the top and right ones, centred on the title's first line (step states) or on the row (Android) */
+   logo from the top and right ones, centred on the title's first line (the Android install button sits under the title) */
 .inst-x{flex:none;width:44px;height:44px;margin:-6px 0;padding:0;border:0;background:none;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .inst-xc{width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--tx) 9%,transparent);display:flex;align-items:center;justify-content:center}
-.inst-prompt{align-items:center}.inst-prompt .inst-b{padding-top:0}.inst-prompt .inst-x{margin:0}
 .inst-ar{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--btf);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.2);animation:inst-dn 1.2s ease-in-out infinite}
 .inst-ar svg{width:20px;height:20px}
 .inst-ar-end{top:calc(100% + 6px);right:32px}.inst-ar-mid{top:calc(100% - 12px);left:calc(50% - 15px)}
