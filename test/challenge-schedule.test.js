@@ -67,9 +67,12 @@ test("the site: same rule as shared/challenge.js, the lock message, and day 7 op
     await page.click('#app .cg .dy[data-d="7"]');
     await page.waitForFunction(() => /يفتح اليوم 7 يوم الجمعة 27 نوفمبر الساعة 10 مساءً/.test(document.body.textContent));
 
-    await page.clock.runFor(119 * 1000); // 21:59:59
+    // The installed clock keeps flowing in real time, so a slow page (a loaded CI runner) could pass 22:00 before this
+    // check: pause it at 21:59:59 instead of counting forward from 21:58, then step over 22:00 and let it flow again.
+    await page.clock.pauseAt(new Date("2026-11-27T19:59:59Z")); // 21:59:59 Cairo
     assert.strictEqual(await state(), "o".repeat(6) + "L".repeat(24), "21:59:59 Cairo: still locked");
     await page.clock.runFor(2 * 1000); // 22:00:01
+    await page.clock.resume();
     await page.waitForFunction(() => !document.querySelector('#app .cg .dy:nth-child(7)').classList.contains("lk"), null, { timeout: 5000 });
     assert.strictEqual(await state(), "o".repeat(7) + "L".repeat(23), "22:00 Cairo: day 7 opens by itself, no reload");
     assert.deepStrictEqual(errors, []);
