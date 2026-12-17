@@ -121,6 +121,7 @@ const A = {
   F_PRIVACY: "\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629", // "privacy"
   F_TERMS: "\u0627\u0644\u0634\u0631\u0648\u0637", // "terms"
   F_RIGHTS: "\u0627\u0644\u062d\u0642\u0648\u0642 \u0648\u0627\u0644\u0645\u0635\u0627\u062f\u0631", // "rights and sources"
+  F_INSTALL: "\u062b\u0628\u0651\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642", // "install the app"
   OL: "\ufd3f", // ornate left parenthesis
   OR: "\ufd3e", // ornate right parenthesis
   SURAH_T_PRE: "\u0645\u0639\u0627\u0646\u064a \u0643\u0644\u0645\u0627\u062a \u0633\u0648\u0631\u0629 ", // "meanings of the words of surah "
@@ -370,6 +371,13 @@ export function buildRecords(surahs) {
   return records;
 }
 
+// Installable like the app (word and surah pages): the same manifest, and install.js, which shows the install banner and
+// the footer link and registers the same service worker (data-sw). The theme colour and the touch icon are in the head.
+export const INSTALL_HEAD_LINK = '<link rel="manifest" href="/manifest.json?v=2">\n';
+export const INSTALL_SCRIPT = '<script src="/install.js" data-sw defer></script>\n';
+const DOWNLOAD_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+export const INSTALL_FOOTER_LINK = '<a href="#" class="fi" role="button">' + DOWNLOAD_ICON + A.F_INSTALL + "</a>";
+
 // Shared head for every static page: fonts, the extracted app stylesheet and
 // the synchronous theme bootstrap (applied before first paint). Every value is
 // HTML-escaped here (they come from admin-written data); callers pass raw text.
@@ -387,6 +395,7 @@ function staticHead(o) {
     '<meta property="og:type" content="' + esc(o.type || "website") + '"><meta property="og:title" content="' + esc(o.ogTitle) + '"><meta property="og:description" content="' + esc(o.ogDesc) + '"><meta property="og:image" content="' + img + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' + alt('property="og') + '<meta property="og:locale" content="ar_AR">\n' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(o.ogTitle) + '"><meta name="twitter:description" content="' + esc(o.ogDesc) + '"><meta name="twitter:image" content="' + img + '">' + alt('name="twitter') + '\n' +
     '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n' +
+    INSTALL_HEAD_LINK +
     '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/css/app.css">\n' +
     // the Quran face (word and surah pages show Quran text): preloaded, and guarded by qfont.js
     '<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>\n' +
@@ -396,6 +405,7 @@ function staticHead(o) {
     // without JavaScript qcf-dom.js never runs: show the ayat in Hafs v22 (qcf.css keeps them invisible while waiting)
     (o.qcf ? "<noscript><style>.qcf>.qcf-g{display:none}.qcf>.qcf-t{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal}</style></noscript>\n" : "") +
     '<script src="/theme-boot.js"></script>\n<script src="/qfont.js"></script>\n' +
+    INSTALL_SCRIPT +
     (o.qcf ? '<script src="/qcf-dom.js" defer></script>\n' : "") +
     (o.jsonLd || []).map((j) => '<script type="application/ld+json">' + jsonLd(j) + "</script>\n").join("") +
     "</head>\n"
@@ -472,7 +482,7 @@ function breadcrumb(trail) {
 function staticFooter(year) {
   return (
     '<footer><div class="fl"><a href="/about/">' + A.F_ABOUT + '</a><a href="/privacy/">' + A.F_PRIVACY +
-    '</a><a href="/terms/">' + A.F_TERMS + '</a><a href="/rights/">' + A.F_RIGHTS + '</a></div><div class="m">' +
+    '</a><a href="/terms/">' + A.F_TERMS + '</a><a href="/rights/">' + A.F_RIGHTS + "</a>" + INSTALL_FOOTER_LINK + '</div><div class="m">' +
     A.COPY + " " + year + " " + A.LOGO + "</div></footer>\n"
   );
 }
@@ -544,7 +554,7 @@ export function renderWordPage(r) {
     "</div>" + navBtn(nx, "nx") + "</div>\n" +
     others +
     "</main>" +
-    '<footer><div class="fl"><a href="/about/">' + A.F_ABOUT + '</a><a href="/privacy/">' + A.F_PRIVACY + '</a><a href="/terms/">' + A.F_TERMS + '</a><a href="/rights/">' + A.F_RIGHTS + '</a></div><div class="m">' + A.COPY + " " + year + " " + A.LOGO + "</div></footer>\n" +
+    staticFooter(year) +
     '<script src="/word-gap.js" defer></script>' +
     "</div>" + CF_BEACON + "</body></html>"
   );
@@ -586,7 +596,7 @@ export function renderSurahPage(s) {
     sbtn(s.prev, "pv") + sbtn(s.next, "nx") + "</div></div>\n" +
     '<div class="acts"><a class="btn o g mib" href="/#/surah/' + s.no + '">' + BOOK + A.ALL_SURAS + "</a></div>\n" +
     "</main>" +
-    '<footer><div class="fl"><a href="/about/">' + A.F_ABOUT + '</a><a href="/privacy/">' + A.F_PRIVACY + '</a><a href="/terms/">' + A.F_TERMS + '</a><a href="/rights/">' + A.F_RIGHTS + '</a></div><div class="m">' + A.COPY + " " + year + " " + A.LOGO + "</div></footer>\n" +
+    staticFooter(year) +
     "</div>" + CF_BEACON + "</body></html>"
   );
 }
