@@ -24,7 +24,7 @@ const { detect, TEXT } = require("../public/install.js");
 const PUBLIC = path.resolve(__dirname, "..", "public");
 const WORDS_JSON = fs.readFileSync(path.join(PUBLIC, "words.json"), "utf8");
 const CLOSE = "\u0625\u063A\u0644\u0627\u0642";
-const INSTALL = "\u062A\u062B\u0628\u064A\u062A";
+const INSTALL = "\u062A\u062B\u0628\u064A\u062A \u0643\u062A\u0637\u0628\u064A\u0642";
 const WORD_PAGE = "/word/" + fs.readdirSync(path.join(PUBLIC, "word")).filter((f) => f.endsWith(".html")).sort()[0];
 const SURAH_PAGE = "/surah/" + fs.readdirSync(path.join(PUBLIC, "surah")).filter((f) => f.endsWith(".html")).sort()[0];
 
@@ -148,6 +148,8 @@ const state = (page) => page.evaluate(() => {
     lg: b ? r(b.querySelector(".inst-lg")) : null,
     text: b ? r(b.querySelector(".inst-b")) : null,
     title1,
+    titleBox: b ? r(b.querySelector(".inst-t")) : null,
+    titleLines: b ? Math.round(b.querySelector(".inst-t").getBoundingClientRect().height / parseFloat(getComputedStyle(b.querySelector(".inst-t")).lineHeight)) : null,
     logo: b ? b.querySelector(".inst-lg").getAttribute("src") : null,
     box: r(b), nav: r(document.getElementById("nv")), vh: innerHeight,
     header: r(document.querySelector("header .logo")), gear: r(document.getElementById("gear")),
@@ -161,20 +163,21 @@ const state = (page) => page.evaluate(() => {
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, msg + " (" + a.toFixed(1) + " vs " + b.toFixed(1) + ")");
 const apart = (a, b, gap) => a.right + gap <= b.left || b.right + gap <= a.left || a.bottom + gap <= b.top || b.bottom + gap <= a.top;
 
-// The close button looks and sits the same in every state: a 32px circle in a 44x44 target, as far from the left edge
-// as the logo is from the right one.
+// The close button looks and sits the same in every state: a 32px circle in a 44x44 target, as far from the top and
+// left edges as the logo is from the top and right ones, centred on the title's first line. Android: the install button
+// on its own row under the title, its text on one line, so the title keeps its width.
 function checkClose(s) {
   assert.strictEqual(s.x.label, CLOSE);
   assert.ok(s.x.w >= 44 && s.x.h >= 44, "close target " + s.x.w + "x" + s.x.h);
   assert.deepStrictEqual([s.xc.w, s.xc.h], [32, 32], "the visible circle");
   near(s.xc.left - s.box.left, s.box.right - s.lg.right, 1.5, "side inset: the circle like the logo");
+  near(s.xc.top - s.box.top, s.lg.top - s.box.top, 1.5, "top inset: the circle like the logo");
+  near(s.xc.cy, s.title1.cy, 2.5, "the circle centred on the title's first line");
   if (s.kind === "prompt") {
-    near(s.xc.cy, s.goBox.cy, 1, "X and the install button on one row");
-    near(s.goBox.cy, s.text.cy, 1.5, "the button centred on the title block");
-    near(s.lg.cy, s.text.cy, 1.5, "the logo centred on the title block");
-  } else {
-    near(s.xc.top - s.box.top, s.lg.top - s.box.top, 1.5, "top inset: the circle like the logo");
-    near(s.xc.cy, s.title1.cy, 2.5, "the circle centred on the title's first line");
+    assert.ok(s.goBox.top >= s.titleBox.bottom, "the install button on its own row, under the title");
+    near(s.goBox.right, s.titleBox.right, 1, "the button lines up with the title's start");
+    assert.strictEqual(s.goBox.h, 40, "the button text on one line");
+    assert.ok(s.titleLines <= 2, "the title keeps its width (" + s.titleLines + " lines)");
   }
 }
 function checkSteps(s, kind) {
@@ -292,6 +295,18 @@ test("browser: banner per kind, session show/hide, standalone, footer link", { t
       assert.strictEqual(s.shown, false);
       assert.strictEqual(s.link, false);
       await ctx.close();
+    });
+
+    await t.test("Android at 360px: the button on one line under a two-line title, in the app and on a word page", async () => {
+      for (const p of ["/index.html", WORD_PAGE]) {
+        const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true, userAgent: UA.android });
+        const page = await open(ctx, base, { path: p });
+        await firePrompt(page);
+        const s = await state(page);
+        assert.strictEqual(s.kind, "prompt", p);
+        checkClose(s);
+        await ctx.close();
+      }
     });
 
     await t.test("installed (standalone): no banner and no link on any kind, in the app and on static pages", async () => {

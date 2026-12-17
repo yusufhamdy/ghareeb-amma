@@ -121,7 +121,7 @@ const A = {
   F_PRIVACY: "\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629", // "privacy"
   F_TERMS: "\u0627\u0644\u0634\u0631\u0648\u0637", // "terms"
   F_RIGHTS: "\u0627\u0644\u062d\u0642\u0648\u0642 \u0648\u0627\u0644\u0645\u0635\u0627\u062f\u0631", // "rights and sources"
-  F_INSTALL: "\u062b\u0628\u0651\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642", // "install the app"
+  F_INSTALL: "\u062a\u062b\u0628\u064a\u062a \u0643\u062a\u0637\u0628\u064a\u0642", // "install as an app"
   OL: "\ufd3f", // ornate left parenthesis
   OR: "\ufd3e", // ornate right parenthesis
   SURAH_T_PRE: "\u0645\u0639\u0627\u0646\u064a \u0643\u0644\u0645\u0627\u062a \u0633\u0648\u0631\u0629 ", // "meanings of the words of surah "
