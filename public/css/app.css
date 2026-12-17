@@ -526,23 +526,29 @@ body:not(.shade) .cg:has(>:last-child:nth-child(10n+9))>:nth-last-child(-n+9){po
 }
 /* the surah links in the initial HTML (crawlers without JS): hidden when scripts run, the app replaces them */
 .sfb{display:none}
-/* install banner and footer link (install.js): above the bottom nav, never over it */
+/* install banner and footer link (install.js): above the bottom nav (the app) or the screen's bottom edge (static pages) */
 .fl .fi{display:none;align-items:center;gap:5px}html.gq-can-inst .fl .fi{display:inline-flex}
-.inst{--gap:12px;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 64px + var(--gap));width:min(440px,calc(100% - 40px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 8px;border-radius:24px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);box-shadow:0 12px 36px rgba(0,0,0,.22)}
-.inst-ios26,.inst-iosOld{--gap:24px;padding-bottom:18px}
-@media(max-height:500px) and (orientation:landscape) and (max-width:1024px){.inst{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 40px + var(--gap))}}
-.inst-lg{width:48px;height:48px;border-radius:12px;flex:none;align-self:flex-start}
-.inst-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.6}
+.inst{--gap:12px;--nav:64px;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--nav) + var(--gap));width:min(440px,calc(100% - 40px));box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;padding:12px 14px 12px 8px;border-radius:24px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);box-shadow:0 12px 36px rgba(0,0,0,.22)}
+.inst-solo{--nav:0px}.inst-iosOld{--gap:24px;padding-bottom:18px}.inst-ios26{--gap:46px}
+@media(max-height:500px) and (orientation:landscape) and (max-width:1024px){.inst:not(.inst-solo){--nav:40px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + var(--nav) + var(--gap))}}
+.inst-lg{width:48px;height:48px;border-radius:12px;flex:none}
+.inst-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:5px;font-size:13px;line-height:1.6}
 .inst-t{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:2px}.inst-s{color:var(--mu)}
 .inst-go{height:40px;padding:0 18px;flex:none}
-.inst-x{flex:none;align-self:flex-start;width:44px;height:44px;margin:-6px 0;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.inst-ar{position:absolute;top:calc(100% - 12px);width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--btf);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.2);animation:inst-dn 1.2s ease-in-out infinite}
+/* the close button: a 44x44 target around a 32px circle; its circle sits as far from the top and left edges as the
+   logo from the top and right ones, centred on the title's first line (step states) or on the row (Android) */
+.inst-x{flex:none;width:44px;height:44px;margin:-6px 0;padding:0;border:0;background:none;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.inst-xc{width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--tx) 9%,transparent);display:flex;align-items:center;justify-content:center}
+.inst-prompt{align-items:center}.inst-prompt .inst-b{padding-top:0}.inst-prompt .inst-x{margin:0}
+.inst-ar{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--btf);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.2);animation:inst-dn 1.2s ease-in-out infinite}
 .inst-ar svg{width:20px;height:20px}
-.inst-ar-end{right:20px}.inst-ar-mid{left:calc(50% - 15px)}
-.inst-ar-top{position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 2px);right:10px;animation-name:inst-up}
-@keyframes inst-dn{50%{transform:translateY(6px)}}@keyframes inst-up{50%{transform:translateY(-6px)}}
+.inst-ar-end{top:calc(100% + 6px);right:32px}.inst-ar-mid{top:calc(100% - 12px);left:calc(50% - 15px)}
+.inst-ar-top{position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 4px);right:12px;width:26px;height:26px;animation-name:inst-up}.inst-ar-top svg{width:18px;height:18px}
+@keyframes inst-dn{50%{transform:translateY(6px)}}@keyframes inst-up{50%{transform:translateY(-3px)}}
 .cm .inst-ar{animation:none}@media(prefers-reduced-motion:reduce){.inst-ar{animation:none}}
+html.gq-inst-on body>.wrap{padding-bottom:calc(150px + var(--ih,0px))}
 html.gq-inst-on #app{padding-bottom:calc(max(150px,calc(max(20px,env(safe-area-inset-bottom)) + 112px)) + var(--ih,0px))}
+html.gq-inst-top .wrap{padding-top:calc(max(24px,env(safe-area-inset-top)) + 22px)}
 html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px + var(--ih,0px))}
 
 footer{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--ln);text-align:center}

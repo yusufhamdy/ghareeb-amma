@@ -6,35 +6,35 @@
 (function () {
   "use strict";
 
-  var TITLE = "ثبّت غريب القرآن على شاشتك الرئيسية";
-  var ADD_HOME = "«إضافة إلى الشاشة الرئيسية»";
+  var TITLE = "\u062B\u0628\u0651\u062A \u063A\u0631\u064A\u0628 \u0627\u0644\u0642\u0631\u0622\u0646 \u0639\u0644\u0649 \u0634\u0627\u0634\u062A\u0643 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629";
+  var ADD_HOME = "\u00AB\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629\u00BB";
   var TEXT = {
     prompt: { title: TITLE, steps: [] },
     ios26: {
       title: TITLE,
       steps: [
-        "1. اضغط على ⋯ بجوار شريط العنوان",
-        "2. اختر «مشاركة»",
-        "3. مرّر للأسفل واختر " + ADD_HOME
+        "1. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u22EF \u0628\u062C\u0648\u0627\u0631 \u0634\u0631\u064A\u0637 \u0627\u0644\u0639\u0646\u0648\u0627\u0646",
+        "2. \u0627\u062E\u062A\u0631 \u00AB\u0645\u0634\u0627\u0631\u0643\u0629\u00BB",
+        "3. \u0645\u0631\u0651\u0631 \u0644\u0644\u0623\u0633\u0641\u0644 \u0648\u0627\u062E\u062A\u0631 " + ADD_HOME
       ]
     },
     iosOld: {
       title: TITLE,
       steps: [
-        "1. اضغط على زر المشاركة ↑",
-        "2. اختر " + ADD_HOME
+        "1. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0632\u0631 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u2191",
+        "2. \u0627\u062E\u062A\u0631 " + ADD_HOME
       ]
     },
     inapp: {
-      title: "لتثبيت الموقع، افتحه في المتصفح",
+      title: "\u0644\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u0645\u0648\u0642\u0639\u060C \u0627\u0641\u062A\u062D\u0647 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D",
       steps: [
-        "1. اضغط على ⋯ في الأعلى",
-        "2. اختر «فتح في المتصفح»"
+        "1. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u22EF \u0641\u064A \u0627\u0644\u0623\u0639\u0644\u0649",
+        "2. \u0627\u062E\u062A\u0631 \u00AB\u0641\u062A\u062D \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D\u00BB"
       ]
     }
   };
-  var INSTALL = "تثبيت";
-  var CLOSE = "إغلاق";
+  var INSTALL = "\u062A\u062B\u0628\u064A\u062A";
+  var CLOSE = "\u0625\u063A\u0644\u0627\u0642";
   var SEEN = "gq-inst";
 
   // The banner kind for a user agent: "inapp", "ios26", "iosOld", "prompt" (the browser offered its own prompt) or
@@ -59,6 +59,9 @@
 
   var deferred = null;
   var banner = null;
+  // the static word and surah pages load this file with data-sw: it registers the app's service worker there
+  var me = document.currentScript;
+  if (me && me.hasAttribute("data-sw") && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 
   function installed() {
     try {
@@ -106,6 +109,18 @@
   var DOWN_PATH = "M12 4v15M6 13l6 6 6-6";
   var UP_PATH = "M12 20V5M6 11l6-6 6 6";
 
+  // "1. text": the number and its period in their own right-to-left isolate, so the digit always comes first
+  function step(s) {
+    var m = /^(\d+\.)(\s[\s\S]*)$/.exec(s);
+    var e = el("span", "inst-s");
+    if (!m) { e.textContent = s; return e; }
+    var n = el("bdi", "inst-n", m[1]);
+    n.dir = "rtl";
+    e.appendChild(n);
+    e.appendChild(document.createTextNode(m[2]));
+    return e;
+  }
+
   function measure() {
     if (banner) document.documentElement.style.setProperty("--ih", banner.box.offsetHeight + "px");
   }
@@ -115,7 +130,7 @@
     banner.box.remove();
     if (banner.top) banner.top.remove();
     banner = null;
-    document.documentElement.classList.remove("gq-inst-on");
+    document.documentElement.classList.remove("gq-inst-on", "gq-inst-top");
     window.removeEventListener("resize", measure);
   }
 
@@ -123,7 +138,7 @@
     hide();
     if (!k || !document.body) return;
     var t = TEXT[k];
-    var box = el("aside", "inst inst-" + k);
+    var box = el("aside", "inst inst-" + k + (document.getElementById("nv") ? "" : " inst-solo"));
     box.id = "inst";
     box.setAttribute("aria-labelledby", "inst-t");
     var logo = el("img", "inst-lg");
@@ -135,11 +150,13 @@
     var title = el("b", "inst-t", t.title);
     title.id = "inst-t";
     body.appendChild(title);
-    t.steps.forEach(function (s) { body.appendChild(el("span", "inst-s", s)); });
+    t.steps.forEach(function (s) { body.appendChild(step(s)); });
     var x = el("button", "inst-x");
     x.type = "button";
     x.setAttribute("aria-label", CLOSE);
-    x.appendChild(icon(X_PATH, 20));
+    var ring = el("span", "inst-xc");
+    ring.appendChild(icon(X_PATH, 18));
+    x.appendChild(ring);
     x.addEventListener("click", function () { markSeen(); hide(); });
     box.appendChild(logo);
     box.appendChild(body);
@@ -166,6 +183,7 @@
     document.body.appendChild(box);
     banner = { box: box, top: top, kind: k };
     document.documentElement.classList.add("gq-inst-on");
+    if (top) document.documentElement.classList.add("gq-inst-top");
     measure();
     window.addEventListener("resize", measure);
   }

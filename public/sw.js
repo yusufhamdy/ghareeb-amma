@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ghareeb-pwa-v56';
+const CACHE_NAME = 'ghareeb-pwa-v57';
 const assetsToCache = [
     '/',
     '/index.html',

@@ -99,7 +99,7 @@ test("K1: public/index.html structure is untouched (still inline, no shared-css 
   assert.ok(!html.includes("/theme-boot.js"), "index.html must not link the static-pages bootstrap");
 });
 
-test("K1: every static page links the shared stylesheet and the synchronous theme bootstrap only (word pages also defer /word-gap.js and /qcf-dom.js)", () => {
+test("K1: every static page links the shared stylesheet and the synchronous theme bootstrap only (word pages also defer /word-gap.js and /qcf-dom.js; word and surah pages defer /install.js)", () => {
   const pages = [
     ...wordFiles().map((f) => "word/" + f),
     ...surahFiles().map((f) => "surah/" + f),
@@ -121,6 +121,13 @@ test("K1: every static page links the shared stylesheet and the synchronous them
     // (KFGQPC, 2026-10-27); the legal pages show no Quran text and do not.
     const QFONT = '<script src="/qfont.js"></script>';
     const quranPage = p.startsWith("word/") || p.startsWith("surah/");
+    // Word and surah pages are installable (install.js: the banner, the footer link and the service worker); the legal
+    // pages are not.
+    const INSTALL = '<script src="/install.js" data-sw defer></script>';
+    if (quranPage) {
+      assert.strictEqual(full.split(INSTALL).length - 1, 1, p + " must load /install.js once, deferred");
+      assert.ok(full.indexOf(INSTALL) < full.indexOf("</head>"), p + " /install.js must be in <head>");
+    } else assert.ok(!full.includes("/install.js"), p + " must not load /install.js");
     if (quranPage) {
       assert.strictEqual(full.split(QFONT).length - 1, 1, p + " must load /qfont.js once");
       assert.ok(full.indexOf(QFONT) < full.indexOf("</head>"), p + " /qfont.js must be in <head>");
@@ -128,7 +135,7 @@ test("K1: every static page links the shared stylesheet and the synchronous them
     // Every public page ends with the Cloudflare Web Analytics beacon (test/cf-analytics.test.js): third-party, not app JS.
     const CF = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "e4ae8446ec884d63b0308848a90d22ea"}\'></script>';
     assert.strictEqual(full.split(CF + "</body>").length - 1, 1, p + " ends with the analytics beacon once");
-    const html = (p.startsWith("word/") ? full.replace(WORD_GAP, "").replace(QCF_DOM, "") : full).replace(quranPage ? QFONT : "\u0000", "").replace(CF, "");
+    const html = (p.startsWith("word/") ? full.replace(WORD_GAP, "").replace(QCF_DOM, "") : full).replace(quranPage ? QFONT : "\u0000", "").replace(quranPage ? INSTALL : "\u0000", "").replace(CF, "");
     assert.ok(html.includes('<link rel="stylesheet" href="/css/app.css">'), p + " must link the shared stylesheet");
     assert.ok(html.includes('<script src="/theme-boot.js"></script>'), p + " must include the theme bootstrap");
     assert.ok(html.indexOf('<script src="/theme-boot.js"></script>') < html.indexOf("</head>"), p + " theme bootstrap must be in <head>");
