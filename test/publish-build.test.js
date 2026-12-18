@@ -348,7 +348,9 @@ test("T-39: the full plan and build carry a schedule through Firestore's shape, 
       const other = firestoreShape(mod, words(), variant(!withSchedule)).challengeDoc;
       assert.strictEqual(plan.compare(a.site, 9, other).challengeChanged, true, "the planner sees the schedule change");
       const flip = mod.publishToTree({ surahs: fsData.surahs, challenge: other, rev: 9 }, a.opt());
-      assert.deepStrictEqual(flip.summary.write.sort(), ["challenge.json", "rev.json"], "only the challenge file and rev.json change");
+      assert.deepStrictEqual(flip.summary.write.filter((f) => !f.startsWith("word/")).sort(), ["challenge.json", "rev.json"], "only the challenge file and rev.json change");
+      // besides the word pages whose video's uploadDate (its day's opening, test/word-video.test.js) moves with the schedule
+      for (const f of flip.summary.write.filter((x) => x.startsWith("word/"))) assert.ok(fs.readFileSync(path.join(a.site, f), "utf8").includes('"@type":"VideoObject"'), f + " changes only for its video's date");
     } finally { cleanup(a); cleanup(b); }
   }
 });

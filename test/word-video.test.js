@@ -29,9 +29,14 @@ const DAY = "\u0627\u0644\u064a\u0648\u0645 ";
 const OF_CH = " \u0645\u0646 \u062a\u062d\u062f\u064a \u063a\u0631\u064a\u0628 \u0639\u0645\u0651";
 const EXPLAIN = "\u0634\u0631\u062d \u0645\u0639\u0646\u0649 ";
 const WITH_VIDEO = "al-fajr-5";
-const WITHOUT_VIDEO = "al-ghashiyah-6";
 
 const build = () => import("../scripts/publish-build.mjs");
+let WITHOUT_VIDEO; // the first word page (by slug) whose word is in no day with a YouTube link
+test.before(async () => {
+  const { buildRecords, siteWordKey } = await build();
+  const linked = new Set(CH.days.filter((d) => d.reelYt).flatMap((d) => d.w.map((w) => w[0] + "::" + w[1])));
+  WITHOUT_VIDEO = buildRecords(SURAHS).map((r) => [r.slug, r.no + "::" + siteWordKey(r.word)]).filter(([, k]) => !linked.has(k)).map(([s]) => s).sort()[0];
+});
 const ldOf = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 const card = (html) => (html.match(/<div class="g card vcard wv">[\s\S]*?<\/div><\/div><\/div>/) || [])[0] || null;
 const hrefs = (html) => [...html.matchAll(/<a class="btn o vb" href="([^"]+)" target="_blank" rel="noopener">/g)].map((m) => m[1]);
