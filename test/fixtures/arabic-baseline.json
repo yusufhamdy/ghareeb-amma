@@ -1,8 +1,8 @@
 {
  "meta": {
   "version": 2,
-  "generatedAtUtc": "2026-12-13T04:06:57.283Z",
-  "headCommit": "70eb3a176fd64995055ad82a43b9cf3b01d90278",
+  "generatedAtUtc": "2026-12-18T11:01:10.994Z",
+  "headCommit": "7477befb17a79c606ae5bad79d0679bbf9275e7f",
   "method": "sha256 of every JSON leaf (fields) or of the raw bytes (hashes); committed files only; no normalization"
  },
  "fields": {
@@ -746,6 +746,9 @@
    ".days[17].w[2][1]": "ce899152699df84159b23cb537888166cfa986cb81cda02301fc9acced9fe692",
    ".days[18].d": "9400f1b21cb527d7fa3d3eabba93557a18ebe7a2ca4e471cfe5e4c5b4ca7f767",
    ".days[18].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[18].reelIg": "2ee32b796921a7febb12cf65e23e51f1fb46b68efc628800fbdad0208c6f593a",
+   ".days[18].reelTt": "ad9267cf9b003fa900aeafe1eba7ec3fed548df86a223870b08c7526270fc162",
+   ".days[18].reelYt": "6f1ca41f3c272db4b29d85205254d784742eed958954f0eb3d684a3a29c5d988",
    ".days[18].w[0][0]": "8b940be7fb78aaa6b6567dd7a3987996947460df1c668e698eb92ca77e425349",
    ".days[18].w[0][1]": "9406465676455ba73000cec351a5feb17ec3418508122fc80fe796ce667d96c9",
    ".days[18].w[1][0]": "8b940be7fb78aaa6b6567dd7a3987996947460df1c668e698eb92ca77e425349",
@@ -754,6 +757,9 @@
    ".days[18].w[2][1]": "4433091710bf6e52cdc01d99dfd4a3f5bc532807f03f185088fae041e7a1b233",
    ".days[19].d": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
    ".days[19].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[19].reelIg": "3cab8ca877700bdb08c62b7f4032c2f9faf35389a16d35622ada6e028a7c304e",
+   ".days[19].reelTt": "5d02b57adaf8e39eb2f98b85926a9cc3b90a7937c736697c267ef8d5dba02221",
+   ".days[19].reelYt": "2688eb668455c0e814804a31ca8f7e882562617e792888ff709a9206ce4bf9d7",
    ".days[19].w[0][0]": "bdd2d3af3a5a1213497d4f1f7bfcda898274fe9cb5401bbc0190885664708fc2",
    ".days[19].w[0][1]": "1a3671964c49af3d774516a1a346b69ffd51cb1da9ceabf7aa6cde001e7a2f33",
    ".days[20].d": "6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",
