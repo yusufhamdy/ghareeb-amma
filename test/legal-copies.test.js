@@ -4,8 +4,8 @@
  *   - the app view (LEG in public/index.html, with the contact email as a mailto link),
  *   - shared/legal.js (the source the publish generator renders), and
  *   - the committed static pages /about/ /privacy/ /terms/ /rights/ (byte-identical to the generator's output).
- * Plus the shape of the 2026-10-27 text: privacy has eight paragraphs with the Sentry, hosting and external-links
- * paragraphs in place, terms has five, rights has five and names the interface fonts and their licence.
+ * Plus the shape of the 2026-10-27 text: privacy has nine paragraphs with the Sentry, hosting, external-links and
+ * YouTube player (2026-12-18) paragraphs in place, terms has five, rights has five and names the interface fonts and their licence.
  *
  * ASCII-only.
  */
@@ -48,10 +48,11 @@ test("the app view, shared/legal.js and the static pages carry the same text", a
 
 test("the 2026-10-27 legal text: privacy, terms and rights in their final order", () => {
   const by = Object.fromEntries(LEGAL.map((e) => [e.slug, e.paras]));
-  assert.strictEqual(by.privacy.length, 8, "privacy: eight paragraphs");
+  assert.strictEqual(by.privacy.length, 9, "privacy: nine paragraphs");
   assert.ok(/Sentry/.test(by.privacy[3]) && !/Sentry/.test(by.privacy.filter((p, i) => i !== 3).join(" ")), "privacy 4 is the Sentry paragraph");
   assert.ok(/Firebase/.test(by.privacy[4]) && /Google/.test(by.privacy[4]), "privacy 5 names the hosting and database service");
-  assert.ok(/@gmail\.com$/.test(by.privacy[7]), "privacy ends with the contact address");
+  assert.ok(/YouTube|\u064a\u0648\u062a\u064a\u0648\u0628/.test(by.privacy[6]), "privacy 7 is the YouTube player paragraph, after the external-links one");
+  assert.ok(/@gmail\.com$/.test(by.privacy[8]), "privacy ends with the contact address");
   assert.strictEqual(by.terms.length, 5, "terms: five paragraphs");
   assert.strictEqual(by.rights.length, 5, "rights: five paragraphs");
   assert.ok(/Amiri Quran/.test(by.rights[3]) && /IBM Plex Sans Arabic/.test(by.rights[3]) && /IBM Plex Mono/.test(by.rights[3]) && /SIL/.test(by.rights[3]), "rights 4 names the interface fonts and the SIL licence");

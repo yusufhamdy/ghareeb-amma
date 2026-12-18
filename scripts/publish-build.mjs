@@ -125,6 +125,11 @@ const A = {
   OL: "\ufd3f", // ornate left parenthesis
   OR: "\ufd3e", // ornate right parenthesis
   SURAH_T_PRE: "\u0645\u0639\u0627\u0646\u064a \u0643\u0644\u0645\u0627\u062a \u0633\u0648\u0631\u0629 ", // "meanings of the words of surah "
+  WATCH: "\u0634\u0627\u0647\u062f \u0634\u0631\u062d \u0627\u0644\u0643\u0644\u0645\u0629", // "watch the word's explanation"
+  DAY: "\u0627\u0644\u064a\u0648\u0645 ", // "day "
+  OF_CHALLENGE: " \u0645\u0646 \u062a\u062d\u062f\u064a \u063a\u0631\u064a\u0628 \u0639\u0645\u0651", // " of the Ghareeb Amma challenge"
+  PLAY: "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0645\u0642\u0637\u0639", // "play the video"
+  EXPLAIN: "\u0634\u0631\u062d \u0645\u0639\u0646\u0649 ", // "explanation of the meaning of "
 };
 
 const SURAH_PREFIX_RE = /^\u0633\u0648\u0631\u0629\s*/; // leading "surah "
@@ -502,6 +507,89 @@ export function buildSurahs(records) {
   return out;
 }
 
+// --- The word's video (a challenge day's YouTube Short) ---------------------------------------------------------------
+
+// The YouTube video id of a link in any of its forms (youtube.com/shorts/ID, youtu.be/ID, watch?v=ID, embed/ID), or null.
+const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+export function youtubeId(url) {
+  let u;
+  try {
+    u = new URL(String(url));
+  } catch (e) {
+    return null;
+  }
+  const host = u.hostname.toLowerCase();
+  const parts = u.pathname.split("/").filter(Boolean);
+  let id = null;
+  if (host === "youtu.be") id = parts[0];
+  else if (["youtube.com", "www.youtube.com", "m.youtube.com"].includes(host)) {
+    if (parts[0] === "watch") id = u.searchParams.get("v");
+    else if (["shorts", "embed", "live"].includes(parts[0])) id = parts[1];
+  }
+  return id && YT_ID.test(id) ? id : null;
+}
+
+// The ISO time (Cairo offset) day n of the challenge opened: 22:00 Cairo on its date, or null when it has no date.
+function dayOpensIso(state, n) {
+  const at = challenge.dayOpensAt(state, n);
+  if (at == null) return null;
+  const date = challenge.dayDate(state, n);
+  const [y, m, d] = date.split("-").map(Number);
+  const off = Math.round((Date.UTC(y, m - 1, d, 22) - at) / 60000);
+  const pad = (x) => String(x).padStart(2, "0");
+  return date + "T22:00:00" + (off < 0 ? "-" : "+") + pad(Math.floor(Math.abs(off) / 60)) + ":" + pad(Math.abs(off) % 60);
+}
+
+// The video of every word whose challenge day has a YouTube link, keyed "surahNo::siteWordKey": { day, id, url, at, links }.
+// links are the day's published platform links in the challenge page's order (Instagram, TikTok, YouTube).
+export function wordVideos(pub) {
+  const out = new Map();
+  for (const day of (pub && pub.days) || []) {
+    const id = youtubeId(day.reelYt);
+    if (!id) continue;
+    const links = REEL_LINKS.filter(([key]) => typeof day[key] === "string" && day[key]).map(([key]) => [key, day[key]]);
+    const video = { day: day.d, id, url: day.reelYt, at: dayOpensIso(pub, day.d), links };
+    for (const ref of day.w) {
+      const key = ref[0] + "::" + ref[1];
+      if (!out.has(key)) out.set(key, video);
+    }
+  }
+  return out;
+}
+
+const PLATFORM = {
+  reelIg: ["\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645", '<svg class="im i-pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>'],
+  reelTt: ["\u062a\u064a\u0643 \u062a\u0648\u0643", '<svg class="im i-pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.4 2.4 2 4 4.5 4.2"/></svg>'],
+  reelYt: ["\u064a\u0648\u062a\u064a\u0648\u0628", '<svg class="im i-pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor"/></svg>'],
+};
+const PLAY = '<svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,.58)"/><path d="M27 21.5v25L47 34z" fill="#fff"/></svg>';
+export const ytThumb = (id) => "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+export const ytEmbed = (id) => "https://www.youtube-nocookie.com/embed/" + id;
+
+// The card: a thumbnail link (video.js swaps it for the player on a tap, so nothing from YouTube loads before), then
+// the day's platform links, styled like the challenge day's video card.
+function videoCard(v) {
+  return (
+    '<div class="g card vcard wv"><div class="vh"><h2>' + A.WATCH + '</h2><div class="m">' + A.DAY + v.day + A.OF_CHALLENGE + "</div></div>" +
+    '<a class="yt" href="' + esc(v.url) + '" data-yt="' + v.id + '" aria-label="' + A.PLAY + '"><img src="' + ytThumb(v.id) + '" alt="" width="480" height="360" loading="lazy" decoding="async">' + PLAY + "</a>" +
+    '<div class="vbs" data-n="' + v.links.length + '">' +
+    v.links.map(([key, url]) => '<a class="btn o vb" href="' + esc(url) + '" target="_blank" rel="noopener">' + PLATFORM[key][1] + "<span>" + PLATFORM[key][0] + "</span></a>").join("") +
+    "</div></div>"
+  );
+}
+
+function videoLd(r, v) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: A.EXPLAIN + stripDiacritics(r.word) + " - " + A.DAY + v.day + A.OF_CHALLENGE,
+    thumbnailUrl: ytThumb(v.id),
+    embedUrl: ytEmbed(v.id),
+    contentUrl: v.url,
+    uploadDate: v.at,
+  };
+}
+
 export function renderWordPage(r) {
   // K2: title/description copies are diacritics-stripped copies of the page data;
   // the body keeps the original diacritics.
@@ -525,6 +613,8 @@ export function renderWordPage(r) {
       { name: r.word, item: wordUrl },
     ]),
   ];
+  const v = r.video;
+  if (v && v.at) ld.push(videoLd(r, v));
   const ayah = renderAyah(r.no, r.ayah);
   const surahHref = "/surah/" + r.surahSlug + ".html";
   const appHref = "/#/word/" + r.no + "-" + r.idx;
@@ -551,11 +641,13 @@ export function renderWordPage(r) {
     '<div class="cols">' +
     '<div class="g card"><h1 class="wd q">' + esc(r.dw) + '</h1><div class="vr"><div class="ay q">' + ayah + "</div></div></div>" +
     '<div class="g card"><div class="m">' + A.MEANING + '</div><div class="mn">' + esc(r.meaning) + '</div><div class="m">' + esc(r.source || "") + "</div></div>" +
+    (v ? videoCard(v) : "") +
     "</div>" + navBtn(nx, "nx") + "</div>\n" +
     others +
     "</main>" +
     staticFooter(year) +
     '<script src="/word-gap.js" defer></script>' +
+    (v ? '<script src="/video.js" defer></script>' : "") +
     "</div>" + CF_BEACON + "</body></html>"
   );
 }
@@ -1003,14 +1095,15 @@ export function makeShareImages(site, ids) {
 // (UTC). So the dates don't move on a rebuild or a deploy, only when a page changes.
 // The hash covers only the page's own content, the data it shows, never its HTML: a template change (scripts, CSS,
 // head tags, ?v= strings, the footer year) moves no date. Word page: headword, ayah, meaning, source, surah and ayah
-// label. Surah page: its name and its words (headword and ayah label). Legal page: its title and paragraphs. Home:
-// words.json and the home's own text in index.html (its <title> and meta description), not the page's code.
+// label, and its video link when it has one. Surah page: its name and its words (headword and ayah label). Legal
+// page: its title and paragraphs. Home: words.json and the home's own text in index.html (its <title> and meta
+// description), not the page's code.
 export const DATES_FILE = ".sitemap-dates.json";
 export function pageContents(surahs, records, surahList, homeHtml) {
   const head = String(homeHtml || "");
   const tag = (re) => (head.match(re) || [])[1] || "";
   const c = { "/": [JSON.stringify(surahs), tag(/<title>([^<]*)<\/title>/), tag(/<meta name="description" content="([^"]*)">/)] };
-  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, r.ayah, r.meaning, r.source || "", r.surahShort, r.label];
+  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, r.ayah, r.meaning, r.source || "", r.surahShort, r.label].concat(r.video ? [r.video.url] : []);
   for (const x of surahList) c["/surah/" + x.slug + ".html"] = [x.name, x.words.map((w) => [w.dw, w.label])];
   for (const e of LEGAL) c["/" + e.slug + "/"] = [e.title, e.paras];
   return c;
@@ -1048,9 +1141,12 @@ export function buildSite(surahs, challengeState, opt = {}) {
   const records = buildRecords(surahs);
   validateRecords(records);
   const surahList = buildSurahs(records);
+  const pub = publicChallenge(challengeState);
+  const videos = wordVideos(pub);
+  for (const r of records) r.video = videos.get(r.no + "::" + siteWordKey(r.word)) || null;
   const files = {};
   files["words.json"] = JSON.stringify(surahs, null, 2);
-  files["challenge.json"] = JSON.stringify(publicChallenge(challengeState), null, 1);
+  files["challenge.json"] = JSON.stringify(pub, null, 1);
   files["css/app.css"] = appCss();
   files["index.html"] = indexHtml(surahList, opt.template);
   for (const r of records) files["word/" + r.slug + ".html"] = renderWordPage(r);
