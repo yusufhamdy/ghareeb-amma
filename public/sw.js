@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ghareeb-pwa-v58';
+const CACHE_NAME = 'ghareeb-pwa-v59';
 const assetsToCache = [
     '/',
     '/index.html',
@@ -15,6 +15,7 @@ const assetsToCache = [
     '/qcf.js',
     '/qcf-dom.js',
     '/install.js',
+    '/video.js',
     '/qcf-canvas.js',
     '/qcf.css',
     '/qcf-v2.json',

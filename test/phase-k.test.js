@@ -135,7 +135,10 @@ test("K1: every static page links the shared stylesheet and the synchronous them
     // Every public page ends with the Cloudflare Web Analytics beacon (test/cf-analytics.test.js): third-party, not app JS.
     const CF = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "e4ae8446ec884d63b0308848a90d22ea"}\'></script>';
     assert.strictEqual(full.split(CF + "</body>").length - 1, 1, p + " ends with the analytics beacon once");
-    const html = (p.startsWith("word/") ? full.replace(WORD_GAP, "").replace(QCF_DOM, "") : full).replace(quranPage ? QFONT : "\u0000", "").replace(quranPage ? INSTALL : "\u0000", "").replace(CF, "");
+    // A word page with a challenge video (test/word-video.test.js) also defers /video.js once; no other page loads it.
+    const VIDEO = '<script src="/video.js" defer></script>', hasVideo = full.includes('class="g card vcard wv"');
+    assert.strictEqual(full.split(VIDEO).length - 1, hasVideo ? 1 : 0, p + (hasVideo ? " must load /video.js once, deferred" : " must not load /video.js"));
+    const html = (p.startsWith("word/") ? full.replace(WORD_GAP, "").replace(QCF_DOM, "").replace(VIDEO, "") : full).replace(quranPage ? QFONT : "\u0000", "").replace(quranPage ? INSTALL : "\u0000", "").replace(CF, "");
     assert.ok(html.includes('<link rel="stylesheet" href="/css/app.css">'), p + " must link the shared stylesheet");
     assert.ok(html.includes('<script src="/theme-boot.js"></script>'), p + " must include the theme bootstrap");
     assert.ok(html.indexOf('<script src="/theme-boot.js"></script>') < html.indexOf("</head>"), p + " theme bootstrap must be in <head>");
@@ -275,8 +278,10 @@ test("K2: every static page has one canonical and ASCII-only JSON-LD with the ri
     ...wordFiles().map((f) => ["word/" + f, ["DefinedTerm", "BreadcrumbList"]]),
     ...surahFiles().map((f) => ["surah/" + f, ["BreadcrumbList"]]),
   ];
-  for (const [p, types] of pages) {
+  for (const [p, base] of pages) {
     const html = read(p);
+    // a word page with a challenge video adds a VideoObject (test/word-video.test.js)
+    const types = html.includes('class="g card vcard wv"') ? base.concat("VideoObject") : base;
     assert.strictEqual((html.match(/rel="canonical"/g) || []).length, 1, p + " has exactly one canonical");
     const blocks = ldBlocks(html);
     assert.strictEqual(blocks.length, types.length, p + " JSON-LD block count");
