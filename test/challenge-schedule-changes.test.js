@@ -159,9 +159,12 @@ test("the site: same rule in a browser, the lock message, the header, and day 18
 
     const state = () => page.evaluate(() => [...document.querySelectorAll("#app .cg .dy")].map((e) => (e.classList.contains("lk") ? "L" : "o")).join(""));
     assert.strictEqual(await state(), "o".repeat(17) + "L".repeat(13), "21:58 Cairo on 12-12: days 1-17 open, day 18 locked (page time " + await page.evaluate(() => new Date(Date.now()).toISOString()) + ")");
-    await page.clock.runFor(119 * 1000); // 21:59:59
+    // The installed clock keeps flowing in real time, so counting 119 s forward from 21:58 lands past 22:00 when the page
+    // took over a second to get here. Pause at 21:59:59 instead, step over 22:00, then let it flow again.
+    await page.clock.pauseAt(new Date(cairo("2026-12-12", "21:59") + 59000)); // 21:59:59
     assert.strictEqual(await state(), "o".repeat(17) + "L".repeat(13), "21:59:59: still locked");
     await page.clock.runFor(2 * 1000); // 22:00:01
+    await page.clock.resume();
     await page.waitForFunction(() => !document.querySelector('#app .cg .dy:nth-child(18)').classList.contains("lk"), null, { timeout: 5000 });
     assert.strictEqual(await state(), "o".repeat(18) + "L".repeat(12), "22:00: day 18 opens by itself, day 19 stays locked");
     assert.deepStrictEqual(errors, []);
