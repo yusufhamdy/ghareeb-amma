@@ -1,8 +1,8 @@
 {
  "meta": {
   "version": 2,
-  "generatedAtUtc": "2026-12-23T21:52:19.299Z",
-  "headCommit": "9d8ac40458ac9fe1361427ca93b95b3b0303be22",
+  "generatedAtUtc": "2026-12-24T19:52:25.134Z",
+  "headCommit": "a62d28b6ef087001aa410fe2169b41a0287ae432",
   "method": "sha256 of every JSON leaf (fields) or of the raw bytes (hashes); committed files only; no normalization"
  },
  "fields": {
@@ -764,6 +764,9 @@
    ".days[19].w[0][1]": "1a3671964c49af3d774516a1a346b69ffd51cb1da9ceabf7aa6cde001e7a2f33",
    ".days[20].d": "6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",
    ".days[20].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[20].reelIg": "a2790085f334050e606062617249716e9e6cd65e72913cf38cce941a8f45ec6a",
+   ".days[20].reelTt": "95cbccceda79b594ff6d102c7e273cabf295664cdee88c982dab738bfc92fe6c",
+   ".days[20].reelYt": "9ce671717f63126101410332a84283e2ac6b02105af1d8f52347b0531f784be8",
    ".days[20].w[0][0]": "434c9b5ae514646bbd91b50032ca579efec8f22bf0b4aac12e65997c418e0dd6",
    ".days[20].w[0][1]": "fd94354f48dcbb2d721190e7d487141295bffa29d3e043e5e56b5bf05e240d04",
    ".days[20].w[1][0]": "434c9b5ae514646bbd91b50032ca579efec8f22bf0b4aac12e65997c418e0dd6",
@@ -774,6 +777,9 @@
    ".days[20].w[3][1]": "acd8231988383304912d861061d653ebc3b27b5b000fc6686b35551d1aec1a11",
    ".days[21].d": "785f3ec7eb32f30b90cd0fcf3657d388b5ff4297f2f9716ff66e9b69c05ddd09",
    ".days[21].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[21].reelIg": "0b53fa52405fa4fc4f2da32cfa8a9fed658f3332505423ad18c092f738a617f7",
+   ".days[21].reelTt": "47e542058c6c5592720656e545e95f89d80296a2e16814553d3afd90fabaa004",
+   ".days[21].reelYt": "c8dbb457efa3c4e6637957f5e2ff9174cb461342c966b2c870f99734ca2cb955",
    ".days[21].w[0][0]": "44c8031cb036a7350d8b9b8603af662a4b9cdbd2f96e8d5de5af435c9c35da69",
    ".days[21].w[0][1]": "2435725614b11eade6594f5e214f7bd627cfd22f83c1519dc7301023626482e8",
    ".days[21].w[1][0]": "44c8031cb036a7350d8b9b8603af662a4b9cdbd2f96e8d5de5af435c9c35da69",
@@ -782,6 +788,8 @@
    ".days[21].w[2][1]": "afad618a3338af34c0a9b98896b10e2c317bc3560f7eef171131560d0f775a49",
    ".days[22].d": "535fa30d7e25dd8a49f1536779734ec8286108d115da5045d77f3b4185d8f790",
    ".days[22].reel": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   ".days[22].reelTt": "dfa3cf464b664da6cf369b254e88a5718dec8277a422030566a12dc384e0b1f9",
+   ".days[22].reelYt": "12b071b1ceec1dec26e57176112cfcd266600e43d9ef31939eec4f4a287cc0d7",
    ".days[22].w[0][0]": "bbb965ab0c80d6538cf2184babad2a564a010376712012bd07b0af92dcd3097d",
    ".days[22].w[0][1]": "369ec16076c6116abd49f81d3d2911d83b3794e130a104d16013bfe62322b90d",
    ".days[22].w[1][0]": "bbb965ab0c80d6538cf2184babad2a564a010376712012bd07b0af92dcd3097d",
