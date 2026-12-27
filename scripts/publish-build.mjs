@@ -75,6 +75,8 @@ const QText = require("../public/qtext.js");
 // The Madinah Mushaf page fonts V2 (QCF V2): each ayah's glyphs, from the committed word table (public/qcf-v2.json).
 // An ayah that does not match the table is shown in Hafs v22 (QCF.html does that) and listed by qcfReport().
 const QCF = require("../public/qcf.js");
+const WordView = require("../public/word-view.js");
+const HEADWORDS = require("../public/headwords.json");
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -94,7 +96,6 @@ const A = {
   LOGO: "\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646", // "Ghareeb Al-Quran"
   T_PRE: "\u0645\u0639\u0646\u0649 ", // "meaning of "
   T_SUF: " \u0641\u064a \u0627\u0644\u0642\u0631\u0622\u0646", // " in the Quran"
-  DOT_AYAH: " \u00b7 \u0622\u064a\u0629 ", // " . ayah " (U+00B7 middle dot)
   AYAH: "\u0622\u064a\u0629 ", // "ayah "
   COMMA: "\u060c ", // U+060C ARABIC COMMA, then a space
   OTHER: "\u0643\u0644\u0645\u0627\u062a \u0623\u062e\u0631\u0649 \u0645\u0646 \u0633\u0648\u0631\u0629 ", // "other words from surah "
@@ -112,10 +113,7 @@ const A = {
   WORD_SINGULAR: " \u0643\u0644\u0645\u0629", // " word" (count > 10)
   IN_THIS_SURAH: " \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0633\u0648\u0631\u0629.", // " in this surah."
   HOME: "\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629", // "home"
-  MEANING: "\u0627\u0644\u0645\u0639\u0646\u0649", // "the meaning"
-  OTHER_SAME: "\u0643\u0644\u0645\u0627\u062a \u0623\u062e\u0631\u0649 \u0645\u0646 \u0646\u0641\u0633 \u0627\u0644\u0633\u0648\u0631\u0629", // "other words from the same surah"
   NEXT: "\u0627\u0644\u062a\u0627\u0644\u064a", // "next"
-  ALL_SURAH: "\u0639\u0631\u0636 \u0643\u0644 \u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0633\u0648\u0631\u0629", // "show all words of the surah"
   COPY: "\u00a9", // copyright sign
   F_ABOUT: "\u0639\u0646 \u0627\u0644\u0645\u0648\u0642\u0639", // "about"
   F_PRIVACY: "\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629", // "privacy"
@@ -125,10 +123,8 @@ const A = {
   OL: "\ufd3f", // ornate left parenthesis
   OR: "\ufd3e", // ornate right parenthesis
   SURAH_T_PRE: "\u0645\u0639\u0627\u0646\u064a \u0643\u0644\u0645\u0627\u062a \u0633\u0648\u0631\u0629 ", // "meanings of the words of surah "
-  WATCH: "\u0634\u0627\u0647\u062f \u0634\u0631\u062d \u0627\u0644\u0643\u0644\u0645\u0629", // "watch the word's explanation"
   DAY: "\u0627\u0644\u064a\u0648\u0645 ", // "day "
   OF_CHALLENGE: " \u0645\u0646 \u062a\u062d\u062f\u064a \u063a\u0631\u064a\u0628 \u0639\u0645\u0651", // " of the Ghareeb Amma challenge"
-  PLAY: "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0645\u0642\u0637\u0639", // "play the video"
   EXPLAIN: "\u0634\u0631\u062d \u0645\u0639\u0646\u0649 ", // "explanation of the meaning of "
 };
 
@@ -174,7 +170,7 @@ const SURAH_NO = {
 // public/css/app.css.
 const LEGACY_CSS =
   // the first-visit default: light, the green palette "def"; theme-boot.js applies a saved choice before first paint
-  ":root{--bg:#F2F0E8;--tx:#1D2B25;--mu:#55645D;--ac:#1E6B50;--ln:rgba(29,43,37,.14);--gb:rgba(255,255,255,.62)}\n" +
+  ":root{--bg:#F4F2EC;--tx:#1D2B25;--mu:#55645D;--ac:#1E6B50;--ln:rgba(29,43,37,.14);--gb:rgba(255,255,255,.62)}\n" +
   "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Arabic',sans-serif;line-height:1.8}\n" +
   "main{max-width:680px;margin:0 auto;padding:22px 18px 60px}a{color:var(--ac);text-decoration:none}.q{font-family:'KFGQPC Uthmanic Hafs','Amiri Quran',serif}.aq{font-family:'Amiri Quran',serif}.sn{font-family:'Amiri',serif;font-weight:700}\n" +
   ".m{color:var(--mu);font-size:14px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}\n" +
@@ -200,9 +196,6 @@ const STATIC_CSS_TAIL =
   "\nfooter{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--ln);text-align:center}\n" +
   ".para{font-size:17px;line-height:1.95;margin:0 0 14px}\n" +
   ".legal{max-width:680px;margin:0 auto;padding:22px 18px 60px}\n" +
-  "h2{font-size:20px;margin:6px 0 12px;text-align:center}\n" +
-  ".chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}\n" +
-  ".chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:999px;font-size:20px;color:var(--ac);cursor:pointer}\n" +
   // M2: the app stacks a card's own children with its flex gap (its cards are
   // flex columns, e.g. .cols .card{...gap:8px} in the app's <style>). The
   // static "other words" card is a plain .card (not inside .cols), so it must
@@ -210,11 +203,6 @@ const STATIC_CSS_TAIL =
   // The more specific .cols .card rule above still wins for the word/meaning
   // cards, so the app's look is untouched.
   ".card{display:flex;flex-direction:column;gap:14px}\n" +
-  // The chips' shadow (10px + 30px blur = 40px) ends before the translucent
-  // "all words" button below them; the card's own gap is 14px.
-  ".chips+.acts{margin-top:26px}\n" +
-  // S8: in glass dark the chips sit on two glass layers; mixing the accent toward the text colour keeps them >= 4.5:1
-  ":root.dk:not(.shade) .chip{color:color-mix(in srgb,var(--ac) 35%,var(--tx))}\n" +
   // P1 Tier 4: the legal pages' home link is a small text link, so it gets the
   // same subtle hover colour and light (opacity-only) press as the app's links.
   ":is(.legal>a.b,.para a){transition:color .2s,opacity .15s}\n" +
@@ -253,6 +241,12 @@ function renderAyah(surahNo, ayah) {
   // glyphs of the printed Mushaf (QCF V2) are laid over the official text, which stays for screen readers and copy.
   // An ayah that does not match the table is the Hafs v22 rendering alone.
   return QCF.html(qcfTableData(), surahNo, { segments: segs }, esc, QText);
+}
+
+// A headword in the page glyphs of its ayah (QCF.headword); o: { ayah, slug, dw }.
+function headword(surahNo, o) {
+  const segs = o.ayah && Array.isArray(o.ayah.segments) ? o.ayah.segments : [];
+  return QCF.headword(qcfTableData(), HEADWORDS, surahNo, { segments: segs }, o.slug, o.dw, esc);
 }
 
 // Which ayat are not shown in the QCF V2 page fonts (no exact match with the table): ids and positions only, never
@@ -338,9 +332,9 @@ export function buildRecords(surahs) {
         idx,
         ayah: it.ayah,
         others: sorted
-          .map((o, j) => ({ word: o.word, dw: o.dw, slug: o.slug, j }))
+          .map((o, j) => ({ word: o.word, dw: o.dw, slug: o.slug, ayah: o.ayah, j }))
           .filter((o) => o.j !== idx)
-          .map((o) => ({ word: o.word, dw: o.dw, slug: o.slug })),
+          .map((o) => ({ word: o.word, dw: o.dw, slug: o.slug, ayah: o.ayah })),
         prev: idx > 0 ? { word: sorted[idx - 1].word, slug: sorted[idx - 1].slug } : null,
         next: sorted[idx + 1] ? { word: sorted[idx + 1].word, slug: sorted[idx + 1].slug } : null,
       });
@@ -393,7 +387,7 @@ function staticHead(o) {
   return (
     "<!doctype html>\n" +
     '<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
-    '<meta name="theme-color" content="#F2F0E8">\n' +
+    '<meta name="theme-color" content="#F4F2EC">\n' +
     "<title>" + esc(o.title) + "</title>\n" +
     '<meta name="description" content="' + esc(o.desc) + '">\n' +
     '<link rel="canonical" href="' + esc(o.canonical) + '">\n' +
@@ -411,7 +405,8 @@ function staticHead(o) {
     (o.qcf ? "<noscript><style>.qcf>.qcf-g{display:none}.qcf>.qcf-t{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal}</style></noscript>\n" : "") +
     '<script src="/theme-boot.js"></script>\n<script src="/qfont.js"></script>\n' +
     INSTALL_SCRIPT +
-    (o.qcf ? '<script src="/qcf-dom.js" defer></script>\n' : "") +
+    (o.qcf ? '<script src="/qcf-dom.js" defer></script>\n<script src="/word-view.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script>\n' : "") +
+    '<script src="/glass.js" defer></script>\n' +
     (o.jsonLd || []).map((j) => '<script type="application/ld+json">' + jsonLd(j) + "</script>\n").join("") +
     "</head>\n"
   );
@@ -502,7 +497,7 @@ export function buildSurahs(records) {
       s = { seq: r.surahSeq, no: r.no, slug: r.surahSlug, name: r.surahShort, prev: r.surahPrev, next: r.surahNext, words: [] };
       out.push(s);
     }
-    s.words.push({ word: r.word, dw: r.dw, slug: r.slug, label: r.label });
+    s.words.push({ word: r.word, dw: r.dw, slug: r.slug, label: r.label, ayah: r.ayah });
   });
   return out;
 }
@@ -540,14 +535,15 @@ function dayOpensIso(state, n) {
   return date + "T22:00:00" + (off < 0 ? "-" : "+") + pad(Math.floor(Math.abs(off) / 60)) + ":" + pad(Math.abs(off) % 60);
 }
 
-// The video of every word whose challenge day has a YouTube link, keyed "surahNo::siteWordKey": { day, id, url, at, links }.
+// The video of every word whose challenge day has a link, keyed "surahNo::siteWordKey": { day, id, url, at, links }; id
+// (the YouTube video) is null when the day has no YouTube link yet.
 // links are the day's published platform links in the challenge page's order (Instagram, TikTok, YouTube).
 export function wordVideos(pub) {
   const out = new Map();
   for (const day of (pub && pub.days) || []) {
     const id = youtubeId(day.reelYt);
-    if (!id) continue;
     const links = REEL_LINKS.filter(([key]) => typeof day[key] === "string" && day[key]).map(([key]) => [key, day[key]]);
+    if (!links.length) continue;
     const video = { day: day.d, id, url: day.reelYt, at: dayOpensIso(pub, day.d), links };
     for (const ref of day.w) {
       const key = ref[0] + "::" + ref[1];
@@ -557,26 +553,9 @@ export function wordVideos(pub) {
   return out;
 }
 
-const PLATFORM = {
-  reelIg: ["\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645", '<svg class="im i-pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>'],
-  reelTt: ["\u062a\u064a\u0643 \u062a\u0648\u0643", '<svg class="im i-pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.4 2.4 2 4 4.5 4.2"/></svg>'],
-  reelYt: ["\u064a\u0648\u062a\u064a\u0648\u0628", '<svg class="im i-pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor"/></svg>'],
-};
-const PLAY = '<svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,.58)"/><path d="M27 21.5v25L47 34z" fill="#fff"/></svg>';
+const PLATFORM = { reelIg: "ig", reelTt: "tt", reelYt: "yt" };
 export const ytThumb = (id) => "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
 export const ytEmbed = (id) => "https://www.youtube-nocookie.com/embed/" + id;
-
-// The card: a thumbnail link (video.js swaps it for the player on a tap, so nothing from YouTube loads before), then
-// the day's platform links, styled like the challenge day's video card.
-function videoCard(v) {
-  return (
-    '<div class="g card vcard wv"><div class="vh"><h2>' + A.WATCH + '</h2><div class="m">' + A.DAY + v.day + A.OF_CHALLENGE + "</div></div>" +
-    '<a class="yt" href="' + esc(v.url) + '" data-yt="' + v.id + '" aria-label="' + A.PLAY + '"><img src="' + ytThumb(v.id) + '" alt="" width="480" height="360" loading="lazy" decoding="async">' + PLAY + "</a>" +
-    '<div class="vbs" data-n="' + v.links.length + '">' +
-    v.links.map(([key, url]) => '<a class="btn o vb" href="' + esc(url) + '" target="_blank" rel="noopener">' + PLATFORM[key][1] + "<span>" + PLATFORM[key][0] + "</span></a>").join("") +
-    "</div></div>"
-  );
-}
 
 function videoLd(r, v) {
   return {
@@ -614,41 +593,39 @@ export function renderWordPage(r) {
     ]),
   ];
   const v = r.video;
-  if (v && v.at) ld.push(videoLd(r, v));
+  if (v && v.id && v.at) ld.push(videoLd(r, v));
   const ayah = renderAyah(r.no, r.ayah);
-  const surahHref = "/surah/" + r.surahSlug + ".html";
-  const appHref = "/#/word/" + r.no + "-" + r.idx;
   const link = (w, label) =>
     w ? { label, href: "/word/" + w.slug + ".html", surah: w.surah, aria: w.surah ? label + A.FROM_SURAH + w.surah : "" } : { label, href: null };
   const pv = link(r.wordPrev, A.PREV_WORD);
   const nx = link(r.wordNext, A.NEXT_WORD);
-  const chips = r.others
-    .map((o) => '<a class="g chip q" href="/word/' + o.slug + '.html">' + esc(o.dw) + "</a>")
-    .join("");
-  const others =
-    '<div class="g card"><h2>' + A.OTHER_SAME + "</h2>" +
-    (chips ? '<div class="chips">' + chips + "</div>" : "") +
-    '<div class="acts"><a class="btn o g" href="/surah/' + r.surahSlug + '.html">' + BOOK + A.ALL_SURAH + "</a></div></div>";
+  const word = WordView.word({
+    no: r.no,
+    slug: r.slug,
+    surah: r.surahShort,
+    label: r.label,
+    surahAttr: 'href="/surah/' + r.surahSlug + '.html"',
+    title: headword(r.no, r),
+    ayah,
+    ayat: WordView.ayatOf(r.ayah),
+    meaning: r.meaning,
+    source: r.source,
+    links: v ? v.links.map(([key, url]) => ({ k: PLATFORM[key], url })) : [],
+  });
+  const others = r.others.map((o) => ({ attr: 'href="/word/' + o.slug + '.html"', html: headword(r.no, o) }));
   const year = new Date().getFullYear();
   return (
     staticHead({ title, desc, canonical: SITE + "/word/" + r.slug + ".html", ogTitle, ogDesc: desc, type: "article", jsonLd: ld, ogImage: SITE + "/og/word/" + r.slug + ".png", ogImageAlt: ogTitle, qcf: true }) +
-    '<body><div id="bg"><i></i><i></i></div><div class="wrap">' +
-    '<header><a class="logo sn" href="/">' + A.LOGO_ICON + A.LOGO + "</a>" +
+    '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +
+    '<header><a class="lgx" href="/"><span class="vh">' + A.LOGO + "</span></a>" +
     '<a class="pill" href="/#/word/' + r.no + "-" + r.idx + '">' + EXT + A.APP + "</a></header>\n" +
     "<main>" +
-    '<a class="pill" href="/surah/' + r.surahSlug + '.html">' + esc(r.surahShort) + A.DOT_AYAH + esc(r.label) + CHEV_L + "</a>\n" +
-    '<div class="cw">' + navBtn(pv, "pv") +
-    '<div class="cols">' +
-    '<div class="g card"><h1 class="wd q">' + esc(r.dw) + '</h1><div class="vr"><div class="ay q">' + ayah + "</div></div></div>" +
-    '<div class="g card"><div class="m">' + A.MEANING + '</div><div class="mn">' + esc(r.meaning) + '</div><div class="m">' + esc(r.source || "") + "</div></div>" +
-    (v ? videoCard(v) : "") +
-    "</div>" + navBtn(nx, "nx") + "</div>\n" +
-    others +
+    word + '<div class="cw wnv">' + navBtn(pv, "pv") + navBtn(nx, "nx") + "</div>\n" +
+    WordView.related(others, 'href="/surah/' + r.surahSlug + '.html"') +
     "</main>" +
     staticFooter(year) +
     '<script src="/word-gap.js" defer></script>' +
-    (v ? '<script src="/video.js" defer></script>' : "") +
-    "</div>" + CF_BEACON + "</body></html>"
+    "</div>" + WordView.nav(1) + CF_BEACON + "</body></html>"
   );
 }
 
@@ -671,15 +648,15 @@ export function renderSurahPage(s) {
     .map(
       (w) =>
         '<a class="row" href="/word/' + w.slug + '.html">' +
-        '<span class="q w" style="flex:1;font-size:25px">' + esc(w.dw) + "</span>" +
+        '<span class="q w" style="flex:1;font-size:25px">' + headword(s.no, w) + "</span>" +
         '<span class="m">' + A.AYAH + esc(w.label) + "</span>" + ROW_CHEV + "</a>"
     )
     .join("");
   const year = new Date().getFullYear();
   return (
-    staticHead({ title, desc, canonical: SITE + "/surah/" + s.slug + ".html", ogTitle: title, ogDesc: desc, type: "website", jsonLd: ld }) +
-    '<body><div id="bg"><i></i><i></i></div><div class="wrap">' +
-    '<header><a class="logo sn" href="/">' + A.LOGO_ICON + A.LOGO + "</a>" +
+    staticHead({ title, desc, canonical: SITE + "/surah/" + s.slug + ".html", ogTitle: title, ogDesc: desc, type: "website", jsonLd: ld, qcf: true }) +
+    '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +
+    '<header><a class="lgx" href="/"><span class="vh">' + A.LOGO + "</span></a>" +
     '<a class="pill" href="/#/surah/' + s.no + '">' + EXT + A.APP + "</a></header>\n" +
     "<main>" +
     '<div class="shd"><h1 class="q">' + esc(s.name) + '</h1><div class="sub">' + count + "</div>" +
@@ -689,7 +666,7 @@ export function renderSurahPage(s) {
     '<div class="acts"><a class="btn o g mib" href="/#/surah/' + s.no + '">' + BOOK + A.ALL_SURAS + "</a></div>\n" +
     "</main>" +
     staticFooter(year) +
-    "</div>" + CF_BEACON + "</body></html>"
+    "</div>" + WordView.nav(1) + CF_BEACON + "</body></html>"
   );
 }
 
@@ -1103,7 +1080,7 @@ export function pageContents(surahs, records, surahList, homeHtml) {
   const head = String(homeHtml || "");
   const tag = (re) => (head.match(re) || [])[1] || "";
   const c = { "/": [JSON.stringify(surahs), tag(/<title>([^<]*)<\/title>/), tag(/<meta name="description" content="([^"]*)">/)] };
-  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, r.ayah, r.meaning, r.source || "", r.surahShort, r.label].concat(r.video ? [r.video.url] : []);
+  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, r.ayah, r.meaning, r.source || "", r.surahShort, r.label].concat(r.video && r.video.id ? [r.video.url] : []);
   for (const x of surahList) c["/surah/" + x.slug + ".html"] = [x.name, x.words.map((w) => [w.dw, w.label])];
   for (const e of LEGAL) c["/" + e.slug + "/"] = [e.title, e.paras];
   return c;

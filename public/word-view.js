@@ -1,0 +1,136 @@
+/*
+ * word-view.js - the word page's content and the small parts it shares with the rest of the site (icons, the play
+ * button, the reciter chip, the meaning card with its drawing). One source for the app (index.html, window.WordView)
+ * and the static pages (scripts/publish-build.mjs, require). Pure: strings in, HTML out.
+ *
+ *   WordView.word(o)      the word page above the prev/next row. o: { no, slug, surah, label, surahAttr, title (the
+ *                         headword's HTML), ayah (the ayah's HTML), ayat (ayah numbers), meaning, source, links }
+ *   WordView.playIds()    "087005" or "081015,081016": the recitation files of a word's ayat (player.js)
+ *   WordView.play()       a play button; WordView.reciter() the chip that opens the reciter picker
+ *   WordView.related()    the other words of the surah; WordView.tabs() and nav(): the four tabs
+ *   links                 [{ k: "ig" | "tt" | "yt", url }]: only links that exist
+ *
+ * Which words have a drawing, and which show the "watch the video" card instead, is listed here; the files are
+ * public/clips/<file>.mp4 and .webp (scene.js loads them). ASCII-ONLY (see test/arabic-guard.test.js).
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) root.WordView = api;
+})(typeof window !== "undefined" ? window : null, function () {
+  "use strict";
+
+  // slug -> the drawing: f the file name when it is not the slug, dark when the drawing's top is dark
+  var CLIPS = {
+    "al-ala-5": {},
+    "al-mutaffifin-14": {},
+    "at-tariq-3": { dark: true }
+  };
+  // words that are never drawn (the religious rule in the handbook): their page points to the video instead
+  var VIDEO_ONLY = ["al-ikhlas-2", "al-humazah-4", "al-qariah-9", "al-layl-14", "al-layl-11", "al-mutaffifin-7", "al-mutaffifin-19",
+    "al-mutaffifin-27", "al-alaq-18", "ad-duha-3", "at-takwir-24", "al-inshiqaq-11", "al-inshiqaq-14"];
+
+  var svg = function (size, width, body, attrs) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + width +
+      '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (attrs || "") + ">" + body + "</svg>";
+  };
+  var PLAY_PATH = '<path class="i-play" d="M6.5 5.7c0-.9 1-1.5 1.8-1l10 6.3c.7.5.7 1.5 0 2l-10 6.3c-.8.5-1.8-.1-1.8-1z"/>';
+  var PAUSE_PATH = '<path class="i-pause" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/>';
+  var ICON = {
+    play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + PLAY_PATH + PAUSE_PATH + "</svg>",
+    mic: svg(17, 1.9, '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'),
+    down: svg(15, 2.2, '<path d="M7 10l5 5 5-5"/>'),
+    back: svg(18, 1.7, '<path d="M5 12h14M13 6l6 6-6 6"/>', ' class="i-cv i-cr"'),
+    forward: svg(18, 1.7, '<path d="M19 12H5M11 6l-6 6 6 6"/>', ' class="i-cv i-cl"'),
+    replay: svg(16, 2, '<path d="M19 12a7 7 0 1 1-2.200-5.100M19 4v4h-4"/>'),
+    ig: svg(20, 1.7, '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/>', ' class="im i-pf"'),
+    tt: svg(20, 1.7, '<path d="M14 4v10.500a3.500 3.500 0 1 1-3.500-3.500M14 4c.4 2.400 2 4 4.500 4.200"/>', ' class="im i-pf"'),
+    yt: svg(20, 1.7, '<rect x="2.500" y="5.500" width="19" height="13" rx="4"/><path d="M10 9.500l5 2.500-5 2.500z" fill="currentColor"/>', ' class="im i-pf"')
+  };
+  var T = {
+    AYAH: "\u0622\u064a\u0629 ", DOT: " \u00b7 ", SURAH: "\u0633\u0648\u0631\u0629 ", MEANING: "\u0627\u0644\u0645\u0639\u0646\u0649", LISTEN: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0622\u064a\u0629", RECITER: "\u0627\u0644\u0642\u0627\u0631\u0626",
+    WATCH: "\u0634\u0627\u0647\u062f \u0634\u0631\u062d \u0627\u0644\u0643\u0644\u0645\u0629", WATCH_CARD: "\u0634\u0627\u0647\u062f \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0644\u0641\u0647\u0645 \u0627\u0644\u0645\u0639\u0646\u0649", REPLAY: "\u0625\u0639\u0627\u062f\u0629 \u0639\u0631\u0636 \u0627\u0644\u0631\u0633\u0645", OTHERS: "\u0643\u0644\u0645\u0627\u062a \u0623\u062e\u0631\u0649 \u0645\u0646 \u0646\u0641\u0633 \u0627\u0644\u0633\u0648\u0631\u0629", ALL: "\u0639\u0631\u0636 \u0643\u0644 \u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0633\u0648\u0631\u0629", NAV: "\u0627\u0644\u062a\u0646\u0642\u0644 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+    ig: "\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645", tt: "\u062a\u064a\u0643 \u062a\u0648\u0643", yt: "\u064a\u0648\u062a\u064a\u0648\u0628"
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function pad(n) { return ("00" + Number(n)).slice(-3); }
+  function ayatOf(ay) {
+    var out = [];
+    ((ay && ay.segments) || []).forEach(function (g) { var n = Number(g.num); if (n > 0 && out.indexOf(n) < 0) out.push(n); });
+    return out;
+  }
+  function playIds(no, ayat) { return ayat.map(function (n) { return pad(no) + pad(n); }).join(","); }
+  function playData(o) {
+    return ' data-play="' + playIds(o.no, o.ayat) + '" data-title="' + esc(T.SURAH + o.surah + T.DOT + T.AYAH + o.label) + '"';
+  }
+  function play(o) {
+    return '<button type="button" class="ply" aria-label="' + T.LISTEN + '"' + playData(o) + ">" + ICON.play + "</button>";
+  }
+  // the reciter chip: player.js writes the chosen reciter's name (short on small chips, data-full: the full name)
+  function reciter(full, cls) {
+    return '<button type="button" class="rc' + (cls ? " " + cls : "") + '" data-reciter' + (full ? ' data-full="1"' : "") + ' aria-haspopup="dialog">' + ICON.mic +
+      '<span class="vh">' + T.RECITER + ': </span><span class="rcn">' + (full ? "\u0645\u062d\u0645\u062f \u0635\u062f\u064a\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a" : "\u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a") + "</span>" + (cls === "rcs" ? '<span class="rcf">\u0645\u062d\u0645\u062f \u0635\u062f\u064a\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a</span>' : "") + ICON.down + "</button>";
+  }
+
+  function link(l, cls, text) {
+    return '<a class="' + cls + '" href="' + esc(l.url) + '" target="_blank" rel="noopener"' + (text ? "" : ' aria-label="' + T.WATCH + ": " + T[l.k] + '"') + ">" +
+      ICON[l.k] + (text ? "<span>" + T[l.k] + "</span>" : "") + "</a>";
+  }
+  function videoRow(links) {
+    if (!links.length) return "";
+    return '<div class="g vrow" data-gl="26"><b>' + T.WATCH + "</b><span>" + links.map(function (l) { return link(l, "vri"); }).join("") + "</span></div>";
+  }
+  function videoCard(links) {
+    if (!links.length) return "";
+    var first = links.filter(function (l) { return l.k === "yt"; })[0] || links[0];
+    return '<div class="g vbig" data-gl="30,80"><a class="vplay" href="' + esc(first.url) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + ICON.play +
+      "</a><b>" + T.WATCH_CARD + '</b><div class="vbs" data-n="' + links.length + '">' + links.map(function (l) { return link(l, "vb", true); }).join("") + "</div></div>";
+  }
+  function meaningText(o) {
+    return '<div class="mlb">' + T.MEANING + '</div><div class="mn">' + esc(o.meaning) + "</div>" + (o.source ? '<div class="msr">' + esc(o.source) + "</div>" : "");
+  }
+  function meaning(o) {
+    var c = Object.prototype.hasOwnProperty.call(CLIPS, o.slug) ? CLIPS[o.slug] : null;
+    if (!c) return '<div class="g mcard" data-gl="28">' + meaningText(o) + "</div>";
+    var src = "/clips/" + (c.f || o.slug);
+    return '<div class="sc' + (c.dark ? " sdk" : "") + '" data-clip="' + src + '.mp4"><div class="scn"><img src="' + src + '.webp" alt="" width="720" height="814" decoding="async"></div>' +
+      '<div class="g mg" data-gl="26,60,5">' + meaningText(o) + '<button type="button" class="rp" aria-label="' + T.REPLAY + '">' + ICON.replay + "</button></div></div>";
+  }
+
+  function word(o) {
+    var links = o.links || [], videoOnly = VIDEO_ONLY.indexOf(o.slug) >= 0;
+    return '<div class="wp"><div class="wpa"><div class="wpt"><a class="bk g" data-gl="16" ' + o.surahAttr + ">" + ICON.back + esc(o.surah) + T.DOT + T.AYAH + esc(o.label) + "</a>" +
+      reciter(false, "rcs") + '</div><h1 class="wd q">' + o.title + '</h1><div class="wpy"><div class="ay q">' + o.ayah + "</div>" + play(o) + "</div>" +
+      '<div class="wpl"><button type="button" class="btn"' + playData(o) + ">" + ICON.play + T.LISTEN + "</button>" + reciter(true, "g") + "</div></div>" +
+      '<div class="wpb">' + meaning(o) + (videoOnly ? videoCard(links) : videoRow(links)) + "</div></div>";
+  }
+
+  // the other words of the surah: [{ attr, html }] (html: the headword)
+  function related(list, surahAttr) {
+    return '<div class="g card rel"><h2>' + T.OTHERS + "</h2>" + (list.length ? '<div class="chips">' + list.map(function (o) { return '<a class="chip q" ' + o.attr + ">" + o.html + "</a>"; }).join("") + "</div>" : "") +
+      '<a class="btn o" ' + surahAttr + ">" + T.ALL + "</a></div>";
+  }
+
+  // The tabs: [route, name, icon]. Each moving part of an icon is named (nvh house, nvl/nvr the book's halves, nvo the
+  // rosette, nvq the question mark) for the motion that plays once when its tab becomes the active one.
+  var TABS = [
+    ["", "\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629", '<path class="nvh" d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
+    ["surahs", "\u0627\u0644\u0633\u0648\u0631", '<path class="nvr" d="M12 6c2-1.500 5-2 8-2v14c-3 0-6 .5-8 2z"/><path class="nvl" d="M12 6C10 4.500 7 4 4 4v14c3 0 6 .5 8 2z"/>'],
+    ["challenge", "\u0627\u0644\u062a\u062d\u062f\u064a", '<path class="nvo" d="M21.60 12.00L21.49 12.62L21.18 13.21L20.76 13.74L20.30 14.22L19.90 14.68L19.63 15.16L19.49 15.69L19.44 16.30L19.42 16.96L19.35 17.64L19.15 18.27L18.79 18.79L18.27 19.15L17.64 19.35L16.96 19.42L16.30 19.44L15.69 19.49L15.16 19.63L14.68 19.90L14.22 20.30L13.74 20.76L13.21 21.18L12.62 21.49L12.00 21.60L11.38 21.49L10.79 21.18L10.26 20.76L9.78 20.30L9.32 19.90L8.84 19.63L8.31 19.49L7.70 19.44L7.04 19.42L6.36 19.35L5.73 19.15L5.21 18.79L4.85 18.27L4.65 17.64L4.58 16.96L4.56 16.30L4.51 15.69L4.37 15.16L4.10 14.68L3.70 14.22L3.24 13.74L2.82 13.21L2.51 12.62L2.40 12.00L2.51 11.38L2.82 10.79L3.24 10.26L3.70 9.78L4.10 9.32L4.37 8.84L4.51 8.31L4.56 7.70L4.58 7.04L4.65 6.36L4.85 5.73L5.21 5.21L5.73 4.85L6.36 4.65L7.04 4.58L7.70 4.56L8.31 4.51L8.84 4.37L9.32 4.10L9.78 3.70L10.26 3.24L10.79 2.82L11.38 2.51L12.00 2.40L12.62 2.51L13.21 2.82L13.74 3.24L14.22 3.70L14.68 4.10L15.16 4.37L15.69 4.51L16.30 4.56L16.96 4.58L17.64 4.65L18.27 4.85L18.79 5.21L19.15 5.73L19.35 6.36L19.42 7.04L19.44 7.70L19.49 8.31L19.63 8.84L19.90 9.32L20.30 9.78L20.76 10.26L21.18 10.79L21.49 11.38Z"/><path d="M8.500 12.200l2.500 2.500 4.600-5" fill="none"/>'],
+    ["quiz", "\u0627\u062e\u062a\u0628\u0631 \u0646\u0641\u0633\u0643", '<circle cx="12" cy="12" r="9"/><path class="nvq" d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .9-1 1.700M12 16.800v.1" fill="none"/>']
+  ];
+  function tabs(base, active) {
+    return '<i class="ind"></i>' + TABS.map(function (t, i) {
+      return '<a href="' + base + t[0] + '" class="t' + (i === active ? " on" : "") + '">' + svg(23, 1.7, t[2]) + "<span>" + t[1] + "</span></a>";
+    }).join("");
+  }
+  // the static pages' navigation: the same tabs, opening the app; active: the tab's index
+  function nav(active) {
+    return '<nav class="g" id="nv" data-gl="20,44,7" style="--i:' + active + '" aria-label="' + T.NAV + '">' + tabs("/#/", active) + "</nav>";
+  }
+
+  return { word: word, related: related, tabs: tabs, nav: nav, TABS: TABS, play: play, reciter: reciter, playIds: playIds, ayatOf: ayatOf, videoCard: videoCard, ICON: ICON, CLIPS: CLIPS, VIDEO_ONLY: VIDEO_ONLY };
+});

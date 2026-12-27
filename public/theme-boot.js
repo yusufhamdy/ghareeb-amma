@@ -9,29 +9,31 @@
  */
 (function () {
   /* GQ_THEME:begin - the theme definitions: palettes (names, light/dark colours, swatch gradient), picker order, default, migration of
-     saved settings, and the continuous glass mapping. Identical copies live in the public folder: index.html (inline),
-     theme-boot.js and theme.js; test/theme-copies.test.js fails if any copy differs. ASCII-only. */
+     saved settings, and the continuous glass mapping. Identical copies live in index.html (inline) and theme-boot.js; the
+     admin's theme.js has the same names, order and migration with its own colours and glass (the admin keeps its look).
+     test/theme-copies.test.js checks both. ASCII-only. */
   var GQ_THEME = (function () {
-    // [background, accent, glow 1, glow 2] per mode (each palette keeps one hue family in light and dark); sw: the
-    // picker swatch, a 135deg gradient [start, end], the same in light and dark. neo's night is the old site's default
-    // night (palette "def" before 2026-10-28), unchanged.
+    // [background, accent, glow 1, glow 2] per mode. The background is the same in every palette; a palette drives the
+    // accent and the glows. sw: the picker swatch, a 135deg gradient [start, end], the same in light and dark.
+    var DAY = "#F4F2EC", NIGHT = "#0A0E1D";
     var PAL = {
-      neo: { n: "\u0641\u064a\u0631\u0648\u0632\u064a", l: ["#EEF3F6", "#0B6E8A", "#72CFF0", "#8FE6DA"], d: ["#0A0E1F", "#9FB4FF", "#4B5BDB", "#2FB5A8"], sw: ["#0B6E8A", "#9FB4FF"] },
-      gold: { n: "\u0630\u0647\u0628\u064a", l: ["#F4EDD8", "#7A5412", "#E3C94F", "#E2CC8E"], d: ["#14100A", "#F0CD78", "#B9862A", "#7C5A24"], sw: ["#B59045", "#F0CD78"] },
-      def: { n: "\u0632\u0645\u0631\u062f\u064a", l: ["#F2F0E8", "#1E6B50", "#8FCBAE", "#EBC98A"], d: ["#07140F", "#8EE6B4", "#1F8A57", "#2C6E44"], sw: ["#56A882", "#8EE6B4"] },
-      lav: { n: "\u0628\u0646\u0641\u0633\u062c\u064a", l: ["#F1F0F8", "#4B3CD8", "#B9B4FF", "#8FA8FF"], d: ["#0B0D22", "#B7B2FF", "#5B6CF0", "#C6B8FF"], sw: ["#8177EC", "#B7B2FF"] },
-      sun: { n: "\u063a\u0631\u0648\u0628", l: ["#F6EFEA", "#A8381F", "#F2A97B", "#E8B5D6"], d: ["#140A1C", "#FFB38A", "#E0689B", "#F2A97B"], sw: ["#D47654", "#FFB38A"] }
+      neo: { n: "\u0641\u064a\u0631\u0648\u0632\u064a", l: [DAY, "#0B6E8A", "#C2E1EA", "#DDEFE6"], d: [NIGHT, "#9FB4FF", "#24508A", "#1B6670"], sw: ["#0B6E8A", "#9FB4FF"] },
+      gold: { n: "\u0630\u0647\u0628\u064a", l: [DAY, "#7A5412", "#F0E2B4", "#F1E3CC"], d: [NIGHT, "#F0CD78", "#5A431A", "#3E3420"], sw: ["#B59045", "#F0CD78"] },
+      def: { n: "\u0632\u0645\u0631\u062f\u064a", l: [DAY, "#1E6B50", "#C6E2D3", "#F3E6CC"], d: [NIGHT, "#9FB4FF", "#2C3A86", "#1C5A63"], sw: ["#56A882", "#8EE6B4"] },
+      lav: { n: "\u0628\u0646\u0641\u0633\u062c\u064a", l: [DAY, "#4B3CD8", "#DAD7F8", "#D3DDF8"], d: [NIGHT, "#B7B2FF", "#3A3F8F", "#4A3F78"], sw: ["#8177EC", "#B7B2FF"] },
+      sun: { n: "\u063a\u0631\u0648\u0628", l: [DAY, "#A8381F", "#F6D9C6", "#F1DCE8"], d: [NIGHT, "#FFB38A", "#6B2F52", "#6A4229"], sw: ["#D47654", "#FFB38A"] }
     };
     // DEFAULT: the palette of a first visit (no saved palette), "def" (the green palette) since 2026-11-11; it was neo.
     // A first-visit record carries sv, so migrate() never takes this "def" for the pre-2026-10-28 one.
     var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "def", GLASS_DEFAULT = 50, SV = 2;
-    // Glass strength 0..100, piecewise-linear through the old site's five levels (0, 25, 50, 75, 100 are exactly levels
-    // 1..5): [blur px, saturate %, fill alpha light, fill alpha dark, rim alpha light, rim alpha dark].
-    var GL = [[4, 140, 0.88, 0.26, 0.55, 0.10], [12, 160, 0.80, 0.22, 0.63, 0.13], [22, 180, 0.72, 0.18, 0.71, 0.16], [34, 200, 0.64, 0.15, 0.79, 0.19], [48, 220, 0.56, 0.12, 0.87, 0.22]];
+    // Glass strength 0..100, piecewise-linear through five levels (0, 25, 50, 75, 100); 50 is the approved look, less is
+    // more solid and more is clearer: [blur px, saturate %, fill alpha light (middle, edge), fill alpha dark (middle,
+    // edge), refraction].
+    var GL = [[10, 140, 0.55, 0.78, 0.16, 0.24, 0.5], [14, 150, 0.30, 0.58, 0.10, 0.16, 0.75], [17, 160, 0.14, 0.40, 0.055, 0.10, 1], [20, 170, 0.09, 0.30, 0.04, 0.075, 1.25], [24, 180, 0.05, 0.20, 0.025, 0.05, 1.5]];
     function glass(v, dark) {
       var x = Math.min(100, Math.max(0, +v || 0)) / 25, i = Math.min(3, Math.floor(x)), t = x - i;
       var at = function (k) { return t === 0 ? GL[i][k] : GL[i][k] + (GL[i + 1][k] - GL[i][k]) * t; };
-      return { bl: +at(0).toFixed(2) + "px", sat: +at(1).toFixed(1) + "%", gb: +at(dark ? 3 : 2).toFixed(3), gbr: +at(dark ? 5 : 4).toFixed(3) };
+      return { bl: +at(0).toFixed(2) + "px", sat: +at(1).toFixed(1) + "%", g1: +at(dark ? 4 : 2).toFixed(3), g2: +at(dark ? 5 : 3).toFixed(3), gk: +at(6).toFixed(3) };
     }
     // Settings version (sv): records saved before 2026-10-28 have none. Then "def" was the default palette (blue at
     // night), which became neo; "def" is now the green palette. upgrade(saved) returns the saved record moved to the
@@ -73,15 +75,6 @@
     var n = parseInt(h, 16);
     return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
   }
-  function mix(a, b, t) {
-    a = a.replace("#", ""); b = b.replace("#", "");
-    var out = "";
-    for (var i = 0; i < 3; i++) {
-      var x = parseInt(a.substr(i * 2, 2), 16), y = parseInt(b.substr(i * 2, 2), 16);
-      out += Math.round(x * (1 - t) + y * t).toString(16).padStart(2, "0");
-    }
-    return "#" + out;
-  }
   // a first visit (no saved choice): glass, light (day) and the green palette; a saved mode or palette always wins
   var set = { mode: "light", pal: DEFAULT, sv: GQ_THEME.SV, gl: GLASS_DEFAULT, gv: 3, cm: false, style: "glass" };
   var hasCm = false, hasGl = false;
@@ -108,24 +101,16 @@
     r.setProperty("--bg", c[0]); r.setProperty("--ac", c[1]); r.setProperty("--b1", c[2]); r.setProperty("--b2", c[3]);
     r.setProperty("--tx", dark ? "#ECEFFA" : "#1D2B25");
     r.setProperty("--mu", dark ? "#A3ABC9" : "#55645D");
-    r.setProperty("--gb", rgba("#ffffff", gl.gb));
-    r.setProperty("--gbr", rgba("#ffffff", gl.gbr));
+    r.setProperty("--g1", rgba("#ffffff", gl.g1));
+    r.setProperty("--g2", rgba("#ffffff", gl.g2));
+    r.setProperty("--gk", gl.gk);
     r.setProperty("--sat", gl.sat);
     r.setProperty("--bl", gl.bl);
     r.setProperty("--btf", dark ? c[0] : "#fff");
     r.setProperty("--ln", dark ? "rgba(255,255,255,.12)" : "rgba(29,43,37,.12)");
     document.documentElement.classList.toggle("cm", !!set.cm);
-    // .dk marks dark mode so the static word pages' glass chips use their higher-contrast colour in dark
-    // mode only; set here, before first paint, so the chips never show the light colour first.
+    // .dk marks night: the stylesheet's own night values; set here, before first paint
     document.documentElement.classList.toggle("dk", dark);
-    var shade = set.style === "shade";
-    document.documentElement.classList.toggle("shade", shade);
-    if (shade) {
-      r.setProperty("--tc", c[2]);
-      r.setProperty("--sf", dark ? mix(c[0], "#ffffff", 0.07) : mix(c[0], "#ffffff", 0.55));
-      r.setProperty("--sbd", dark ? "rgba(255,255,255,.08)" : "rgba(29,43,37,.1)");
-      r.setProperty("--ln", dark ? "rgba(255,255,255,.14)" : "rgba(29,43,37,.14)");
-    }
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = c[0];
   }

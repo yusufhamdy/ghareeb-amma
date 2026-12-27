@@ -1,4 +1,5 @@
-const CACHE_NAME = 'ghareeb-pwa-v59';
+const CACHE_NAME = 'ghareeb-pwa-v60';
+const AUDIO_CACHE = 'ghareeb-audio-v1'; // the recitations a visitor has played; kept when CACHE_NAME changes
 const assetsToCache = [
     '/',
     '/index.html',
@@ -6,6 +7,8 @@ const assetsToCache = [
     '/icon-192.png',
     '/icon-512.png',
     '/apple-touch-icon.png',
+    '/logo-day.svg',
+    '/logo-night.svg',
     '/css/app.css',
     '/theme-boot.js',
     '/quiz-core.js',
@@ -17,8 +20,14 @@ const assetsToCache = [
     '/install.js',
     '/video.js',
     '/qcf-canvas.js',
+    '/word-view.js',
+    '/glass.js',
+    '/player.js',
+    '/scene.js',
+    '/deck.js',
     '/qcf.css',
     '/qcf-v2.json',
+    '/headwords.json',
     '/fonts/fonts.css',
     '/fonts/kfgqpc-uthmanic-hafs-v22.ttf',
     '/fonts/amiri-arabic-700-normal.woff2',
@@ -70,7 +79,26 @@ async function fromCache(req) {
            (await caches.match(req, { ignoreSearch: true }));
 }
 
-const OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F0E8"><title>غير متصل</title><body style="margin:0;background:#F2F0E8;color:#1D2B25"><p style="font-family:sans-serif;text-align:center;margin-top:40vh">لا يوجد اتصال بالإنترنت</p></html>';
+// A recitation: the whole file is kept on its first play, so it plays again offline. An audio element asks for byte
+// ranges, which the cache does not answer by itself, so the asked part is cut from the kept file.
+async function recitation(req) {
+    const cache = await caches.open(AUDIO_CACHE), key = cacheKey(req);
+    let res = await cache.match(key);
+    if (!res) {
+        res = await fetch(key);
+        if (!res.ok || !(res.headers.get('Content-Type') || '').startsWith('audio/')) return res;
+        await cache.put(key, res.clone()).catch(() => {});
+    }
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('Range') || '');
+    if (!range) return res;
+    const all = await res.arrayBuffer(), from = Number(range[1]);
+    const to = Math.min(range[2] ? Number(range[2]) : Infinity, all.byteLength - 1);
+    const headers = { 'Content-Type': res.headers.get('Content-Type'), 'Accept-Ranges': 'bytes' };
+    if (from > to) return new Response(null, { status: 416, headers: { ...headers, 'Content-Range': `bytes */${all.byteLength}` } });
+    return new Response(all.slice(from, to + 1), { status: 206, headers: { ...headers, 'Content-Range': `bytes ${from}-${to}/${all.byteLength}` } });
+}
+
+const OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F4F2EC"><title>غير متصل</title><body style="margin:0;background:#F4F2EC;color:#1D2B25"><p style="font-family:sans-serif;text-align:center;margin-top:40vh">لا يوجد اتصال بالإنترنت</p></html>';
 
 self.addEventListener('fetch', event => {
     const req = event.request;
@@ -101,6 +129,7 @@ self.addEventListener('fetch', event => {
         url.pathname === '/words.json' ||
         url.pathname === '/challenge.json' ||
         url.pathname === '/qcf-v2.json' ||
+        url.pathname === '/headwords.json' ||
         url.pathname.endsWith('.js') ||
         url.pathname.endsWith('.css');
 
@@ -110,6 +139,11 @@ self.addEventListener('fetch', event => {
                 .then(res => { putInCache(req, res); return res; })
                 .catch(async () => (await fromCache(req)) || Response.error())
         );
+        return;
+    }
+
+    if (url.pathname.startsWith('/audio/')) {
+        event.respondWith(recitation(req).catch(() => Response.error()));
         return;
     }
 

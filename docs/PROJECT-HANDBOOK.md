@@ -136,14 +136,31 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   `icon_ultra_clean_transparent_1254px.png`. Icon links carry `?v=2`; bump it when the design changes. The same icon
   (`.lgi`, decorative, `alt=""`) sits before the site name in every header; the word share images hide it, so they
   stay as they were.
+- **The look: liquid glass.** One style, day and night (`.dk` on `<html>`), five palettes that drive the accent and the
+  background glows (`GQ_THEME`, identical in `public/index.html` and `public/theme-boot.js`; the admin's `theme.js` keeps
+  its own colours). A surface is `.g`: a translucent gradient, a bright rim (`::before`), a hairline (`::after`). In
+  Chromium `public/glass.js` adds refraction at the edge of the surfaces that carry `data-gl`; Safari, iOS and Firefox
+  show the stylesheet's blur; a weak device (`html.gsolid`) or no `backdrop-filter` gets a nearly solid fill. The glass
+  strength setting writes `--g1 --g2 --gk --sat --bl`. The old "shade" style is gone: a saved one shows glass.
+- **Word page parts.** `public/word-view.js` builds the word page and the tabs for both the app and the static pages.
+  Headwords are drawn in the QCF V2 glyphs of their ayah by `QCF.headword`; `public/headwords.json` holds the words with
+  an attached waw to mask, the composed ones, and the empty space above and below each word's letters (`ink`), so every
+  word keeps the same distance to its ayah. A new word works without an entry.
+- **Drawings.** `public/clips/<slug>.mp4` and `.webp` (silent H.264, 720 px wide, under 500 KB). `CLIPS` in
+  `word-view.js` lists the words that have one, `VIDEO_ONLY` the words that show the watch-the-video card instead.
+  `public/scene.js` plays a clip once when it is on screen; the poster only with data saver, reduced motion or
+  "stop motion".
+- **Recitations.** `public/audio/<reciter>/<surah><ayah>.mp3` (three digits each, mono). `public/player.js` holds the
+  list of reciters, the picker and the small player; the choice is kept on the device (`gq-rec`).
+- **Home deck.** `public/deck.js`: word cards that change every 7 s, on a swipe or with a button. It waits while an ayah
+  plays, while it is touched or focused, and when it is not seen.
 - **Card grids: a short row is centred.** In the grids of cards (a surah's words in the app and on the static surah
   pages, the surahs list, quiz options, challenge days), a short row (a grid with fewer cards than columns, or the
   last row of a longer grid) is centred and every card keeps its full-row width. The grid keeps its 1fr columns and
   the last r cards (r = cards mod columns) move by (columns - r) / 2 column steps (`position:relative;
-  inset-inline-start`), so the width is exactly the full-row width. Shade's challenge days (fixed 44px cells, as many
-  columns as fit) are a wrapping flex row with the same cells and gaps instead. Full rows are laid out as before. The
-  rules sit at the end of the `<style>` block in `public/index.html`, one width range each (to 600px, 601-1024px, from
-  1025px), and name each grid's column count and gap: change them together with those grids. Search results are a
+  inset-inline-start`), so the width is exactly the full-row width. Full rows are laid out as before. The
+  rules sit at the end of the `<style>` block in `public/index.html`, one width range each (to 600px, 601-1023px, from
+  1024px), and name each grid's column count and gap: change them together with those grids. Search results are a
   single column, so they are always full rows.
 - Static SEO pages (`public/word/*.html`, `public/surah/`, legal pages) are plain HTML. The sitemap has 106 URLs: home,
   73 word pages, 28 surah pages and 4 legal pages.
@@ -174,16 +191,19 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
 
 ### 3.2 Service worker (`public/sw.js`)
 
-- Cache name: **`ghareeb-pwa-v52`**. On install it precaches `/`, `/index.html`, `/favicon.svg` (the header logo) and the icons, `/css/app.css`,
+- Cache name: **`ghareeb-pwa-v60`**. On install it precaches `/`, `/index.html`, `/favicon.svg`, the header logos and the icons, `/css/app.css`,
+  the interface scripts (`word-view`, `glass`, `player`, `scene`, `deck`), `/headwords.json`,
   `/theme-boot.js`, `/quiz-core.js`, `/word-gap.js`, `/qfont.js`, `/qtext.js`, `/qcf.js`, `/qcf-dom.js`, `/qcf.css`,
   `/qcf-v2.json`, `/fonts/fonts.css`, the Hafs and Amiri font files, `/words.json` and `/challenge.json`. The QCF V2
   page fonts (`/fonts/qcf-v2/`) are cached on first use and then served from the cache. It calls `skipWaiting()`; on activate it deletes every other
-  cache and calls `clients.claim()`.
+  `ghareeb-pwa-` cache and calls `clients.claim()`.
 - Fetch handling: only same-origin `GET`. **`/admin` and `/admin/*` are never handled** (always network).
   Navigations are network-first, falling back to the cached page, then `/index.html`, then a small offline page (503).
   `words.json`, `challenge.json`, `qcf-v2.json` and any `.js` or `.css` are network-first with `cache: 'no-cache'`, falling back to
   the cache. Everything else is cache-first.
-- `test/public-isolation.test.js` pins the cache name (currently asserts `v50`) and checks the worker precaches no
+- Recitations (`/audio/`) are not precached. The first play keeps the whole file in the separate cache
+  `ghareeb-audio-v1`, which survives a version bump, and byte ranges are cut from it, so a played ayah plays offline.
+- `test/public-isolation.test.js` pins the cache name (currently asserts `v60`) and checks the worker precaches no
   Firebase file. Bump the version on any release that changes cached files (runbook 10.6).
 
 ### 3.3 Content-Security-Policy and headers
@@ -782,6 +802,12 @@ These are also in `AGENTS.md`.
 - Don't stop mid-step during a release step. When blocked, report and wait.
 - Never commit or deploy `data/challenge-notes-private.json`, and never put its content in any public file or document.
 - Refer to people by role (owner, admin), not by name or e-mail address.
+- **Drawings, permanent religious rule.** Never depict or symbolise Allah, any prophet (including the Prophet ﷺ, not even as a
+  light), the Companions, angels, Satan or the unseen (Paradise, Hell, sijjin, illiyyun...). No shape that reads as a
+  cross. Such words use the watch-the-video card.
+- **Reciters, permanent rule.** Never add السديس, العفاسي or العجمي. A reciter is shown only when every needed ayah exists
+  and has been checked (`shamsan` stays hidden until then). Recitations are served from this site only, never
+  hot-linked.
 
 ## 12. Decision log
 
