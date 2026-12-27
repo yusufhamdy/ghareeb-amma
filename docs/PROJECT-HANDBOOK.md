@@ -600,6 +600,10 @@ names and counts.
   first render. The waits live in `scripts/ci/settle.cjs` (`appReady`, `transitionsDone`, `layoutStable`);
   `test/race-guard.test.js` fails on a new tab read before its URL, a bare `#app` wait, or a style read right after a
   hover. Click handlers that update the page synchronously need no wait: Playwright returns after they ran.
+- `test/challenge-schedule-changes.test.js` found day 18 open at "21:59:59" (Publish #270, December 2026). The site was
+  right: a clock set with `page.clock.install` keeps flowing in real time, so `runFor(119 s)` from 21:58 passed 22:00
+  when the page took over a second. `test/challenge-schedule.test.js` had the same fault and was fixed in #45. Both now
+  `pauseAt` 21:59:59 before stepping; `test/race-guard.test.js` fails on a `runFor` while the clock is flowing.
 - CI runners sometimes fail to reach Google hosts (network timeout). Re-run the failed job once; if it fails again,
   investigate.
 

@@ -43,6 +43,19 @@ function hoverThenStyle(lines) {
   return bad;
 }
 
+// 4. An installed page clock flows in real time: runFor() lands on an exact time only while the clock is paused.
+function runForOnFlowingClock(lines) {
+  const bad = [];
+  let paused = false;
+  lines.forEach((l, i) => {
+    if (!code(l)) return;
+    if (/clock\.(install|resume)\(/.test(l)) paused = false;
+    if (/clock\.pauseAt\(/.test(l)) paused = true;
+    if (/clock\.runFor\(/.test(l) && !paused) bad.push(i + 1);
+  });
+  return bad;
+}
+
 test("race guard: the checks catch the known bad patterns and pass the fixed ones", () => {
   assert.deepStrictEqual(newTabWithoutUrlWait([
     'const [tab] = await Promise.all([ctx.waitForEvent("page"), p.click("a", { modifiers: ["Control"] })]);',
@@ -57,15 +70,18 @@ test("race guard: the checks catch the known bad patterns and pass the fixed one
   assert.deepStrictEqual(bareAppWait(['await page.waitForSelector("#app .sb", { timeout: 20000 });']), []);
   assert.deepStrictEqual(hoverThenStyle(["await page.hover(sel);", "const t = await page.$eval(sel, (e) => getComputedStyle(e).transform);"]), [1]);
   assert.deepStrictEqual(hoverThenStyle(["await page.hover(sel);", "await transitionsDone(page, sel);", "const t = await page.$eval(sel, (e) => getComputedStyle(e).transform);"]), []);
+  assert.deepStrictEqual(runForOnFlowingClock(["await page.clock.install({ time });", "await page.clock.runFor(119 * 1000);"]), [2]);
+  assert.deepStrictEqual(runForOnFlowingClock(["await page.clock.pauseAt(t);", "await page.clock.resume();", "await page.clock.runFor(2000);"]), [3]);
+  assert.deepStrictEqual(runForOnFlowingClock(["await page.clock.install({ time });", "await page.clock.pauseAt(t);", "await page.clock.runFor(2000);"]), []);
 });
 
-test("race guard: no browser test reads a new tab, the app or a hover style before it is ready", () => {
+test("race guard: no browser test reads a new tab, the app or a hover style before it is ready, or steps a flowing clock", () => {
   const found = [];
   for (const f of SOURCES) {
     const lines = read(f);
-    for (const [name, check] of [["new tab read before its URL", newTabWithoutUrlWait], ["bare #app wait", bareAppWait], ["style read right after hover", hoverThenStyle]]) {
+    for (const [name, check] of [["new tab read before its URL", newTabWithoutUrlWait], ["bare #app wait", bareAppWait], ["style read right after hover", hoverThenStyle], ["clock.runFor() without pauseAt()", runForOnFlowingClock]]) {
       for (const n of check(lines)) found.push(f + ":" + n + " " + name);
     }
   }
-  assert.deepStrictEqual(found, [], "use scripts/ci/settle.cjs or page.waitForURL (handbook 9)");
+  assert.deepStrictEqual(found, [], "use scripts/ci/settle.cjs, page.waitForURL or page.clock.pauseAt (handbook 9)");
 });
