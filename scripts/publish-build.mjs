@@ -396,14 +396,17 @@ function staticHead(o) {
     '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n' +
     INSTALL_HEAD_LINK +
     '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/css/app.css">\n' +
-    // the Quran face (word and surah pages show Quran text): preloaded, and guarded by qfont.js
-    '<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>\n' +
     // the ayah's Mushaf page fonts (word pages): the layer's stylesheet, and its loader, which fetches only the page
     // fonts the ayah needs and swaps it from Hafs v22 once they have loaded
     (o.qcf ? '<link rel="stylesheet" href="/qcf.css">\n' : "") +
     // without JavaScript qcf-dom.js never runs: show the ayat in Hafs v22 (qcf.css keeps them invisible while waiting)
     (o.qcf ? "<noscript><style>.qcf>.qcf-g{display:none}.qcf>.qcf-t{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal}</style></noscript>\n" : "") +
     '<script src="/theme-boot.js"></script>\n<script src="/qfont.js"></script>\n' +
+    // the Quran faces (word and surah pages show Quran text): the Mushaf page fonts of a word page's ayah, so it shows
+    // in its glyphs at once, and Hafs, guarded by qfont.js. After the
+    // files that block the first paint, which must not share the line with them
+    (o.qcfPages || []).map((n) => '<link rel="preload" href="/fonts/qcf-v2/' + QCF.FILE(n) + '" as="font" type="font/ttf" crossorigin>\n').join("") +
+    '<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>\n' +
     INSTALL_SCRIPT +
     (o.qcf ? '<script src="/qcf-dom.js" defer></script>\n<script src="/word-view.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script>\n' : "") +
     '<script src="/glass.js" defer></script>\n' +
@@ -615,7 +618,7 @@ export function renderWordPage(r) {
   const others = r.others.map((o) => ({ attr: 'href="/word/' + o.slug + '.html"', html: headword(r.no, o) }));
   const year = new Date().getFullYear();
   return (
-    staticHead({ title, desc, canonical: SITE + "/word/" + r.slug + ".html", ogTitle, ogDesc: desc, type: "article", jsonLd: ld, ogImage: SITE + "/og/word/" + r.slug + ".png", ogImageAlt: ogTitle, qcf: true }) +
+    staticHead({ title, desc, canonical: SITE + "/word/" + r.slug + ".html", ogTitle, ogDesc: desc, type: "article", jsonLd: ld, ogImage: SITE + "/og/word/" + r.slug + ".png", ogImageAlt: ogTitle, qcf: true, qcfPages: QCF.ayah(qcfTableData(), r.no, r.ayah).pages }) +
     '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +
     '<header><a class="lgx" href="/"><span class="vh">' + A.LOGO + "</span></a>" +
     '<a class="pill" href="/#/word/' + r.no + "-" + r.idx + '">' + EXT + A.APP + "</a></header>\n" +

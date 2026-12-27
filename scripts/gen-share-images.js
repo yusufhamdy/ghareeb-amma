@@ -1,8 +1,8 @@
-// Renders the share images from the real site pages, in the site's green palette:
+// Renders the share images with the site's own data, fonts and scripts, in a look of their own (scripts/share-card.css,
+// green palette, day), so a change to the site's design does not change them:
 //   public/og-2026-10.png (general), public/og/word/<slug>.png (one per word, 1200x630).
 // The icons (favicon-32.png, favicon.ico, the app icons) come from scripts/gen-icons.mjs.
-// The palette is set only in this renderer's own localStorage. Nothing here changes the site, its default palette or
-// anyone's settings. Before each screenshot the computed fonts are checked, and the run fails if any differ or if a
+// Nothing here changes the site. Before each screenshot the computed fonts are checked, and the run fails if any differ or if a
 // word's card does not fit between the header and the domain. The ayah is shown in the Madinah Mushaf page fonts
 // (QCF V2, public/qcf.js): every ayah that matches the table (qcf-v2.json) must show its glyph layer, each glyph word
 // in its own page font ("QCF2 <page>"), loaded; an ayah that does not match stays in KFGQPC Hafs, checked as before.
@@ -27,6 +27,7 @@ const ONLY = (() => { const i = process.argv.indexOf("--only"); return i < 0 ? n
 // the QCF V2 module and table of the tree being rendered (the publish build's copy, or public/)
 const QCF = require(fs.existsSync(path.join(ROOT, "qcf.js")) ? path.join(ROOT, "qcf.js") : path.join(lib.ROOT, "qcf.js"));
 const QCF_TABLE = JSON.parse(fs.readFileSync(fs.existsSync(path.join(ROOT, "qcf-v2.json")) ? path.join(ROOT, "qcf-v2.json") : path.join(lib.ROOT, "qcf-v2.json"), "utf8"));
+const LOOK = fs.readFileSync(path.join(__dirname, "share-card.css"), "utf8");
 const FULL_ICON = "data:image/svg+xml;base64," + fs.readFileSync(path.join(__dirname, "share-icon-full.svg")).toString("base64");
 
 // common to both kinds of image: no animation, no scrollbars, the domain line
@@ -165,7 +166,13 @@ async function openSite(br, base) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => { throw e; });
   await page.goto(base + "/#/", { waitUntil: "load" });
-  await page.waitForSelector("#app header .sn");
+  await page.waitForSelector("#app header");
+  await page.evaluate((css) => {
+    document.querySelectorAll("style").forEach((s) => s.remove());
+    document.documentElement.removeAttribute("style");
+    document.head.appendChild(document.createElement("style")).textContent = css;
+    document.getElementById("app").innerHTML = "";
+  }, LOOK);
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page };
 }
@@ -206,14 +213,20 @@ async function words(br, base) {
     if (ONLY && !ONLY.includes(id)) continue;
     if (!fs.existsSync(path.join(ROOT, "word", slug + ".html"))) { bad.push(id + ": no static page " + slug); continue; }
     // the styles are in place before this word renders, so the highlight is measured in its final layout
-    await page.evaluate((id) => { location.hash = "#/word/" + id; }, id);
-    await page.waitForFunction((id) => { const a = document.querySelector("#app a.pill"), b = document.querySelector('[data-id]'); return a && b && b.dataset.id === id && document.querySelector("#app .cols .wd"); }, id);
+    await page.evaluate((id) => {
+      const w = byId(id);
+      document.getElementById("app").innerHTML = '<header><a class="logo sn">غريب القرآن</a></header><a class="pill">' + esc(w.s.name) + " · آية " + esc(w.ay.label) + "</a>" +
+        '<div class="cw"><div class="cols"><div class="g card"><h1 class="wd q">' + esc(w.dw) + '</h1><div class="vr"><div class="ay q">' + AY(w) + "</div></div></div></div></div>";
+      window.QCFDom.scan();
+      window.wordGap();
+      window.markInk();
+    }, id);
     await page.evaluate(async () => { await document.fonts.ready; window.scrollTo(0, 0); });
     // the ayah's QCF V2 layer swaps in once its page fonts have loaded; the highlight is measured after that
     // (checkQcf below fails the image if it never does)
     if (qcfWant.get(id).ok) await page.waitForFunction(() => { const q = document.querySelectorAll("#app .cols .ay .qcf"); return q.length && [...q].every((e) => e.classList.contains("on")); }, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(250);
-    await page.waitForFunction(() => [...document.querySelectorAll("#app .cols mark")].every((m) => m.style.getPropertyValue("--hl-w")), null, { timeout: 15000 });
+    await page.waitForFunction(() => [...document.querySelectorAll("#app .cols mark")].filter((m) => !m.closest(".qcf.on > .qcf-t")).every((m) => m.style.getPropertyValue("--hl-w")), null, { timeout: 15000 });
     try {
       await checkColors(page, id);
       await checkFonts(page, [["#app header .sn", AMIRI, "700"], ["#app>a.pill", PLEX, null], ["#s-domain", PLEX, "500"], ["#app .cols .wd", KFGQPC, null], ["#app .cols .ay", KFGQPC, null]], id);

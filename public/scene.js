@@ -35,6 +35,12 @@
     if (p && p.catch) p.catch(function () { sc.classList.remove("on"); });
   }
 
+  // the video waits for the page and its Quran glyphs, so it never slows them down
+  function textReady() {
+    var loaded = document.readyState === "complete" ? Promise.resolve() : new Promise(function (r) { addEventListener("load", r, { once: true }); });
+    return loaded.then(function () { return document.fonts ? document.fonts.ready : null; });
+  }
+
   // from the meaning card's own box to the full drawing
   function unfold(sc) {
     var scn = sc.querySelector(".scn"), m = sc.querySelector(".mg");
@@ -52,7 +58,7 @@
     ready.then(function () {
       sc.classList.remove("wait");
       return unfold(sc);
-    }).then(function () { if (sc.isConnected) play(sc); });
+    }).then(textReady).then(function () { if (sc.isConnected) play(sc); });
   }
 
   var seen = window.IntersectionObserver ? new IntersectionObserver(function (es) {

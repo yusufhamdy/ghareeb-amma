@@ -500,7 +500,12 @@ mark::before{border-radius:9px;background:var(--hl)}
 .qh{--qcf-size:1em;font-size:min(var(--fs,1em),calc(var(--fw,96cqw) / var(--n,1)));line-height:var(--qlh,1.5)}
 .qh>.qcf-g{--qcf-size:1em}.qh .qcf-g .w{line-height:1;font-size:1em}.qh>.qcf-g>.w{display:block;width:auto;line-height:inherit}
 .ql{display:block;white-space:nowrap}.ql svg{display:inline-block;overflow:visible;direction:ltr}.ql svg text{direction:ltr;unicode-bidi:bidi-override}
-.wd .qh:not(.hafs){display:block;margin:calc(var(--a,0)*-1em) 0 calc(var(--z,0)*-1em)}
+.wd .qcf.qh.hafs:not(.on){position:relative}
+/* the Hafs text shown while the page font is late keeps the glyphs' own box, so nothing moves when they arrive */
+.wd .qcf.qh.hafs:not(.on)>.qcf-g{display:inline;visibility:hidden}
+.wd .qcf.qh.hafs:not(.on)>.qcf-t{position:absolute;inset:0;display:grid;place-content:center;font-size:.8em;line-height:1.5;white-space:nowrap}
+.wd .qh.q2.hafs:not(.on)>.qcf-t{white-space:normal;text-wrap:balance}
+.wd .qcf.qh,.wd .qh:not(.hafs){display:block;margin:calc(var(--a,0)*-1em) 0 calc(var(--z,0)*-1em)}
 .wd{color:var(--hw);container-type:inline-size;width:100%;text-align:center;line-height:1.5;font-size:var(--fs)}h1.wd{font-size:var(--fs);padding:0}
 .row .w,.dword,.reelrow,.chip{color:var(--hw)}
 /* ===== Navigation: a floating capsule (phone, tablet), a bar at the top (desktop) ===== */
