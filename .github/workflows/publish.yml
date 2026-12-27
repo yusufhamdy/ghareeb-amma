@@ -81,6 +81,8 @@ jobs:
             shared/
             public/qtext.js
             public/qcf.js
+            public/word-view.js
+            public/headwords.json
             public/rev.json
             public/challenge.json
 

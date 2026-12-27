@@ -170,7 +170,7 @@ try {
 
   // Home summary: the word and surah counts
   await page.goto(`http://127.0.0.1:${PORT}/#/`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#app .sub', { timeout: 15000 });
+  await page.waitForSelector('#app .sub', { state: 'attached', timeout: 15000 }); // hidden on phones
   const summary = await page.$eval('#app .sub', (el) => el.textContent || '');
   const m = summary.match(/(\d+)\s+كلمة في\s+(\d+)\s+سورة/);
   if (!m || m[1] !== String(EXPECT.words) || m[2] !== String(EXPECT.surahs)) {

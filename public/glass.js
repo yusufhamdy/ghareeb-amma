@@ -17,9 +17,11 @@
 
   var NS = "http://www.w3.org/2000/svg", defs = null, made = {}, count = 0;
 
-  // The displacement map of a rounded box: red and green hold how far each pixel near the border looks outward.
+  // The displacement map of a rounded box: red and green hold how far each pixel near the border looks outward. Half
+  // the size is enough, the filter scales it smoothly.
   function map(w, h, r, edge) {
     var c = document.createElement("canvas");
+    w = Math.ceil(w / 2); h = Math.ceil(h / 2); r /= 2; edge /= 2;
     c.width = w; c.height = h;
     var x = c.getContext("2d"), img = x.createImageData(w, h), d = img.data;
     for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
@@ -53,24 +55,33 @@
     return (made[key] = id);
   }
 
-  function draw(el) {
+  // what a surface needs, read before anything is written: each read after a write would lay the page out again
+  function look(el) {
     var w = el.offsetWidth, h = el.offsetHeight;
-    if (!w || !h) return;
+    if (!w || !h) return null;
     var a = el.getAttribute("data-gl").split(","), cs = getComputedStyle(el), k = parseFloat(cs.getPropertyValue("--gk")) || 1;
     var r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, h / 2, w / 2), edge = Math.min(+a[0] || 26, h / 2);
-    var id = filter(w, h, r, edge, Math.round((+a[1] || 70) * k), +((+a[2] || 3) * k).toFixed(1));
-    el.style.backdropFilter = "url(#" + id + ") saturate(1.18)";
+    return function () {
+      var id = filter(w, h, r, edge, Math.round((+a[1] || 70) * k), +((+a[2] || 3) * k).toFixed(1));
+      el.style.backdropFilter = "url(#" + id + ") saturate(1.18)";
+    };
   }
 
-  var queue = new Set(), frame = 0;
+  var queue = new Set(), writes = [], frame = 0;
+  // one surface a frame; until its turn it has the stylesheet's plain blur
+  function step() {
+    frame = 0;
+    if (queue.size) {
+      var found = Array.from(queue).filter(function (e) { return e.isConnected; }).map(look).filter(Boolean);
+      queue.clear();
+      writes = writes.concat(found);
+    }
+    if (writes.length) writes.shift()();
+    if (writes.length) frame = requestAnimationFrame(step);
+  }
   function later(el) {
     queue.add(el);
-    if (!frame) frame = requestAnimationFrame(function () {
-      frame = 0;
-      var l = Array.from(queue);
-      queue.clear();
-      l.forEach(function (e) { if (e.isConnected) draw(e); });
-    });
+    if (!frame) frame = requestAnimationFrame(step);
   }
   var sizes = new ResizeObserver(function (es) { es.forEach(function (e) { later(e.target); }); });
   function scan(n) {

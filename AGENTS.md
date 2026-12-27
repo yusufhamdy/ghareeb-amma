@@ -42,7 +42,7 @@ the handbook describe what is deployed now.
 8. Screenshots: headless Playwright page screenshots only. Never capture real screen or desktop windows.
 9. Don't stop mid-step during a release step. When blocked, report and wait.
 10. Refer to people by role (owner, admin), not by name or e-mail address.
-11. Drawings, permanent religious rule: Never depict or symbolise Allah, any prophet (including the Prophet ﷺ, not even as a
+11. Drawings, permanent religious rule: Never depict or symbolise Allah, any prophet (including the Prophet (peace be upon him), not even as a
     light), the Companions, angels, Satan or the unseen (Paradise, Hell, sijjin, illiyyun...). No shape that reads as a
     cross. Such words use the watch-the-video card.
 12. Reciters, permanent rule: Never add السديس, العفاسي or العجمي. A reciter is shown only when every needed ayah exists

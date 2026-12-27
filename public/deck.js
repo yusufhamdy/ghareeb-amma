@@ -10,8 +10,10 @@
  */
 (function () {
   "use strict";
-  var EVERY = 7000, AIR = 16, MOVE = 850, INSET = 15, PEEK = 9, FADE = [1, 0.8, 0.55];
+  var EVERY = 7000, AIR = 16, STEP = 0.05, MOVE = 850, INSET = 15, PEEK = 9, FADE = [1, 0.8, 0.55];
   var D = null, paused = false;
+
+  var idle = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 2000 }); } : function (f) { setTimeout(f, 50); };
 
   function lerp(a, b, t) { return a + (b - a) * t; }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -33,6 +35,7 @@
   }
   function settle() {
     D.cards.forEach(function (c, i) {
+      c.classList.toggle("cdbehind", i > 0);
       pose(c, i, 0);
       c.style.zIndex = 3 - i;
       c.inert = i > 0;
@@ -40,22 +43,60 @@
       if (i) clip(c, D.cards[i - 1]); else c.style.clipPath = "";
     });
   }
-  function fill(c) {
-    c.__word = D.next(D.cards.map(function (x) { return x.__word; }));
+  function pick() { return D.next(D.cards.map(function (x) { return x.__word; })); }
+  function fill(c, w) {
+    c.__word = w || pick();
     c.innerHTML = D.card(c.__word);
     fit(c);
   }
-  // the headword and a long ayah get smaller together (--k) until they fit their card with some air around them
+  // the headword and a long ayah get smaller together (--k, in steps) until they fit their card with some air around
+  // them. Every new font size is a slow layout, so one measurement at full size gives the first step that can fit.
   function fit(c) {
-    var ay = c.querySelector(".ay"), box = ay && ay.parentElement, k = 1;
+    var ay = c.querySelector(".ay"), box = ay && ay.parentElement, n = 0;
     if (!box) return;
-    var tall = function () { return [].reduce.call(box.children, function (a, x) { return a + x.offsetHeight; }, 3 * AIR) > box.clientHeight; };
-    c.style.removeProperty("--k");
-    while (k > 0.5 && tall()) { k -= 0.05; c.style.setProperty("--k", k.toFixed(2)); }
+    c.__size = c.offsetWidth + "x" + c.offsetHeight;
+    var room = box.clientHeight - 3 * AIR, set = function () { c.style.setProperty("--k", (1 - n * STEP).toFixed(2)); };
+    var tall = function () { return [].reduce.call(box.children, function (a, x) { return a + x.offsetHeight; }, 0) > room; };
+    set();
+    if (!tall()) return;
+    var least = estimate(c, ay);
+    while (n < 10 && least(1 - (n + 1) * STEP) > room) n++;
+    do { n++; set(); } while (n < 10 && tall());
+  }
+  // the least height the headword and the ayah can take at a scale k, from their sizes at full scale
+  function estimate(c, ay) {
+    var wd = c.querySelector(".wd"), qh = wd.querySelector(".qh") || wd, now = px(qh, "fontSize"), full = qh.classList.contains("q2") ? now : px(wd, "fontSize");
+    var h = wd.offsetHeight, line = px(ay, "lineHeight"), w = ay.clientWidth, len = 0;
+    ay.querySelectorAll(".w").forEach(function (x) { len += x.offsetWidth; });
+    return function (k) { return h * Math.min(k * full, now) / now + Math.max(1, Math.ceil(len * k / w)) * line * k - 2; };
+  }
+  function px(el, name) { return parseFloat(getComputedStyle(el)[name]) || 0; }
+
+  function fillAll() {
+    D.cards.forEach(function (c) { if (!c.__word) fill(c); });
+  }
+
+  // a card behind, in its own idle slot once its fonts are here (measuring without them is several times slower)
+  function fillLater(d, i) {
+    var c = d.cards[i];
+    if (D !== d || !c) return;
+    if (c.__word) { fillLater(d, i + 1); return; }
+    var w = pick(), t = document.createElement("template");
+    t.innerHTML = d.card(w);
+    var pages = [].map.call(t.content.querySelectorAll("[data-p]"), function (x) { return x.getAttribute("data-p"); }).join(" ").split(" ").filter(Boolean);
+    Promise.race([window.QCFDom ? window.QCFDom.load(pages) : null, new Promise(function (r) { setTimeout(r, 3000); })]).then(function () {
+      idle(function () {
+        if (D !== d) return;
+        if (!c.__word) fill(c, w);
+        fillLater(d, i + 1);
+      });
+    });
   }
 
   function advance(from, dir) {
     if (!D || D.moving) return;
+    fillAll();
+    D.cards[1].classList.remove("cdbehind");
     var d = D, top = d.cards[0], x0 = from || 0, way = dir || -1, far = way * (d.el.offsetWidth + 80), done = function () {
       d.cards.push(d.cards.shift());
       fill(top);
@@ -105,6 +146,8 @@
       if (!g.on) {
         if (Math.abs(g.dx) < 8 || Math.abs(g.dx) < Math.abs(e.clientY - g.y)) return;
         g.on = true;
+        fillAll();
+        D.cards[1].classList.remove("cdbehind");
         try { el.setPointerCapture(g.id); } catch (err) {}
       }
       pose(D.cards[0], 0, g.dx);
@@ -147,12 +190,15 @@
       c.setAttribute("data-gl", "34,90,3.5");
       el.appendChild(c);
       D.cards.push(c);
-      fill(c);
     }
+    fill(D.cards[0]);
+    // only the edges of the two cards behind show, so their words can wait for the first paint
+    var d = D;
+    setTimeout(function () { fillLater(d, 1); }, 600);
     D.radius = parseFloat(getComputedStyle(D.cards[0]).borderTopLeftRadius) || 34;
     settle();
     swipe(el);
-    D.size = new ResizeObserver(function () { if (D && !D.moving) { D.cards.forEach(fit); settle(); } });
+    D.size = new ResizeObserver(function () { if (D && !D.moving) { D.cards.forEach(function (c) { if (c.__size !== c.offsetWidth + "x" + c.offsetHeight) fit(c); }); settle(); } });
     D.size.observe(el);
     if (window.IntersectionObserver) {
       D.view = new IntersectionObserver(function (es) { if (D) D.seen = es[es.length - 1].isIntersecting; });

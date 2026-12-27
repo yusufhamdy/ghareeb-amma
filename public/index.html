@@ -338,7 +338,7 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 @media(hover:hover){a.yt:hover>svg{transform:translate(-50%,-50%) scale(1.08)}}a.yt:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 @media(max-width:480px){.vbs[data-n="3"] .vb{flex-direction:column;gap:4px;height:64px;border-radius:20px;padding:0 6px;font-size:14px}}
 @media(max-width:340px){.vbs[data-n="2"] .vb{flex-direction:column;gap:4px;height:64px;border-radius:20px;padding:0 6px;font-size:14px}}
-.btn.dbtn:not(.o){border:1px solid transparent}
+
 .dck path{stroke-dasharray:1 2;stroke-dashoffset:1;transition:stroke-dashoffset .4s ease-in}.dbtn[data-ds="u"] .dck path{stroke-dashoffset:0;transition-timing-function:ease-out}
 .dlb{display:inline-grid}.dlb>span{grid-area:1/1;text-align:center;opacity:0;transition:opacity .15s}
 .dbtn[data-ds="r"] .dlb>:not([data-l="r"]),.dbtn:not([data-ds="r"]) .dlb>[data-l="r"]{display:none}
@@ -371,7 +371,7 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
    hover lift, the roulette becomes a quick fade (<=400ms), no challenge stagger,
    the gear does not rotate, transitions are removed (<=1ms), the glow blobs stay
    visible but static, and the nav does not slide. Sound is untouched. */
-.cm .pg>*:not(header),.cm .pgs>*:not(header),.cm nav.g,.cm nav.g .ind,.cm nav.g .t,.cm nav.g .t:active,.cm nav.g .t.on svg,.cm .lb i,.cm .btn,.cm .opt,.cm .pnb,.cm .chip,.cm a.g,.cm button.g,.cm .list.rs .row,.cm .list:not(.sl):not(.rs) .row,.cm .so,.cm .so:before,.cm .acts,.cm .strip,.cm .dcard,.cm .dcard .chev,.cm .ld,.cm .tg i:after,.cm .rou{animation:none;transition:none}
+.cm #gear,.cm .pg>*:not(header),.cm .pgs>*:not(header),.cm nav.g,.cm nav.g .ind,.cm nav.g .t,.cm nav.g .t:active,.cm nav.g .t.on svg,.cm .lb i,.cm .btn,.cm .opt,.cm .pnb,.cm .chip,.cm a.g,.cm button.g,.cm .list.rs .row,.cm .list:not(.sl):not(.rs) .row,.cm .so,.cm .so:before,.cm .acts,.cm .strip,.cm .dcard,.cm .dcard .chev,.cm .ld,.cm .tg i:after,.cm .rou{animation:none;transition:none}
 .cm .dcard.open .chev,.cm nav.g .t:active{transform:none}
 .cm svg.i-cv{transform:none!important;transition:none!important}.cm :is(svg.im,svg.im *,svg.i-lk,svg.rv,svg.rv *,.pnb .ps svg,.dck path,.dlb>span){animation:none!important;transition:none!important}
 .cm :is(a.g,button.g,.btn,.opt,.pnb,.chip,a.row):hover,.cm :is(a.g,button.g,.btn,.opt,.pnb,.chip):active,.cm a.row:hover{transform:none!important}.cm .so:before{transform:none!important}
@@ -379,7 +379,7 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 @media(prefers-reduced-motion:reduce){
 nav.g .t svg *{animation:none!important}
 .seg.segi .si{transition:none!important}
-.pg>*:not(header),.pgs>*:not(header),nav.g,nav.g .ind,nav.g .t,nav.g .t:active,nav.g .t.on svg,.lb i,.btn,.opt,.pnb,.chip,a.g,button.g,.list.rs .row,.list:not(.sl):not(.rs) .row,.so,.so:before,.acts,.strip,.dcard,.dcard .chev,.ld,.tg i:after,.rou{animation:none;transition:none}
+#gear,.pg>*:not(header),.pgs>*:not(header),nav.g,nav.g .ind,nav.g .t,nav.g .t:active,nav.g .t.on svg,.lb i,.btn,.opt,.pnb,.chip,a.g,button.g,.list.rs .row,.list:not(.sl):not(.rs) .row,.so,.so:before,.acts,.strip,.dcard,.dcard .chev,.ld,.tg i:after,.rou{animation:none;transition:none}
 .dcard.open .chev,nav.g .t:active{transform:none}
 svg.i-cv{transform:none!important;transition:none!important}:is(svg.im,svg.im *,svg.i-lk,svg.rv,svg.rv *,.pnb .ps svg,.dck path,.dlb>span){animation:none!important;transition:none!important}
 :is(a.g,button.g,.btn,.opt,.pnb,.chip,a.row):hover,:is(a.g,button.g,.btn,.opt,.pnb,.chip):active,a.row:hover{transform:none!important}.so:before{transform:none!important}
@@ -431,7 +431,7 @@ svg.i-cv{transform:none!important;transition:none!important}:is(svg.im,svg.im *,
 .sfb{display:none}
 /* install banner and footer link (install.js): above the bottom nav (the app) or the screen's bottom edge (static pages) */
 .fl .fi{display:none;align-items:center;gap:5px}html.gq-can-inst .fl .fi{display:inline-flex}
-.inst{--gap:12px;--nav:64px;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--nav) + var(--gap));width:min(440px,calc(100% - 40px));box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;padding:12px 14px 12px 8px;border-radius:24px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);box-shadow:0 12px 36px rgba(0,0,0,.22)}
+.inst{--gap:12px;--nav:66px;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--nav) + var(--gap));width:min(440px,calc(100% - 40px));box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;padding:12px 14px 12px 8px;border-radius:24px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);box-shadow:0 12px 36px rgba(0,0,0,.22)}
 .inst-solo{--nav:0px}.inst-iosOld{--gap:24px;padding-bottom:18px}.inst-ios26{--gap:46px}
 @media(max-height:500px) and (orientation:landscape) and (max-width:1023px){.inst:not(.inst-solo){--nav:40px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + var(--nav) + var(--gap))}}
 .inst-lg{width:48px;height:48px;border-radius:12px;flex:none}
@@ -524,6 +524,7 @@ nav.g .t svg{width:23px;height:23px}
 .sm{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ac);cursor:pointer}.sm>span{position:absolute;inset:-4px}
 .deck{position:relative;height:344px;margin-bottom:18px;touch-action:pan-y pinch-zoom}
 .cd{position:absolute;inset:0;border-radius:34px;padding:18px 20px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;user-select:none;-webkit-user-select:none;will-change:transform}
+.cd{contain:layout style}.cd.cdbehind,.g.sm,.vcard.g{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .cdh{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:14.5px;font-weight:600;color:var(--mu)}
 .cdb{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
 .cd .wd{--fs:calc(86px*var(--k,1));--fw:78cqw}.cd .q2{--fs:calc(52px*var(--k,1))}.cd .ay{--ay:26px;font-size:calc(var(--ay)*var(--k,1));line-height:1.8;text-align:center}

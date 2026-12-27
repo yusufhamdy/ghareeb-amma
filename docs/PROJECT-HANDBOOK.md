@@ -802,7 +802,7 @@ These are also in `AGENTS.md`.
 - Don't stop mid-step during a release step. When blocked, report and wait.
 - Never commit or deploy `data/challenge-notes-private.json`, and never put its content in any public file or document.
 - Refer to people by role (owner, admin), not by name or e-mail address.
-- **Drawings, permanent religious rule.** Never depict or symbolise Allah, any prophet (including the Prophet ﷺ, not even as a
+- **Drawings, permanent religious rule.** Never depict or symbolise Allah, any prophet (including the Prophet (peace be upon him), not even as a
   light), the Companions, angels, Satan or the unseen (Paradise, Hell, sijjin, illiyyun...). No shape that reads as a
   cross. Such words use the watch-the-video card.
 - **Reciters, permanent rule.** Never add السديس, العفاسي or العجمي. A reciter is shown only when every needed ayah exists
