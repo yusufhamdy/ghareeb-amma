@@ -27,7 +27,7 @@
 <link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>
 <script src="/qfont.js"></script>
 <script src="/qcf-canvas.js" defer></script>
-<script src="/glass.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script><script src="/deck.js" defer></script>
+<script src="/glass.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script><script src="/deck.js" defer></script><script src="/cursor.js" defer></script>
 <style>
 /* the look before (or without) JavaScript is the first visit's: night, the green palette, the clearest glass */
 :root{--bad:color-mix(in srgb,#E53935 50%,var(--tx));--bg:#0A0E1D;--tx:#ECEFFA;--mu:#A3ABC9;--ac:#9FB4FF;--b1:#2C3A86;--b2:#1C5A63;--ln:rgba(255,255,255,.12);--btf:#0A0E1D;--bl:24px;--sat:180%}
@@ -660,6 +660,12 @@ nav.g .dt{inset-inline-start:8px;top:8px}
 @media(max-height:500px) and (orientation:landscape) and (max-width:1023px){nav.g{height:40px;bottom:max(6px,env(safe-area-inset-bottom))}nav.g .ind{top:4px;bottom:4px}.mini{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 48px)}}
 .cm .cd,.cm .scn{transition:none}
 /* ===== The other language: a small button in the header ===== */
+/* the mouse pointer and its halo (cursor.js sets --cur and --curp on <body>; without them the normal cursors stay) */
+body{cursor:var(--cur,auto)}
+:is(a,button,label,summary,[role=button],.cd,input[type=range]):not(:disabled,[aria-disabled=true]){cursor:var(--curp,pointer)!important}
+.halo{position:fixed;top:-75px;left:-75px;width:150px;height:150px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .35s ease-out}.halo.on{opacity:1}
+.halo:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 26%,transparent),color-mix(in srgb,var(--ac) 9%,transparent) 42%,transparent 70%);transform:scale(.8);transition:transform .45s cubic-bezier(.2,.8,.2,1)}.halo.over:before{transform:scale(1.1)}
+.cm .halo{display:none}@media print{.halo{display:none}}
 .lng{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;margin-inline:auto 10px;font-size:15px;font-weight:600;line-height:1;color:var(--tx)}
 header>.lng:last-child{margin-inline-end:0}#app header>.lng{margin-inline-end:56px}.g.lng{backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(max-width:400px){header:has(.pill) .lgx{width:128px}header:has(.pill) .lng{width:42px;height:42px;margin-inline-end:6px}header .pill{padding:0 12px;white-space:nowrap}}@media(max-width:340px){header .pill svg{display:none}}

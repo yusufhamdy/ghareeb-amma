@@ -1,0 +1,55 @@
+"use strict";
+/*
+ * cursor.test.js - the site's mouse pointer (public/cursor.js): with a mouse, a dot image and a following halo; text
+ * fields keep the text cursor, reduced motion hides the halo, and a touch screen gets none of it. ASCII only. Skips
+ * cleanly when Chromium is unavailable.
+ */
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const http = require("http");
+const path = require("path");
+const { appReady } = require("../scripts/ci/settle.cjs");
+
+const PUBLIC = path.resolve(__dirname, "..", "public");
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
+
+test("the pointer and its halo: mouse, text field, reduced motion, touch", async (t) => {
+  let browser;
+  try { browser = await require("playwright").chromium.launch(); } catch { t.skip("Chromium is unavailable"); return; }
+  const server = http.createServer((req, res) => {
+    const p = new URL(req.url, "http://x").pathname, file = path.join(PUBLIC, p === "/" ? "index.html" : decodeURIComponent(p));
+    if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    res.end(fs.readFileSync(file));
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const open = async (options) => {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block", ...options })).newPage();
+    await page.goto("http://127.0.0.1:" + server.address().port + "/");
+    await appReady(page);
+    return page;
+  };
+  const cursor = (page, selector) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).cursor, selector);
+  try {
+    const page = await open({});
+    assert.match(await cursor(page, "body"), /^url\("data:image\/svg.*auto$/);
+    assert.match(await cursor(page, "#nv a"), /^url\("data:image\/svg.*pointer$/);
+    assert.ok(!(await cursor(page, "#q")).includes("url("), "a text field keeps the text cursor");
+    const before = await cursor(page, "body");
+    await page.mouse.move(300, 300);
+    await page.mouse.move(640, 400, { steps: 3 });
+    await page.waitForSelector(".halo.on", { state: "attached" });
+    assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector(".halo")).pointerEvents), "none", "the halo never takes a click");
+    await page.evaluate(() => document.documentElement.style.setProperty("--ac", "#123456"));
+    await page.waitForFunction((b) => getComputedStyle(document.body).cursor !== b, before);
+
+    const still = await open({ reducedMotion: "reduce" });
+    await still.mouse.move(300, 300);
+    await still.mouse.move(640, 400, { steps: 3 });
+    assert.strictEqual(await still.locator(".halo.on").count(), 0, "no halo with reduced motion");
+
+    const touch = await open({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    assert.strictEqual(await touch.locator(".halo").count(), 0, "nothing on a touch screen");
+  } finally { await browser.close(); server.close(); }
+});

@@ -207,7 +207,7 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
 ### 3.2 Service worker (`public/sw.js`)
 
 - Cache name: **`ghareeb-pwa-v60`**. On install it precaches `/`, `/index.html`, `/favicon.svg`, the header logos and the icons, `/css/app.css`,
-  the interface scripts (`word-view`, `glass`, `player`, `scene`, `deck`), `/headwords.json`,
+  the interface scripts (`word-view`, `glass`, `player`, `scene`, `deck`, `cursor`), `/headwords.json`,
   `/theme-boot.js`, `/quiz-core.js`, `/word-gap.js`, `/qfont.js`, `/qtext.js`, `/qcf.js`, `/qcf-dom.js`, `/qcf.css`,
   `/qcf-v2.json`, `/fonts/fonts.css`, the Hafs and Amiri font files, `/words.json` and `/challenge.json`. The QCF V2
   page fonts (`/fonts/qcf-v2/`) are cached on first use and then served from the cache. It calls `skipWaiting()`; on activate it deletes every other

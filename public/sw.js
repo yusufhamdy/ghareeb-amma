@@ -25,6 +25,7 @@ const assetsToCache = [
     '/player.js',
     '/scene.js',
     '/deck.js',
+    '/cursor.js',
     '/qcf.css',
     '/qcf-v2.json',
     '/headwords.json',

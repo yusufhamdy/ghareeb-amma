@@ -402,7 +402,7 @@ function staticHead(o, L) {
     (o.qcfPages ? "" : '<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>\n') +
     INSTALL_SCRIPT +
     (o.qcf ? '<script src="/qcf-dom.js" defer></script>\n<script src="/word-view.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script>\n' : "") +
-    '<script src="/glass.js" defer></script>\n' +
+    '<script src="/glass.js" defer></script><script src="/cursor.js" defer></script>\n' +
     (o.jsonLd || []).map((j) => '<script type="application/ld+json">' + jsonLd(j) + "</script>\n").join("") +
     "</head>\n"
   );
@@ -692,7 +692,7 @@ export function renderLegalPage(entry, L = AR) {
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(entry.title) + '"><meta name="twitter:description" content="' + esc(entry.title) + '"><meta name="twitter:image" content="' + SITE + '/og-2026-10.png">\n' +
     '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n' +
     '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/css/app.css">\n' +
-    '<script src="/theme-boot.js"></script>\n<script src="/glass.js" defer></script></head>\n' +
+    '<script src="/theme-boot.js"></script>\n<script src="/glass.js" defer></script><script src="/cursor.js" defer></script></head>\n' +
     '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +
     '<header><a class="lgx" href="' + L.base + '/"><span class="vh">' + L.LOGO + "</span></a>" + langButton(page, L) + "</header>\n" +
     '<main class="nar"><h1>' + esc(entry.title) + "</h1>\n" +
