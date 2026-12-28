@@ -91,8 +91,21 @@ function dataQText() {
 }
 
 // text inside elements with class "q" in a static HTML file (nested tags removed, entities decoded)
-function staticQText(html) {
-  const out = [], re = /<(\w+)\s[^>]*class="(?:[^"]*\s)?q(?:\s[^"]*)?"[^>]*>/g;
+// the page-glyph layers (.qcf-g) hold glyph codes of their own page fonts, not text
+function withoutGlyphs(html) {
+  let out = "", from = 0, at;
+  while ((at = html.indexOf('<span class="qcf-g"', from)) >= 0) {
+    out += html.slice(from, at);
+    const tag = /<(\/?)span\b/g;
+    tag.lastIndex = at;
+    let depth = 0, m;
+    do { m = tag.exec(html); depth += m[1] ? -1 : 1; } while (depth);
+    from = html.indexOf(">", m.index) + 1;
+  }
+  return out + html.slice(from);
+}
+function staticQText(page) {
+  const html = withoutGlyphs(page), out = [], re = /<(\w+)\s[^>]*class="(?:[^"]*\s)?q(?:\s[^"]*)?"[^>]*>/g;
   let m;
   while ((m = re.exec(html))) {
     if (m[1] === "svg") continue;
@@ -233,8 +246,8 @@ test("browser: with the font blocked, .q text falls back to Amiri Quran with the
     assert.ok(/[\u08f0-\u08f2]/.test(all), "the fallback shows the standard open tanween");
     const missing = [...new Set([...all].map((c) => c.codePointAt(0)))].filter((cp) => cp !== 0x20 && !AMIRI.has(cp)).map(hex);
     assert.deepStrictEqual(missing, [], "Amiri Quran has a glyph for every code point shown (no boxes)");
-    const logo = await page.evaluate(() => { const s = getComputedStyle(document.querySelector("#app header .logo")); return { font: s.fontFamily, weight: s.fontWeight, qf: document.documentElement.classList.contains("qf") }; });
-    assert.ok(logo.qf && /^"?Amiri"?,/.test(logo.font) && logo.weight === "700", "the logo (the site name, Amiri Bold) is unaffected");
+    const logo = await page.evaluate(() => { const a = document.querySelector("#app header .lgx"); return { image: getComputedStyle(a).backgroundImage, name: a.textContent.trim().length, qf: document.documentElement.classList.contains("qf") }; });
+    assert.ok(logo.qf && /logo-day\.svg/.test(logo.image) && logo.name > 5, "the logo (an image, with the site name as hidden text) is unaffected");
     // the save-image card draws mapped text too
     const card = await page.evaluate(() => { const c = renderCard(W[0], "n"); return { w: c.width, h: c.height, mapped: window.qText("\u065e") }; });
     assert.deepStrictEqual(card, { w: 1080, h: 1350, mapped: "\u08f1" });

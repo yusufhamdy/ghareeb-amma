@@ -143,6 +143,7 @@ const state = (page) => page.evaluate(() => {
     digits,
     go: b && b.querySelector(".inst-go") ? b.querySelector(".inst-go").textContent : null,
     goBox: b ? r(b.querySelector(".inst-go")) : null,
+    goLines: b && b.querySelector(".inst-go") ? (() => { const range = document.createRange(); range.selectNodeContents(b.querySelector(".inst-go")); return new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size; })() : null,
     x: b ? Object.assign(r(b.querySelector(".inst-x")), { label: b.querySelector(".inst-x").getAttribute("aria-label") }) : null,
     xc: b ? r(b.querySelector(".inst-xc")) : null,
     lg: b ? r(b.querySelector(".inst-lg")) : null,
@@ -152,7 +153,7 @@ const state = (page) => page.evaluate(() => {
     titleLines: b ? Math.round(b.querySelector(".inst-t").getBoundingClientRect().height / parseFloat(getComputedStyle(b.querySelector(".inst-t")).lineHeight)) : null,
     logo: b ? b.querySelector(".inst-lg").getAttribute("src") : null,
     box: r(b), nav: r(document.getElementById("nv")), vh: innerHeight,
-    header: r(document.querySelector("header .logo")), gear: r(document.getElementById("gear")),
+    header: r(document.querySelector("header .lgx")), gear: r(document.getElementById("gear")),
     arrows: ars.map((a) => a.className.replace("inst-ar inst-ar-", "")), arrowRects,
     arrowAnim: anim,
     link: fi ? getComputedStyle(fi).display !== "none" : null,
@@ -176,7 +177,8 @@ function checkClose(s) {
   if (s.kind === "prompt") {
     assert.ok(s.goBox.top >= s.titleBox.bottom, "the install button on its own row, under the title");
     near(s.goBox.right, s.titleBox.right, 1, "the button lines up with the title's start");
-    assert.strictEqual(s.goBox.h, 40, "the button text on one line");
+    assert.strictEqual(s.goLines, 1, "the button text on one line");
+    assert.ok(s.goBox.h >= 44, "the install button is a full target (" + s.goBox.h + ")");
     assert.ok(s.titleLines <= 2, "the title keeps its width (" + s.titleLines + " lines)");
   }
 }
@@ -339,15 +341,15 @@ test("browser: banner per kind, session show/hide, standalone, footer link", { t
       await ctx.close();
     });
 
-    await t.test("static word and surah pages: the same banner and footer link, at the screen's bottom", async () => {
+    await t.test("static word and surah pages: the same banner and footer link, above the nav", async () => {
       for (const p of [WORD_PAGE, SURAH_PAGE]) {
         const ctx = await phone(UA.ios26);
         const page = await open(ctx, base, { static: true, path: p });
         const s = await state(page);
         checkSteps(s, "ios26");
         checkClose(s);
-        assert.strictEqual(s.solo, true, "no nav on this page");
-        assert.ok(s.arrowRects[0].bottom + 6 <= s.vh, "the arrow stays on screen");
+        assert.strictEqual(s.solo, false, "the page has the nav");
+        assert.ok(s.arrowRects[0].bottom + 6 <= s.nav.top, "the arrow stays above the nav");
         assert.ok(s.link, p + " footer link shown");
         await page.click(".inst-x");
         await page.click("footer .fi");
@@ -417,7 +419,7 @@ test("static pages: the install additions are the only change, outside every SEO
     assert.ok(html.includes(ICONS + m.INSTALL_HEAD_LINK), p + ": the manifest link follows the icons");
     assert.ok(html.indexOf(m.INSTALL_SCRIPT) < html.indexOf("</head>"), p + ": install.js in the head");
     assert.ok(html.includes(RIGHTS + m.INSTALL_FOOTER_LINK), p + ": the footer link follows the rights link");
-    assert.ok(/<meta name="theme-color" content="#F2F0E8">/.test(html), p + ": theme colour");
+    assert.ok(/<meta name="theme-color" content="#F4F2EC">/.test(html), p + ": theme colour");
     const seo = [
       ...html.match(/<title>[^<]*<\/title>/g), ...html.match(/<meta (name|property)="[^"]*" content="[^"]*">/g),
       ...html.match(/<link rel="canonical"[^>]*>/g), ...html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g),

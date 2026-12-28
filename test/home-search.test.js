@@ -2,9 +2,8 @@
 /*
  * home-search.test.js - the home search state must not leak across routes.
  *
- * The home page shows an action row (the "random word" button and the
- * "browse by surah" link) and a tagline. While the search box has text a
- * `searching` class is set on <body>, which hides both. This test drives the
+ * The home page shows a deck of words, the challenge and a tagline. While the
+ * search box has text a `searching` class is set on <body>, which hides them. This test drives the
  * real app in Chromium and proves that every way back home restores them:
  *
  *   - clearing the box, pressing Escape;
@@ -14,7 +13,7 @@
  *   - entering home via "#/" and via a full reload;
  *   - the same element on the word page (its action row shares the cause),
  *     the header and the bottom nav must not get stuck either;
- *   - in the glass and shade themes, day and night, on desktop and on a
+ *   - day and night, on desktop and on a
  *     mobile (touch) viewport.
  *
  * ASCII only (no Arabic literals) so this file adds no Arabic runs to the
@@ -30,11 +29,11 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
 const WORDS_JSON = fs.readFileSync(path.join(PUBLIC, "words.json"), "utf8");
+const CH_JSON = fs.readFileSync(path.join(PUBLIC, "challenge.json"), "utf8");
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 const GLASS = { mode: "light", pal: "def", gl: 3, style: "glass", gv: 2, snd: false, cm: false };
-const SHADE = Object.assign({}, GLASS, { mode: "dark", style: "shade" });
 
 const DESKTOP = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
@@ -52,7 +51,7 @@ const SHOWN_FN = function (sel) {
 const PROBE = "(() => {" +
   "const q=(s)=>{const e=document.querySelector(s);if(!e)return null;const c=getComputedStyle(e),r=e.getBoundingClientRect();return {vis:c.visibility,op:+c.opacity,h:Math.round(r.height)};};" +
   "return {hash:location.hash,searching:document.body.classList.contains('searching'),box:(document.getElementById('q')||{}).value||''," +
-  "acts:q('#app .acts'),strip:q('#app .strip'),h1:q('#app h1'),logo:q('#app header .logo'),nav:q('#nv')};" +
+  "deck:q('#app .hmd'),challenge:q('#app .hmc'),strip:q('#app .strip'),h1:q('#app h1'),logo:q('#app header .lgx'),nav:q('#nv')};" +
   "})()";
 
 function staticServer(root) {
@@ -99,11 +98,11 @@ async function boot(browser, base, opts) {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.emulateMedia({ colorScheme: opts.colorScheme || "light" });
   await page.addInitScript({
-    content: "window.__WORDS__=" + WORDS_JSON + ";window.__CH__=[];" +
+    content: "window.__WORDS__=" + WORDS_JSON + ";window.__CH__=" + CH_JSON + ";" +
       "try{if(!localStorage.getItem('gq-set'))localStorage.setItem('gq-set',JSON.stringify(" + JSON.stringify(opts.set) + "))}catch(e){}",
   });
   await page.goto(base + "/index.html", { waitUntil: "load" });
-  await page.waitForSelector("#app .acts", { timeout: 20000 });
+  await page.waitForSelector("#app .hm", { timeout: 20000 });
   await pastNavGuard(page);
   return { context, page, errors };
 }
@@ -130,19 +129,21 @@ async function waitHidden(page, sel, label) {
 
 const onHome = (page) => page.waitForFunction(() => location.hash === "" || location.hash === "#/", null, { timeout: 10000 });
 
-// The home page must be back to its resting state: action row, tagline, title,
+// The home page must be back to its resting state: deck, challenge, tagline, title,
 // header logo and bottom nav all painted, search state cleared, box empty.
 async function assertHome(page, label) {
   await onHome(page);
-  await waitShown(page, "#app .acts", label);
+  await waitShown(page, "#app .hmd", label);
+  await waitShown(page, "#app .hmc", label);
   await waitShown(page, "#app .strip", label);
   await waitShown(page, "#app h1", label);
-  await waitShown(page, "#app header .logo", label);
+  await waitShown(page, "#app header .lgx", label);
   await waitShown(page, "#nv", label);
   const s = await probe(page);
   assert.equal(s.searching, false, label + ": the searching state is cleared after returning home");
   assert.equal(s.box, "", label + ": the search box is empty on home");
-  assert.ok(shown(s.acts), label + ": the two action buttons are visible again");
+  assert.ok(shown(s.deck), label + ": the deck is visible again");
+  assert.ok(shown(s.challenge), label + ": the challenge is visible again");
   assert.ok(shown(s.strip), label + ": the tagline is visible again");
 }
 
@@ -176,7 +177,7 @@ async function openWordFromResults(page, tap) {
 // ---------------------------------------------------------------------------
 // Desktop, glass/light: every documented return path.
 // ---------------------------------------------------------------------------
-test("home search: the action row and tagline come back on every return path (desktop, glass)", { timeout: 180000 }, async (t) => {
+test("home search: the deck, the challenge and the tagline come back on every return path (desktop, glass)", { timeout: 180000 }, async (t) => {
   const browser = await launchBrowser(t);
   if (!browser) return;
   const srv = await serve(PUBLIC);
@@ -186,9 +187,10 @@ test("home search: the action row and tagline come back on every return path (de
     // 0) resting home is intact
     await assertHome(page, "initial home");
 
-    // the search genuinely hides the row while it is active (unchanged intent)
+    // the search genuinely hides them while it is active (unchanged intent)
     await typeWord(page);
-    await waitHidden(page, "#app .acts", "search with results");
+    await waitHidden(page, "#app .hmd", "search with results");
+    await waitHidden(page, "#app .hmc", "search with results");
     await waitHidden(page, "#app .strip", "search with results");
     const busy = await probe(page);
     assert.equal(busy.searching, true, "searching is on while the box has a query");
@@ -219,7 +221,7 @@ test("home search: the action row and tagline come back on every return path (de
     await openWordFromResults(page, false);
     await waitShown(page, "#app .acts", "word page opened from search");
     await waitShown(page, "#nv", "word page opened from search");
-    await page.click("#app header .logo");
+    await page.click("#app header .lgx");
     await assertHome(page, "the site logo link");
 
     // 5) searching -> bottom nav to the surah list -> browser Back
@@ -237,7 +239,8 @@ test("home search: the action row and tagline come back on every return path (de
 
     // 7) a search with no results, then away and back
     await typeNone(page);
-    await waitHidden(page, "#app .acts", "search with no results");
+    await waitHidden(page, "#app .hmd", "search with no results");
+    await waitHidden(page, "#app .hmc", "search with no results");
     await page.click('#nv a[href="#/surahs"]');
     await page.waitForFunction(() => location.hash === "#/surahs", null, { timeout: 10000 });
     await page.click('#nv a[href="#/"]');
@@ -253,10 +256,10 @@ test("home search: the action row and tagline come back on every return path (de
 
     // 9) entering home directly and after a full reload
     await page.goto(srv.base + "/index.html#/", { waitUntil: "load" });
-    await page.waitForSelector("#app .acts", { timeout: 20000 });
+    await page.waitForSelector("#app .hm", { timeout: 20000 });
     await assertHome(page, "home entered via #/");
     await page.reload({ waitUntil: "load" });
-    await page.waitForSelector("#app .acts", { timeout: 20000 });
+    await page.waitForSelector("#app .hm", { timeout: 20000 });
     await assertHome(page, "home after a refresh");
 
     assert.deepEqual(errors, [], "no page errors during the flow");
@@ -265,26 +268,23 @@ test("home search: the action row and tagline come back on every return path (de
 });
 
 // ---------------------------------------------------------------------------
-// Themes (glass/shade, day/night) and mobile touch.
+// Day, night and mobile touch.
 // ---------------------------------------------------------------------------
-test("home search: restored in both themes and on mobile", { timeout: 180000 }, async (t) => {
+test("home search: restored by day and night and on mobile", { timeout: 180000 }, async (t) => {
   const browser = await launchBrowser(t);
   if (!browser) return;
   const srv = await serve(PUBLIC);
   try {
     const combos = [
-      { label: "glass day", set: GLASS, colorScheme: "light", mobile: false, viewport: DESKTOP },
-      { label: "glass night", set: Object.assign({}, GLASS, { mode: "dark" }), colorScheme: "dark", mobile: false, viewport: DESKTOP },
-      { label: "shade night", set: SHADE, colorScheme: "dark", mobile: false, viewport: DESKTOP },
+      { label: "day", set: GLASS, colorScheme: "light", mobile: false, viewport: DESKTOP },
+      { label: "night", set: Object.assign({}, GLASS, { mode: "dark" }), colorScheme: "dark", mobile: false, viewport: DESKTOP },
     ];
     for (const c of combos) {
       const { context, page, errors } = await boot(browser, srv.base, c);
-      if (c.set.style === "shade") {
-        assert.equal(await page.evaluate(() => document.body.classList.contains("shade")), true, c.label + ": the shade theme is applied");
-      }
       await assertHome(page, c.label + " initial");
       await typeWord(page);
-      await waitHidden(page, "#app .acts", c.label);
+      await waitHidden(page, "#app .hmd", c.label);
+      await waitHidden(page, "#app .hmc", c.label);
       await openWordFromResults(page, false);
       await page.click('#nv a[href="#/"]');
       await assertHome(page, c.label + " after search");
@@ -302,7 +302,8 @@ test("home search: restored in both themes and on mobile", { timeout: 180000 }, 
     assert.equal(await page.evaluate(() => matchMedia("(hover: none) and (pointer: coarse)").matches), true, "the mobile harness is a touch device");
     await assertHome(page, "mobile initial");
     await typeWord(page);
-    await waitHidden(page, "#app .acts", "mobile search");
+    await waitHidden(page, "#app .hmd", "mobile search");
+    await waitHidden(page, "#app .hmc", "mobile search");
     await openWordFromResults(page, true);
     await page.tap('#nv a[href="#/"]');
     await assertHome(page, "mobile bottom home tab");

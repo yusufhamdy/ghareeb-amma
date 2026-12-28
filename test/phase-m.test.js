@@ -5,10 +5,10 @@
  * with the same internal spacing the app uses, so the word chip never touches
  * the button below it and the button never sits on the card's bottom edge.
  *
- * Checked on /word/al-falaq-4.html and /surah/abasa.html, glass and shade
- * (night mode), at 400px and 1440px:
+ * Checked on /word/al-falaq-4.html and /surah/abasa.html, at night, at 400px
+ * and 1440px:
  *   - no two boxes inside a card intersect each other
- *   - chip-to-button gap >= the chips' shadow reach (40px)
+ *   - chip-to-button gap >= 14px and >= the reach of the chips' own shadow
  *   - card bottom padding >= 20px and equal to the SPA value within 2px
  *   - nothing overflows the card box
  *   - the SPA values are unchanged versus the step 1 baseline
@@ -70,6 +70,7 @@ const PROBE = function () {
     spaLayerGap: null,
     boxes: [],
     gapChipToBtn: null,
+    shadowReach: 0,
     cardPadBottom: null,
     overlaps: [],
     overflows: [],
@@ -117,16 +118,15 @@ const PROBE = function () {
     const btn = card.querySelector(".acts .btn") || card.querySelector(".btn");
     if (chips && btn) {
       const gap = btn.getBoundingClientRect().top - chips.getBoundingClientRect().bottom;
+      // how far below the chips their outer shadows reach: offset y + blur + spread
+      const outer = getComputedStyle(chips.querySelector(".chip")).boxShadow.split(/,(?![^(]*\))/).filter((s) => !s.includes("inset"));
+      out.shadowReach = Math.max(0, ...outer.map((s) => { const [, y, blur, spread] = s.match(/-?[\d.]+px/g).map(parseFloat); return y + blur + spread; }));
       if (out.gapChipToBtn === null || gap > out.gapChipToBtn) out.gapChipToBtn = gap;
     }
   }
   return out;
 };
 
-const MATRIX = [
-  { style: "glass", scheme: "dark" },
-  { style: "shade", scheme: "dark" },
-];
 const WIDTHS = [400, 1440];
 const PAGES = ["/word/al-falaq-4.html", "/surah/abasa.html"];
 
@@ -137,38 +137,36 @@ test("phase M: static card spacing matches the app", async (t) => {
   const browser = await chromium.launch();
   try {
     for (const page of PAGES) {
-      for (const th of MATRIX) {
-        for (const width of WIDTHS) {
-          const ctx = await browser.newContext({
-            viewport: { width, height: 900 },
-            colorScheme: th.scheme,
-          });
-          const p = await ctx.newPage();
-          await p.goto(base + "/", { waitUntil: "domcontentloaded" });
-          await p.evaluate(
-            (s) => localStorage.setItem("gq-set", JSON.stringify(s)),
-            { mode: "dark", pal: "def", gl: 3, cm: false, style: th.style }
-          );
-          await p.goto(base + page, { waitUntil: "domcontentloaded" });
-          await p.waitForSelector(".wrap, #app", { timeout: 15000 });
-          await appReady(p, 15000);
-          await p.waitForTimeout(300);
-          const r = await p.evaluate(PROBE);
-          const label = page + " " + th.style + "@" + width;
+      for (const width of WIDTHS) {
+        const ctx = await browser.newContext({
+          viewport: { width, height: 900 },
+          colorScheme: "dark",
+        });
+        const p = await ctx.newPage();
+        await p.goto(base + "/", { waitUntil: "domcontentloaded" });
+        await p.evaluate(
+          (s) => localStorage.setItem("gq-set", JSON.stringify(s)),
+          { mode: "dark", pal: "def", gl: 3, cm: false }
+        );
+        await p.goto(base + page, { waitUntil: "domcontentloaded" });
+        await p.waitForSelector(".wrap, #app", { timeout: 15000 });
+        await appReady(p, 15000);
+        await p.waitForTimeout(300);
+        const r = await p.evaluate(PROBE);
+        const label = page + "@" + width;
 
-          assert.equal(r.overlaps.length, 0, label + ": overlapping boxes " + JSON.stringify(r.overlaps));
-          assert.equal(r.overflows.length, 0, label + ": overflowing boxes " + JSON.stringify(r.overflows));
+        assert.equal(r.overlaps.length, 0, label + ": overlapping boxes " + JSON.stringify(r.overlaps));
+        assert.equal(r.overflows.length, 0, label + ": overflowing boxes " + JSON.stringify(r.overflows));
 
-          if (r.cardCount > 0) {
-            if (r.gapChipToBtn !== null) {
-              assert.ok(r.gapChipToBtn >= 14 - 0.5, label + ": chip-to-button gap " + r.gapChipToBtn);
-              // the chips' shadow (0 10px 30px -> 10 + 30 = 40px reach) must end before the translucent button
-              assert.ok(r.gapChipToBtn >= 40 - 0.5, label + ": chip-to-button gap " + r.gapChipToBtn + " < shadow reach 40");
-            }
-            assert.ok(r.cardPadBottom >= 20 - 0.5, label + ": card bottom padding " + r.cardPadBottom);
+        if (r.cardCount > 0) {
+          if (r.gapChipToBtn !== null) {
+            assert.ok(r.gapChipToBtn >= 14 - 0.5, label + ": chip-to-button gap " + r.gapChipToBtn);
+            // the chips' shadow must end before the translucent button
+            assert.ok(r.gapChipToBtn >= r.shadowReach - 0.5, label + ": chip-to-button gap " + r.gapChipToBtn + " < shadow reach " + r.shadowReach);
           }
-          await ctx.close();
+          assert.ok(r.cardPadBottom >= 20 - 0.5, label + ": card bottom padding " + r.cardPadBottom);
         }
+        await ctx.close();
       }
     }
 

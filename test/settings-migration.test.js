@@ -21,7 +21,10 @@ const http = require("http");
 const path = require("path");
 
 const PUBLIC = path.resolve(__dirname, "..", "public");
-const NEO_DARK = "#0A0E1F", GREEN_DARK = "#07140F", GREEN_LIGHT = "#F2F0E8";
+// the background is the same in every palette; the first glow (--b1) tells the palettes apart
+const DAY = "#F4F2EC", NIGHT = "#0A0E1D";
+const NEO_DARK = { bg: NIGHT, glow: "#24508A" }, GREEN_DARK = { bg: NIGHT, glow: "#2C3A86" }, GREEN_LIGHT = { bg: DAY, glow: "#C6E2D3" };
+const painted = () => { const st = document.documentElement.style, v = (k) => st.getPropertyValue(k).trim().toUpperCase(); return { bg: v("--bg"), glow: v("--b1") }; };
 
 function staticServer(root) {
   const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".png": "image/png", ".webp": "image/webp" };
@@ -37,11 +40,11 @@ function staticServer(root) {
 }
 
 const CASES = [
-  { name: "old def", saved: { mode: "dark", pal: "def", gl: 3, cm: false, snd: true, style: "glass" }, pal: "neo", bg: NEO_DARK, written: true },
-  { name: "old neo", saved: { mode: "dark", pal: "neo", gl: 3, gv: 2, cm: false, snd: true, style: "glass" }, pal: "neo", bg: NEO_DARK, written: true },
-  { name: "old min", saved: { mode: "dark", pal: "min", gl: 3, cm: false, snd: true, style: "glass" }, pal: "def", bg: GREEN_DARK, written: true },
-  { name: "no saved settings", saved: null, pal: "def", bg: GREEN_LIGHT, written: false },
-  { name: "def saved after the release", saved: { mode: "dark", pal: "def", gl: 50, gv: 3, sv: 2, cm: false, snd: true, style: "glass" }, pal: "def", bg: GREEN_DARK, written: false },
+  { name: "old def", saved: { mode: "dark", pal: "def", gl: 3, cm: false, snd: true, style: "glass" }, pal: "neo", look: NEO_DARK, written: true },
+  { name: "old neo", saved: { mode: "dark", pal: "neo", gl: 3, gv: 2, cm: false, snd: true, style: "glass" }, pal: "neo", look: NEO_DARK, written: true },
+  { name: "old min", saved: { mode: "dark", pal: "min", gl: 3, cm: false, snd: true, style: "glass" }, pal: "def", look: GREEN_DARK, written: true },
+  { name: "no saved settings", saved: null, pal: "def", look: GREEN_LIGHT, written: false },
+  { name: "def saved after the release", saved: { mode: "dark", pal: "def", gl: 50, gv: 3, sv: 2, cm: false, snd: true, style: "glass" }, pal: "def", look: GREEN_DARK, written: false },
 ];
 
 test("saved settings: the old default becomes neo once; a later green choice stays", { timeout: 180000 }, async (t) => {
@@ -62,9 +65,9 @@ test("saved settings: the old default becomes neo once; a later green choice sta
       for (const pass of ["first load", "reload"]) {
         if (pass === "first load") await p.goto(base + where, { waitUntil: "load" }); else await p.reload({ waitUntil: "load" });
         await p.waitForTimeout(300);
-        const st = await p.evaluate(() => ({ bg: document.documentElement.style.getPropertyValue("--bg"), meta: (document.querySelector('meta[name="theme-color"]') || {}).content, raw: localStorage.getItem("gq-set") }));
-        assert.strictEqual(st.bg.toUpperCase(), c.bg, tag + " (" + pass + "): painted in " + c.pal);
-        assert.strictEqual(String(st.meta).toUpperCase(), c.bg, tag + " (" + pass + "): theme-color");
+        const st = await p.evaluate(() => ({ meta: (document.querySelector('meta[name="theme-color"]') || {}).content, raw: localStorage.getItem("gq-set") }));
+        assert.deepStrictEqual(await p.evaluate(painted), c.look, tag + " (" + pass + "): painted in " + c.pal);
+        assert.strictEqual(String(st.meta).toUpperCase(), c.look.bg, tag + " (" + pass + "): theme-color");
         if (c.written) {
           const rec = JSON.parse(st.raw);
           assert.strictEqual(rec.sv, 2, tag + ": saved back with the settings version");
@@ -87,9 +90,9 @@ test("saved settings: the old default becomes neo once; a later green choice sta
     assert.strictEqual(JSON.parse(await p.evaluate(() => localStorage.getItem("gq-set"))).pal, "def");
     await p.reload({ waitUntil: "load" });
     await p.waitForTimeout(300);
-    assert.strictEqual((await p.evaluate(() => document.documentElement.style.getPropertyValue("--bg"))).toUpperCase(), GREEN_DARK, "a green choice after the upgrade stays green");
+    assert.deepStrictEqual(await p.evaluate(painted), GREEN_DARK, "a green choice after the upgrade stays green");
     await p.goto(base + "/word/an-nas-4.html", { waitUntil: "load" });
-    assert.strictEqual((await p.evaluate(() => document.documentElement.style.getPropertyValue("--bg"))).toUpperCase(), GREEN_DARK, "also on a static page");
+    assert.deepStrictEqual(await p.evaluate(painted), GREEN_DARK, "also on a static page");
     await ctx.close();
   } finally {
     await br.close();

@@ -3,8 +3,8 @@
  * headword-wrap.test.js - a headword that needs two lines is balanced, never one word left alone.
  *
  *   - the page: h1.wd carries text-wrap: balance in the app's style block and in the static pages' stylesheet;
- *     81-3 (three words) on the word page at 400 and 1440 splits two and one word with the lines as close in width
- *     as the browser's balancing gives (the shorter line is at least 40% of the longer);
+ *     81-3 (three words) on the word page at 400 and 1440 splits two and one word, drawn in the page glyphs as
+ *     two lines of close width (the shorter line is at least 40% of the longer);
  *   - the save-image card: every two-line headword is split at the space that makes the two lines closest in width.
  *
  * ASCII only.
@@ -50,18 +50,15 @@ test("the page and the card balance two-line headwords", async (t) => {
         const page = await br.newPage({ viewport: { width: w, height: 900 } });
         await page.addInitScript(() => { try { localStorage.setItem("gq-ld", "1"); localStorage.setItem("gq-set", JSON.stringify({ cm: true, snd: false })); } catch (e) {} });
         await page.goto(base + url, { waitUntil: "load" });
-        await page.waitForSelector(".cols .card .wd");
+        await page.waitForSelector("h1.wd .qcf.on");
         await page.evaluate(() => document.fonts.ready);
-        const lines = await page.evaluate(() => {
-          const el = document.querySelector(".cols .card .wd"), tn = el.firstChild, r = document.createRange(), out = {};
-          let i = 0;
-          for (const word of tn.data.split(" ")) { r.setStart(tn, i); r.setEnd(tn, i + word.length); const b = r.getBoundingClientRect(); const k = Math.round(b.top); (out[k] = out[k] || { words: [], w: 0 }).words.push(word); out[k].w += b.width; i += word.length + 1; }
-          return Object.values(out).map((l) => ({ n: l.words.length, w: Math.round(l.w) }));
-        });
-        if (lines.length === 2) {
-          assert.ok(Math.min(lines[0].w, lines[1].w) >= 0.4 * Math.max(lines[0].w, lines[1].w), url + " at " + w + ": balanced lines " + JSON.stringify(lines));
-          assert.deepStrictEqual(lines.map((l) => l.n).sort(), [1, 2], url + " at " + w + ": two words and one");
-        }
+        const lines = await page.evaluate(() => [...document.querySelectorAll("h1.wd .ql")].map((l) => {
+          const words = [...l.children].map((w) => w.getBoundingClientRect());
+          return { n: words.length, w: Math.round(words.reduce((sum, b) => sum + b.width, 0)), tops: new Set(words.map((b) => Math.round(b.top))).size };
+        }));
+        assert.deepStrictEqual(lines.map((l) => l.n).sort(), [1, 2], url + " at " + w + ": two words and one");
+        assert.ok(lines.every((l) => l.tops === 1), url + " at " + w + ": no line wraps again");
+        assert.ok(Math.min(lines[0].w, lines[1].w) >= 0.4 * Math.max(lines[0].w, lines[1].w), url + " at " + w + ": balanced lines " + JSON.stringify(lines));
         await page.close();
       }
     }

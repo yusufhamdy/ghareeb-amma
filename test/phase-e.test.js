@@ -112,9 +112,8 @@ const SCAN_SRC = "(" + SCAN.toString() + ")";
 // E1: day word cards - balanced row (badge, word, chevron circle), even gaps
 // ---------------------------------------------------------------------------
 test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)", { timeout: 300000 }, async (t) => {
-  const combos = [["glass", "light"], ["glass", "dark"], ["shade", "light"], ["shade", "dark"]];
-  for (const [style, mode] of combos) {
-    const env = await setup(t, { set: { style, mode } });
+  for (const mode of ["light", "dark"]) {
+    const env = await setup(t, { set: { mode } });
     if (!env) return;
     try {
       for (const w of [400, 1440]) {
@@ -139,7 +138,7 @@ test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)
             cardW: card.getBoundingClientRect().width,
           };
         });
-        const tag = style + "/" + mode + "/" + w;
+        const tag = mode + "/" + w;
         assert.ok(info.layout.minH >= 64, tag + ": card min-height >= 64 (" + info.layout.minH + ")");
         assert.equal(info.layout.pt, 14, tag + ": padding-block-start 14");
         assert.equal(info.layout.pb, 14, tag + ": padding-block-end 14");
@@ -153,7 +152,8 @@ test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)
         assert.ok(/^"?KFGQPC Uthmanic Hafs"?,/.test(info.word.ff), tag + ": word uses the Quran face KFGQPC Uthmanic Hafs (" + info.word.ff + ")");
         assert.equal(info.dir, "rtl", tag + ": card is RTL");
 
-        const buf = await page.locator("#dw .dcard").first().screenshot();
+        // the scan needs one flat colour behind the ink, so the page glows are left out of the picture
+        const buf = await page.locator("#dw .dcard").first().screenshot({ style: "#bg{display:none!important}" });
         const band = Math.min(30, Math.floor(info.cardW / 4));
         const s = await page.evaluate(async (arg) => (new Function("return " + arg.src)())(arg.dataUrl, arg.band),
           { src: SCAN_SRC, dataUrl: "data:image/png;base64," + buf.toString("base64"), band });
@@ -190,9 +190,8 @@ test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)
 // E2: answering a quiz option must not move the screen
 // ---------------------------------------------------------------------------
 test("E2: answering a quiz option never moves the screen or replays the entrance", { timeout: 300000 }, async (t) => {
-  const combos = [["glass", "light"], ["glass", "dark"], ["shade", "light"], ["shade", "dark"]];
-  for (const [style, mode] of combos) {
-    const env = await setup(t, { set: { style, mode } });
+  for (const mode of ["light", "dark"]) {
+    const env = await setup(t, { set: { mode } });
     if (!env) return;
     try {
       const page = await env.page(390, 844);
@@ -230,7 +229,7 @@ test("E2: answering a quiz option never moves the screen or replays the entrance
       await page.click('#app .opt[data-o="' + first + '"]');
       await page.waitForFunction(() => Array.isArray(window.__samp), null, { timeout: 6000 });
       const res = await page.evaluate(() => ({ before: window.__before, samples: window.__samp, ls: window.__ls }));
-      const tag = style + "/" + mode;
+      const tag = mode;
       assert.ok(res.samples.length === 7, tag + ": collected seven samples");
       assert.equal(res.before.scroll, 0, tag + ": the quiz starts at the top");
       assert.ok(res.before.kids.some((k) => /FOOTER/.test(k.tag)), tag + ": the footer is one of the sampled #app children");
@@ -286,9 +285,10 @@ test("E3: settings gear is persistent, outside #app, and never moves", { timeout
       assert.equal(start.pos, "fixed", tag + ": the gear is position fixed");
       assert.ok(start.ancestors.every((a) => a.tf === "none"), tag + ": no ancestor is transformed (" + JSON.stringify(start.ancestors) + ")");
       assert.ok(start.ancestors.every((a) => !a.an || a.an === "none"), tag + ": no ancestor is animated");
-      const wantIE = w >= 1025 ? Math.max(16, (w - 1080) / 2 - 56) : 16;
+      // desktop: 12px inside the top bar (at most 1296px wide); phone: the content's 20px margin
+      const wantIE = w >= 1024 ? (w - Math.min(1296, w - 64)) / 2 + 12 : 20, wantTop = w >= 1024 ? 34 : 16;
       assert.ok(Math.abs(parseFloat(start.ie) - wantIE) <= 1, tag + ": inline-end inset matches the release rule (" + start.ie + " vs " + wantIE + ")");
-      assert.ok(Math.abs(parseFloat(start.top) - 14) <= 1, tag + ": top inset 14 (" + start.top + ")");
+      assert.ok(Math.abs(parseFloat(start.top) - wantTop) <= 1, tag + ": top inset " + wantTop + " (" + start.top + ")");
 
       const samples = [];
       const routes = ["#/surahs", "#/surah/78", "#/word/78-0", "#/challenge", "#/day/1", "#/quiz", "#/about", "#/rights", "#/privacy", "#/"];

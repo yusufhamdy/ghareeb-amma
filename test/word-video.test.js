@@ -1,15 +1,16 @@
 "use strict";
 /*
- * word-video.test.js - the "watch the explanation" card on the static word pages (scripts/publish-build.mjs,
- * public/video.js).
+ * word-video.test.js - the links to a word's explanation video on the word pages (public/word-view.js,
+ * scripts/publish-build.mjs).
  *
- * Build: the YouTube id from every link form; a word whose challenge day has a YouTube link gets the card (its day,
- * its platform links in order, rel/target) and a VideoObject next to the unchanged JSON-LD; a word without one gets
- * neither. The committed pages match the committed challenge, and a Publish run (publishToTree) adds the card to a
- * day's words as soon as the day has a link, with no code change. CSP: only i.ytimg.com (images) and
- * www.youtube-nocookie.com (frames) are added. Browser (390x844, under the site's CSP): nothing from YouTube loads
- * before the tap, the thumbnail is lazy, the 9:16 box doesn't move when it loads, and the tap swaps in the player
- * in the same box. ASCII only. The browser part skips cleanly when Chromium is unavailable.
+ * Build: the YouTube id from every link form; a word whose challenge day has video links shows them in order
+ * (rel/target, a name for screen readers) in a row under the meaning, or in the "watch the video" card for the words
+ * that are never drawn; a VideoObject is added next to the unchanged JSON-LD only when there is a YouTube link. A word
+ * without links gets neither. The committed pages match the committed challenge, and a Publish run (publishToTree) adds
+ * the links to a day's words as soon as the day has them, with no code change. CSP: the YouTube hosts it allows.
+ * Browser (390x844, under the site's CSP): nothing from another site loads, every link is a 44px target inside the
+ * page, and the app shows the same links as the static page. ASCII only. The browser part skips cleanly when Chromium
+ * is unavailable.
  */
 const test = require("node:test");
 const assert = require("node:assert");
@@ -29,17 +30,20 @@ const DAY = "\u0627\u0644\u064a\u0648\u0645 ";
 const OF_CH = " \u0645\u0646 \u062a\u062d\u062f\u064a \u063a\u0631\u064a\u0628 \u0639\u0645\u0651";
 const EXPLAIN = "\u0634\u0631\u062d \u0645\u0639\u0646\u0649 ";
 const WITH_VIDEO = "al-fajr-5";
+const WordView = require("../public/word-view.js");
 
 const build = () => import("../scripts/publish-build.mjs");
-let WITHOUT_VIDEO; // the first word page (by slug) whose word is in no day with a YouTube link
+let WITHOUT_VIDEO; // the first word page (by slug) whose word is in no day with a video link
 test.before(async () => {
   const { buildRecords, siteWordKey } = await build();
-  const linked = new Set(CH.days.filter((d) => d.reelYt).flatMap((d) => d.w.map((w) => w[0] + "::" + w[1])));
+  const linked = new Set(CH.days.filter((d) => linksOf(d).length).flatMap((d) => d.w.map((w) => w[0] + "::" + w[1])));
   WITHOUT_VIDEO = buildRecords(SURAHS).map((r) => [r.slug, r.no + "::" + siteWordKey(r.word)]).filter(([, k]) => !linked.has(k)).map(([s]) => s).sort()[0];
 });
 const ldOf = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-const card = (html) => (html.match(/<div class="g card vcard wv">[\s\S]*?<\/div><\/div><\/div>/) || [])[0] || null;
-const hrefs = (html) => [...html.matchAll(/<a class="btn o vb" href="([^"]+)" target="_blank" rel="noopener">/g)].map((m) => m[1]);
+// the links row, or the "watch the video" card of a word that is never drawn
+const block = (html) => (html.match(/<div class="g (?:vrow|vbig)"[\s\S]*?<\/a>(?:<\/span>|<\/div>)<\/div>/) || [])[0] || null;
+const hrefs = (html) => [...html.matchAll(/<a class="(?:vri|vb)" href="([^"]+)" target="_blank" rel="noopener"/g)].map((m) => m[1]);
+const linksOf = (day) => ["reelIg", "reelTt", "reelYt"].filter((k) => day && day[k]).map((k) => day[k]);
 
 // the day of a word page and its record, from the committed data
 async function dayOf(slug) {
@@ -59,27 +63,22 @@ test("youtubeId: shorts, youtu.be, watch, embed, with or without query; anything
     "https://www.youtube.com/shorts/short", "not a url", undefined]) assert.strictEqual(youtubeId(u), null, String(u));
 });
 
-test("the card on a word with a video: its day, its links in order, the facade, the script and the VideoObject", async () => {
+test("a word with a video: its day's links in order, no player, no third-party script, and the VideoObject", async () => {
   const { day, r } = await dayOf(WITH_VIDEO);
   assert.ok(day && day.reelYt, WITH_VIDEO + " is in a day with a YouTube link");
   const html = read("word/" + WITH_VIDEO + ".html");
-  const c = card(html);
-  assert.ok(c, "the card is there");
-  assert.ok(c.includes("<h2>" + WATCH + "</h2>"), "title");
-  assert.ok(c.includes('<div class="m">' + DAY + day.d + OF_CH + "</div>"), "subtitle with the day number in Western digits");
-  const want = ["reelIg", "reelTt", "reelYt"].filter((k) => day[k]).map((k) => day[k]);
-  assert.deepStrictEqual(hrefs(c), want, "the day's links, Instagram, TikTok, YouTube");
-  assert.ok(c.includes('data-n="' + want.length + '"'));
+  const c = block(html);
+  assert.ok(c && c.startsWith('<div class="g vrow"'), "the row is there");
+  assert.ok(c.includes("<b>" + WATCH + "</b>"), "title");
+  assert.deepStrictEqual(hrefs(c), linksOf(day), "the day's links, Instagram, TikTok, YouTube");
+  assert.strictEqual((c.match(new RegExp('aria-label="' + WATCH + ": ", "g")) || []).length, linksOf(day).length, "every icon link has a name");
   const { youtubeId } = await build();
   const id = youtubeId(day.reelYt);
-  assert.ok(c.includes('<a class="yt" href="' + day.reelYt + '" data-yt="' + id + '"'), "the facade links to the video");
-  assert.ok(c.includes('<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">'), "lazy thumbnail");
-  assert.ok(!/<iframe/i.test(html), "no player in the page");
+  assert.ok(!/<iframe|<img[^>]*ytimg/i.test(html), "no player and no thumbnail in the page");
   assert.deepStrictEqual([...html.matchAll(/<script[^>]* src="([^"]+)"/g)].map((m) => m[1]).filter((s) => !s.startsWith("/") && !s.includes("cloudflareinsights")), [], "no third-party script");
-  assert.ok(html.includes('<script src="/video.js" defer></script>'), "the facade script");
-  // the card sits after the meaning card and before the next-word pill
-  const i = html.indexOf(c), meaning = html.lastIndexOf('<div class="g card"><div class="m">', i), nx = html.indexOf('class="g pnb nx"', i);
-  assert.ok(meaning > 0 && meaning < i && nx > i, "order: meaning card, video card, next word");
+  // the row sits after the meaning and before the next-word link
+  const i = html.indexOf(c), meaning = html.indexOf('<div class="mn">'), nx = html.indexOf('class="g pnb nx"');
+  assert.ok(meaning > 0 && meaning < i && nx > i, "order: meaning, video, next word");
 
   const ld = ldOf(html);
   assert.deepStrictEqual(ld.map((x) => x["@type"]), ["DefinedTerm", "BreadcrumbList", "VideoObject"]);
@@ -95,12 +94,28 @@ test("the card on a word with a video: its day, its links in order, the facade, 
   assert.strictEqual(Date.parse(v.uploadDate), challenge.dayOpensAt(CH, day.d), "the day's opening time, 22:00 Cairo");
 });
 
-test("a word without a video: no card, no script, no VideoObject; the other JSON-LD is unchanged", async () => {
+test("a word that is never drawn: the watch card with the same links and one big play link", async () => {
+  const { buildRecords } = await build();
+  let seen = 0;
+  for (const r of buildRecords(SURAHS).filter((x) => WordView.VIDEO_ONLY.includes(x.slug))) {
+    const { day } = await dayOf(r.slug), links = linksOf(day), html = read("word/" + r.slug + ".html"), c = block(html);
+    assert.ok(!html.includes('class="g vrow"') && !html.includes("data-clip="), r.slug + ": no row and no drawing");
+    if (!links.length) { assert.strictEqual(c, null, r.slug); continue; }
+    seen++;
+    assert.ok(c.startsWith('<div class="g vbig"'), r.slug + ": the card");
+    assert.deepStrictEqual(hrefs(c), links, r.slug);
+    const big = c.match(/<a class="vplay" href="([^"]+)" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">/);
+    assert.strictEqual(big && big[1], day.reelYt || links[0], r.slug + ": the play link repeats YouTube, or the first link");
+  }
+  assert.ok(seen > 0);
+});
+
+test("a word without a video: no links, no VideoObject; the other JSON-LD is unchanged", async () => {
   const { day } = await dayOf(WITHOUT_VIDEO);
-  assert.ok(!day || !day.reelYt, WITHOUT_VIDEO + " has no video");
+  assert.deepStrictEqual(linksOf(day), [], WITHOUT_VIDEO + " has no video");
   const html = read("word/" + WITHOUT_VIDEO + ".html");
-  assert.strictEqual(card(html), null);
-  assert.ok(!html.includes("video.js") && !html.includes("ytimg") && !html.includes("youtube"));
+  assert.strictEqual(block(html), null);
+  assert.ok(!html.includes("ytimg") && !html.includes("youtube"));
   assert.deepStrictEqual(ldOf(html).map((x) => x["@type"]), ["DefinedTerm", "BreadcrumbList"]);
   // with a video, the page's own JSON-LD, title, description and canonical stay exactly as they were
   const { buildRecords, renderWordPage } = await build();
@@ -110,24 +125,26 @@ test("a word without a video: no card, no script, no VideoObject; the other JSON
   assert.deepStrictEqual(ldOf(withV).slice(0, 2), ldOf(plain));
   const head = (h) => h.slice(0, h.indexOf('<script type="application/ld+json">'));
   assert.strictEqual(head(withV), head(plain), "title, meta and canonical unchanged");
+  // links without YouTube: the row, but no VideoObject
+  const noYt = renderWordPage({ ...r, video: { day: 3, id: null, url: undefined, at: "2026-11-27T22:00:00+02:00", links: [["reelTt", "https://www.tiktok.com/@a/video/1"]] } });
+  assert.deepStrictEqual(hrefs(block(noYt)), ["https://www.tiktok.com/@a/video/1"]);
+  assert.deepStrictEqual(ldOf(noYt), ldOf(plain));
 });
 
-test("every committed word page has the card exactly when its day has a YouTube link", async () => {
+test("every committed word page has exactly its day's links, and a VideoObject exactly with a YouTube link", async () => {
   const { buildRecords, siteWordKey } = await build();
-  let withCard = 0;
+  let withLinks = 0;
   for (const r of buildRecords(SURAHS)) {
     const day = CH.days.find((d) => d.w.some((w) => w[0] === r.no && w[1] === siteWordKey(r.word)));
-    const has = !!card(read("word/" + r.slug + ".html"));
-    assert.strictEqual(has, !!(day && day.reelYt), r.slug);
-    if (has) {
-      withCard++;
-      assert.ok(read("word/" + r.slug + ".html").includes('<div class="m">' + DAY + day.d + OF_CH + "</div>"), r.slug + ": day " + day.d);
-    }
+    const html = read("word/" + r.slug + ".html"), c = block(html);
+    assert.deepStrictEqual(c ? hrefs(c) : [], linksOf(day), r.slug);
+    assert.strictEqual(ldOf(html).some((x) => x["@type"] === "VideoObject"), !!(day && day.reelYt), r.slug + ": VideoObject");
+    if (c) withLinks++;
   }
-  assert.ok(withCard > 0);
+  assert.ok(withLinks > 0);
 });
 
-test("Publish adds the card when a day gets its links in the admin, without code changes", async () => {
+test("Publish adds the links when a day gets its links in the admin, without code changes", async () => {
   const { publishToTree, buildRecords, siteWordKey } = await build();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "word-video-"));
   try {
@@ -143,13 +160,13 @@ test("Publish adds the card when a day gets its links in the admin, without code
     day.reelYt = "https://www.youtube.com/watch?v=AAAAAAAAAAA";
     const slugs = buildRecords(SURAHS).filter((r) => day.w.some((w) => w[0] === r.no && w[1] === siteWordKey(r.word))).map((r) => r.slug);
     assert.ok(slugs.length, "the day's words have pages");
-    for (const s of slugs) assert.strictEqual(card(fs.readFileSync(path.join(site, "word", s + ".html"), "utf8")), null, s + ": no card before");
+    for (const s of slugs) assert.strictEqual(block(fs.readFileSync(path.join(site, "word", s + ".html"), "utf8")), null, s + ": no links before");
     const { summary } = publishToTree({ surahs: SURAHS, challenge: next, rev: 1 }, { site, firebaseJson: path.join(tmp, "firebase.json"), noImages: true });
     for (const s of slugs) {
       assert.ok(summary.write.includes("word/" + s + ".html"), s + " is rewritten");
-      const c = card(fs.readFileSync(path.join(site, "word", s + ".html"), "utf8"));
-      assert.ok(c && c.includes('data-yt="AAAAAAAAAAA"') && c.includes(DAY + day.d + OF_CH), s + ": the card with day " + day.d);
-      assert.deepStrictEqual(hrefs(c), [day.reelIg, day.reelYt], s + ": only the links the day has");
+      const html = fs.readFileSync(path.join(site, "word", s + ".html"), "utf8"), v = ldOf(html)[2];
+      assert.ok(v && v.embedUrl.endsWith("/AAAAAAAAAAA") && v.name.endsWith(DAY + day.d + OF_CH), s + ": the VideoObject of day " + day.d);
+      assert.deepStrictEqual(hrefs(block(html)), [day.reelIg, day.reelYt], s + ": only the links the day has");
     }
     assert.ok(summary.write.filter((f) => f.startsWith("word/")).every((f) => slugs.includes(f.slice(5, -5))), "no other word page changes");
   } finally {
@@ -176,7 +193,7 @@ function staticServer(root, csp) {
   });
 }
 
-test("browser: no YouTube before the tap, a lazy thumbnail in a fixed 9:16 box, the player on the tap", { timeout: 120000 }, async (t) => {
+test("browser: nothing from another site loads, the links are full targets, the app shows the same ones", { timeout: 120000 }, async (t) => {
   let chromium;
   try { ({ chromium } = require("playwright")); } catch (e) { t.skip("playwright not installed"); return; }
   let browser;
@@ -189,57 +206,32 @@ test("browser: no YouTube before the tap, a lazy thumbnail in a fixed 9:16 box, 
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
     const external = [];
-    await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
-      const u = route.request().url();
-      external.push(u);
-      if (u.startsWith("https://i.ytimg.com/")) return route.fulfill({ status: 200, contentType: "image/png", body: fs.readFileSync(path.join(PUBLIC, "icon-192.png")) });
-      if (u.startsWith("https://www.youtube-nocookie.com/embed/")) return route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>player</title>" });
-      return route.abort();
-    });
+    await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => { external.push(route.request().url()); return route.abort(); });
     const page = await context.newPage();
     const cspErrors = [];
     page.on("console", (m) => { if (m.type() === "error" && /Content Security Policy/i.test(m.text())) cspErrors.push(m.text()); });
-    await page.addInitScript(() => {
-      window.__shifts = [];
-      new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shifts.push(e.sources.some((s) => s.node && s.node.closest && s.node.closest(".wv .yt"))); }).observe({ type: "layout-shift", buffered: true });
-    });
+    const LINKS = ".wpb :is(.vri,.vb)";
+    const shown = () => page.$$eval(LINKS, (as) => as.map((a) => { const r = a.getBoundingClientRect(); return { href: a.href, w: r.width, h: r.height, left: r.left, right: innerWidth - r.right }; }));
 
-    // a word without a video
     await page.goto(base + "/word/" + WITHOUT_VIDEO + ".html", { waitUntil: "load" });
-    assert.strictEqual(await page.locator(".wv").count(), 0, "no card");
+    assert.strictEqual(await page.locator(".vrow,.vbig").count(), 0, "no links on a word without a video");
 
-    external.length = 0;
-    await page.goto(base + "/word/" + WITH_VIDEO + ".html", { waitUntil: "load" });
-    const box = () => page.evaluate(() => {
-      const yt = document.querySelector(".wv .yt"), r = yt.getBoundingClientRect(), c = yt.parentElement.getBoundingClientRect();
-      return { w: r.width, h: r.height, x: r.left, y: r.top + scrollY, cardW: c.width, cx: c.left + c.width / 2, iframes: document.querySelectorAll("iframe").length };
-    });
-    const before = await box();
-    assert.strictEqual(before.iframes, 0, "no iframe before the tap");
-    assert.strictEqual(await page.locator(".wv .yt img").getAttribute("loading"), "lazy");
-    assert.ok(Math.abs(before.h - before.w * 16 / 9) < 1, "9:16 box");
-    assert.ok(before.w > before.cardW * 0.4 && before.w < before.cardW * 0.6, "about half the column");
-    assert.ok(Math.abs(before.x + before.w / 2 - before.cx) < 1, "centered");
-
-    await page.locator(".wv .yt").scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => { const i = document.querySelector(".wv .yt img"); return i && i.complete && i.naturalWidth > 0; });
-    const loaded = await box();
-    assert.deepStrictEqual([loaded.w, loaded.h, loaded.y], [before.w, before.h, before.y], "the box doesn't move when the thumbnail loads");
-    assert.ok(external.some((u) => u.startsWith("https://i.ytimg.com/vi/")), "the thumbnail loads");
-    assert.ok(!external.some((u) => /youtube/.test(u)), "still no YouTube request before the tap");
-    assert.ok(!(await page.evaluate(() => window.__shifts)).includes(true), "no layout shift inside the video box");
-
-    await page.locator(".wv .yt").click();
-    const frame = page.locator(".wv .yt iframe");
-    await frame.waitFor();
-    const src = await frame.getAttribute("src");
-    const id = src.split("/embed/")[1].split("?")[0];
-    assert.match(src, /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}\?autoplay=1&playsinline=1&rel=0$/);
-    assert.ok(external.some((u) => u.startsWith("https://www.youtube-nocookie.com/embed/" + id)), "the player loads on the tap");
-    assert.match(await frame.getAttribute("allow"), /autoplay/);
-    const after = await page.evaluate(() => { const r = document.querySelector(".wv .yt").getBoundingClientRect(); return { w: r.width, h: r.height, y: r.top + scrollY }; });
-    assert.deepStrictEqual([after.w, after.h, after.y], [before.w, before.h, before.y], "the player takes the thumbnail's box");
-    assert.deepStrictEqual(cspErrors, [], "the CSP allows the thumbnail and the player");
+    const watchCard = WordView.VIDEO_ONLY[0];
+    for (const slug of [WITH_VIDEO, watchCard]) {
+      const { day } = await dayOf(slug), want = linksOf(day);
+      assert.ok(want.length, slug + " has links");
+      await page.goto(base + "/word/" + slug + ".html", { waitUntil: "load" });
+      const links = await shown();
+      assert.deepStrictEqual(links.map((l) => l.href), want, slug + ": the links on the static page");
+      for (const l of links) assert.ok(l.w >= 44 && l.h >= 44 && l.left >= 0 && l.right >= 0, slug + ": a full target inside the page " + JSON.stringify([l.w, l.h, l.left, l.right]));
+      assert.strictEqual(await page.locator("iframe").count(), 0, slug + ": no player");
+      const route = await page.getAttribute("header a.pill", "href");
+      await page.goto(base + "/index.html" + route.slice(1), { waitUntil: "load" });
+      await page.waitForSelector(LINKS);
+      assert.deepStrictEqual((await shown()).map((l) => l.href), want, slug + ": the same links in the app");
+    }
+    assert.deepStrictEqual(external.filter((u) => /youtube|ytimg|instagram|tiktok/.test(u)), [], "no request to a video platform");
+    assert.deepStrictEqual(cspErrors, [], "no CSP error");
     await context.close();
   } finally {
     await browser.close();

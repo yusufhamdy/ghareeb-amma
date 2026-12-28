@@ -4,16 +4,17 @@
  *
  * Loads the real public/index.html in Chromium and, for EVERY word page in the
  * data (a superset of the required "all words of two surahs"), verifies:
- *   - the surah+verse pill links to that word's surah and matches the row text
- *   - the card split: card 1 = word + highlighted verse, card 2 = meaning
- *     (>= 20px, "enlarged") + source, and card 2 has no verse
+ *   - the surah+verse chip links back to that word's surah and matches the row text
+ *   - the word page: the headword, the highlighted verse with its play button, and
+ *     the meaning card (>= 20px) with its source
  *   - prev/next: always word links; at a surah boundary -> the neighbouring
  *     surah's last/first word, with that surah's name on a second line; at the
  *     very first/last word -> disabled (aria-disabled, reduced opacity, still
  *     rendered), never hidden
  *   - RTL chevrons: previous points right, next points left
- *   - the three actions in spec order: other-words link -> draw -> save
- *   - layout: the nav is a row of two pills under the cards at every width
+ *   - the related words card: every other word of the surah, then the surah itself
+ *   - the actions in order: draw -> save -> share
+ *   - layout: the nav is a row of two pills under the word at every width
  *     (previous on the right, next on the left); touch targets >= 44px
  * It reports the surah count + data order to a UTF-8 JSON file (Arabic names are
  * never printed to the console).
@@ -36,9 +37,9 @@ const AR = {
   nextSurah: "\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u062a\u0627\u0644\u064a\u0629",       // السورة التالية
 };
 const CHEV_RIGHT = "M9 5l7 7-7 7"; // previous (RTL: start side points right)
+const ARROW_BACK = "M5 12h14M13 6l6 6-6 6"; // back to the surah (points right)
 const CHEV_LEFT = "M15 5l-7 7 7 7"; // next (RTL: end side points left)
-const GRID_MOBILE = '"c c" "p n"';
-const GRID_DESKTOP = '"c c" "p n"';
+const GRID = '"p n"';
 
 function staticServer(root) {
   const types = {
@@ -58,7 +59,7 @@ function staticServer(root) {
   });
 }
 
-test("STEP 4: word-page navigation, pill, split cards, button order", { timeout: 300000 }, async (t) => {
+test("STEP 4: word-page navigation, back chip, word and meaning, related words, button order", { timeout: 300000 }, async (t) => {
   let chromium;
   try { ({ chromium } = require("playwright")); } catch (e) { t.skip("playwright not installed"); return; }
   let browser;
@@ -78,7 +79,7 @@ test("STEP 4: word-page navigation, pill, split cards, button order", { timeout:
     await page.emulateMedia({ colorScheme: "light" });
     await page.addInitScript({ content: "window.__WORDS__=" + words + ";window.__CH__=[];" });
     await page.goto(base + "/index.html", { waitUntil: "load" });
-    await page.waitForSelector("#app .acts", { timeout: 20000 });
+    await page.waitForSelector("#app .hm", { timeout: 20000 });
 
     const nav = async (hash, fn, arg) => {
       await page.evaluate((h) => { location.hash = h; }, hash);
@@ -113,7 +114,7 @@ test("STEP 4: word-page navigation, pill, split cards, button order", { timeout:
       }, s.num);
       bySurah[s.num] = await page.$$eval("#app .list .row", (rows) => rows.map((r) => ({
         id: r.getAttribute("data-r").split("/").pop(),
-        word: r.querySelector(".w").textContent.trim(),
+        word: r.querySelector(".w .qcf-t").textContent.trim(),
         meaning: r.querySelector(".t div").textContent.trim(),
         pill: r.querySelector(".t .m").textContent.trim(),
       })));
@@ -138,45 +139,43 @@ test("STEP 4: word-page navigation, pill, split cards, button order", { timeout:
           const q = (sel) => document.querySelector(sel);
           const qa = (sel) => Array.from(document.querySelectorAll(sel));
           const pv = q("#app .cw .pnb.pv"), nx = q("#app .cw .pnb.nx");
-          const pill = q("#app .pill");
-          const cards = qa("#app .cw .cols .card");
-          const cols = q("#app .cw .cols");
+          const pill = q("#app .wp .bk"), ay = q("#app .wpy .ay"), mn = q("#app .wpb .mn"), src = q("#app .wpb .msr");
           const chev = (el) => el && el.querySelector("path") ? (el.querySelector("path").getAttribute("d") || "") : "";
           const rect = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
           return {
             pill: { href: pill && pill.getAttribute("data-r"), text: pill ? pill.textContent.trim() : null, chev: chev(pill) },
-            cards: cards.map((c) => {
-              const mn = c.querySelector(".mn");
-              return {
-                wd: (c.querySelector(".wd") || {}).textContent ? c.querySelector(".wd").textContent.trim() : null,
-                verse: !!c.querySelector(".vr .ay"),
-                mark: !!c.querySelector(".vr .ay mark"),
-                mn: mn ? mn.textContent.trim() : null,
-                mnSize: mn ? parseFloat(getComputedStyle(mn).fontSize) : null,
-                m: (c.querySelector(".m") || {}).textContent ? c.querySelector(".m").textContent.trim() : null,
-              };
-            }),
+            wd: q("#app h1.wd .qcf-t").textContent.trim(),
+            mark: !!ay.querySelector("mark"),
+            play: q("#app .wpy .ply").getAttribute("data-play"),
+            mn: mn.textContent.trim(),
+            mnSize: parseFloat(getComputedStyle(mn).fontSize),
+            src: src ? src.textContent.trim() : null,
+            related: qa("#app .rel .chip").map((a) => a.getAttribute("data-r")),
+            all: q("#app .rel a.btn").getAttribute("data-r"),
             pv: pv ? { tag: pv.tagName, href: pv.getAttribute("data-r"), text: pv.textContent.trim(), ad: pv.getAttribute("aria-disabled"), op: pv.style.opacity, chev: chev(pv), r: rect(pv), vis: pv.offsetWidth > 0 && pv.offsetHeight > 0 } : null,
             nx: nx ? { tag: nx.tagName, href: nx.getAttribute("data-r"), text: nx.textContent.trim(), ad: nx.getAttribute("aria-disabled"), op: nx.style.opacity, chev: chev(nx), r: rect(nx), vis: nx.offsetWidth > 0 && nx.offsetHeight > 0 } : null,
             acts: qa("#app .acts.v3 > *:not(.pr), #app .acts.v3 > .pr > *").map((a) => ({ tag: a.tagName, href: a.getAttribute("data-r"), da: a.getAttribute("data-a"), did: a.getAttribute("data-id") })),
-            colsR: rect(cols),
-            grid: getComputedStyle(q("#app .cw")).gridTemplateAreas.replace(/\s+/g, " ").trim(),
+            wordR: rect(q("#app .wp")),
+            grid: getComputedStyle(q("#app .cw.wnv")).gridTemplateAreas.replace(/\s+/g, " ").trim(),
           };
         });
 
         // pill -> its own surah
         assert.equal(d.pill.href, "#/surah/" + s.num, "pill links to surah (word " + cur.id + ")");
         assert.equal(d.pill.text, cur.pill, "pill text matches surah + ayah label");
-        assert.ok(d.pill.chev.indexOf(CHEV_LEFT) >= 0, "pill chevron points left");
+        assert.ok(d.pill.chev.indexOf(ARROW_BACK) >= 0, "the back arrow points right");
 
-        // card split
-        assert.equal(d.cards.length, 2, "two cards");
-        assert.equal(d.cards[0].wd, cur.word, "card 1 = word");
-        assert.ok(d.cards[0].verse && d.cards[0].mark, "card 1 contains highlighted verse");
-        assert.equal(d.cards[1].verse, false, "card 2 has no verse");
-        assert.equal(d.cards[1].mn, cur.meaning, "card 2 = meaning");
-        assert.ok(d.cards[1].mnSize >= 20, "meaning enlarged (" + d.cards[1].mnSize + "px)");
-        assert.ok(d.cards[1].m, "card 2 keeps the source line");
+        // the word, its verse and its meaning
+        assert.equal(d.wd, cur.word, "the headword");
+        assert.ok(d.mark, "the verse highlights the word");
+        assert.ok(new RegExp("^" + String(s.num).padStart(3, "0") + "\\d{3}(,\\d{6})*$").test(d.play), "the play button plays this surah's verse");
+        assert.equal(d.mn, cur.meaning, "the meaning");
+        assert.ok(d.mnSize >= 20, "meaning enlarged (" + d.mnSize + "px)");
+        assert.ok(d.src, "the source line");
+
+        // the other words of the surah, then the surah
+        assert.deepEqual(d.related, list.filter((x) => x !== cur).map((x) => "#/word/" + x.id), "related: every other word of the surah");
+        assert.equal(d.all, "#/surah/" + s.num, "and the surah itself");
 
         // previous
         if (i > 0) {
@@ -219,27 +218,20 @@ test("STEP 4: word-page navigation, pill, split cards, button order", { timeout:
           assert.ok(d.nx.vis && d.nx.r.h >= 44 && d.nx.r.w > 0, "disabled control still visible, >=44px");
         }
 
-        // four actions in spec order: other-words -> draw -> save -> share (save and share share one row)
-        assert.equal(d.acts.length, 4, "four action buttons");
-        assert.equal(d.acts[0].tag, "A");
-        assert.equal(d.acts[0].href, "#/surah/" + s.num, "1st = other words from this surah");
-        assert.equal(d.acts[1].tag, "BUTTON");
-        assert.equal(d.acts[1].da, "rnd", "2nd = draw a word");
-        assert.equal(d.acts[2].tag, "BUTTON");
-        assert.equal(d.acts[2].da, "card", "3rd = save as image");
-        assert.equal(d.acts[2].did, cur.id);
-        assert.equal(d.acts[3].tag, "BUTTON");
-        assert.equal(d.acts[3].da, "share", "4th = share");
+        // the actions: draw -> save -> share (save and share share one row)
+        assert.deepEqual(d.acts.map((a) => a.tag), ["BUTTON", "BUTTON", "BUTTON"]);
+        assert.deepEqual(d.acts.map((a) => a.da), ["rnd", "card", "share"], "draw a word, save as image, share");
+        assert.equal(d.acts[1].did, cur.id);
 
         // enabled nav targets are >=44px too
         if (d.pv.tag === "A") assert.ok(d.pv.r.h >= 44, "prev touch target >=44px");
         if (d.nx.tag === "A") assert.ok(d.nx.r.h >= 44, "next touch target >=44px");
 
-        // mobile layout: nav row sits below the cards
-        assert.ok(d.grid === GRID_MOBILE, "mobile grid is rows under the cards (got " + d.grid + ")");
+        // mobile layout: nav row sits below the word
+        assert.ok(d.grid === GRID, "mobile grid is one row of two pills (got " + d.grid + ")");
         mobileGrid = mobileGrid || d.grid;
-        assert.ok(d.pv.r.y >= d.colsR.y + d.colsR.h - 2, "prev sits below the cards on mobile");
-        assert.ok(d.nx.r.y >= d.colsR.y + d.colsR.h - 2, "next sits below the cards on mobile");
+        assert.ok(d.pv.r.y >= d.wordR.y + d.wordR.h - 2, "prev sits below the word on mobile");
+        assert.ok(d.nx.r.y >= d.wordR.y + d.wordR.h - 2, "next sits below the word on mobile");
         assert.ok(Math.abs(d.pv.r.y - d.nx.r.y) < 8, "prev/next share one row on mobile");
 
         if (si === 0 && i === 0) boundary.first = { id: cur.id, prev: d.pv.text, prevDisabled: d.pv.tag === "SPAN", next: d.nx.text };
@@ -251,23 +243,27 @@ test("STEP 4: word-page navigation, pill, split cards, button order", { timeout:
     assert.equal(boundary.first.prevDisabled, true, "very first word has a disabled previous");
     assert.equal(boundary.last.nextDisabled, true, "very last word has a disabled next");
 
-    // ---- desktop layout: the pill row under the cards ----
-    await page.setViewportSize({ width: 1000, height: 900 });
-    await nav("#/word/" + boundary.first.id, wordReady, boundary.first.id);
-    const desk = await page.evaluate(() => {
-      const q = (s) => document.querySelector(s);
-      const R = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), right: Math.round(r.right), bottom: Math.round(r.bottom), h: Math.round(r.height) }; };
-      const cols = q("#app .cw .cols");
-      return {
-        grid: getComputedStyle(q("#app .cw")).gridTemplateAreas.replace(/\s+/g, " ").trim(),
-        pv: R(q("#app .cw .pnb.pv")), nx: R(q("#app .cw .pnb.nx")), cols: R(cols),
-      };
-    });
-    assert.ok(desk.grid === GRID_DESKTOP, "desktop grid is cards over a p|n row (got " + desk.grid + ")");
-    assert.ok(desk.pv.y >= desk.cols.bottom - 2 && desk.nx.y >= desk.cols.bottom - 2, "desktop pills sit below the cards");
-    assert.ok(Math.abs(desk.pv.y - desk.nx.y) < 2, "desktop pills share one row");
-    assert.ok(desk.pv.x >= desk.nx.right, "previous control is on the right side, next on the left");
-    assert.ok(desk.pv.h >= 44 && desk.nx.h >= 44, "desktop nav targets >=44px");
+    // ---- tablet and desktop layout: the pill row under the word ----
+    let desktopGrid = null;
+    for (const width of [1000, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await nav("#/word/" + boundary.first.id, wordReady, boundary.first.id);
+      const desk = await page.evaluate(() => {
+        const q = (s) => document.querySelector(s);
+        const R = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), right: Math.round(r.right), bottom: Math.round(r.bottom), h: Math.round(r.height) }; };
+        return {
+          grid: getComputedStyle(q("#app .cw.wnv")).gridTemplateAreas.replace(/\s+/g, " ").trim(),
+          pv: R(q("#app .cw .pnb.pv")), nx: R(q("#app .cw .pnb.nx")), word: R(q("#app .wp")),
+        };
+      });
+      const at = " at " + width;
+      assert.equal(desk.grid, GRID, "one row of two pills" + at);
+      assert.ok(desk.pv.y >= desk.word.bottom - 2 && desk.nx.y >= desk.word.bottom - 2, "the pills sit below the word" + at);
+      assert.ok(Math.abs(desk.pv.y - desk.nx.y) < 2, "the pills share one row" + at);
+      assert.ok(desk.pv.x >= desk.nx.right, "previous control is on the right side, next on the left" + at);
+      assert.ok(desk.pv.h >= 44 && desk.nx.h >= 44, "nav targets >=44px" + at);
+      desktopGrid = desk.grid;
+    }
 
     // ---- report ----
     fs.writeFileSync(REPORT, JSON.stringify({
@@ -276,7 +272,7 @@ test("STEP 4: word-page navigation, pill, split cards, button order", { timeout:
       totalWords: dataTotal,
       walkedWordPages: walked,
       boundaries: boundary,
-      layout: { mobile: mobileGrid, desktop: desk.grid },
+      layout: { mobile: mobileGrid, desktop: desktopGrid },
     }, null, 1), "utf8");
     console.log("STEP 4: walked " + walked + " word pages across " + surahs.length + " surahs; report -> step4-walk-report.json");
   } finally {

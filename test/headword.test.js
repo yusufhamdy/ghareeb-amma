@@ -71,7 +71,7 @@ test("static pages: visible headwords in the mushaf spelling, the stored word in
   let n = 0;
   for (const d of ["word", "surah"]) for (const f of fs.readdirSync(path.join(PUBLIC, d)).filter((x) => x.endsWith(".html"))) {
     const html = fs.readFileSync(path.join(PUBLIC, d, f), "utf8");
-    const shown = [...html.matchAll(/<(h1 class="wd q"|a class="g chip q"[^>]*|span class="q w"[^>]*)>([^<]*)</g)].map((m) => unesc(m[2]));
+    const shown = [...html.matchAll(/<(h1 class="wd q"|a class="chip q"[^>]*|span class="q w"[^>]*)>(?:<span class="qcf qh[^>]*><span class="qcf-t">)?([^<]*)</g)].map((m) => unesc(m[2]));
     for (const s of shown) { n++; assert.ok(dws.has(s), d + "/" + f + ": shows a headword that is not dw: " + s); assert.ok(!modern.has(s), d + "/" + f + ": modern spelling shown: " + s); }
     if (d === "word") {
       const title = unesc((html.match(/<title>([^<]*)<\/title>/) || [])[1] || "");
@@ -113,7 +113,9 @@ test("the app: visible headwords, search from both spellings, the challenge, mea
     const r = await page.evaluate(async () => {
       const wait = () => new Promise((res) => setTimeout(res, 40));
       const shown = [];
-      const grab = () => document.querySelectorAll("#app .wd, #app .w.q, #app .dword, #sh .aw").forEach((e) => shown.push(e.textContent));
+      // the official text of a headword; the page glyphs drawn beside it are not text
+      const text = (e) => (e.querySelector(".qcf-t") || e).textContent;
+      const grab = () => document.querySelectorAll("#app .wd, #app .w.q, #app .chip.q, #app .dword, #sh .aw").forEach((e) => shown.push(text(e)));
       for (const w of W) { location.hash = "#/word/" + w.id; await wait(); grab(); }
       for (const s of S) { location.hash = "#/surah/" + s.num; await wait(); grab(); }
       for (let d = 1; d <= CH.length; d++) { location.hash = "#/day/" + d; await wait(); grab(); }
@@ -121,7 +123,7 @@ test("the app: visible headwords, search from both spellings, the challenge, mea
       location.hash = "#/"; await wait();
       const q = document.getElementById("q"); q.value = W[5].word; q.dispatchEvent(new Event("input", { bubbles: true })); await new Promise((res) => setTimeout(res, 400)); grab();
       // the drawn word in the random reel (motion off: one row)
-      const reel = []; rouOpen(W, () => {}); document.querySelectorAll(".reelrow").forEach((e) => reel.push(e.textContent)); if (rouAbort) rouAbort();
+      const reel = []; rouOpen(W, () => {}); document.querySelectorAll(".reelrow").forEach((e) => reel.push(text(e))); if (rouAbort) rouAbort();
       const search = W.map((w) => ({ id: w.id, byWord: rank(w.word).includes(w), byDw: rank(w.dw).includes(w), byBare: rank(QText.searchNorm(w.word)).includes(w) }));
       const days = CH.map((c) => ({ d: c.d, ids: dayWords(c).map((w) => w.id) }));
       const means = W.map((w) => ({ id: w.id, word: w.word, mean: w.mean }));

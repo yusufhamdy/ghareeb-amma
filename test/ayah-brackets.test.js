@@ -34,7 +34,7 @@ function staticServer(root) {
 
 // in the page: the ayah block's lines, as strings of visible characters in logical order
 const LINES = `(() => {
-  const ay = document.querySelector(".cols .card .ay");
+  const ay = document.querySelector(".wpy .ay");
   const fs = parseFloat(getComputedStyle(ay).fontSize), lines = [], r = document.createRange();
   let cur = null;
   const walk = (n) => n.childNodes.forEach((c) => {
@@ -75,9 +75,9 @@ test("no ornate parenthesis alone at a line end or start, in the page and on the
       const words = await page.evaluate(() => W.map((x) => [x.id, x.slug]));
       for (const [id] of words) {
         await page.evaluate((i) => { location.hash = "#/word/" + i; }, id);
-        await page.waitForFunction((i) => location.hash === "#/word/" + i && document.querySelector(".cols .card .ay"), id);
+        await page.waitForFunction((i) => location.hash === "#/word/" + i && document.querySelector(".wpy .ay"), id);
         // the page glyphs replace the Hafs text once their fonts load (qcf-dom.js); a font that fails keeps Hafs
-        await page.waitForFunction(() => !document.querySelector(".cols .card .ay .qcf:not(.on)"), null, { timeout: 5000 }).catch(() => {});
+        await page.waitForFunction(() => !document.querySelector(".wpy .ay .qcf:not(.on)"), null, { timeout: 5000 }).catch(() => {});
         const lines = await page.evaluate(LINES);
         if (lines.length > 1) multi++;
         badLines(lines).forEach((l) => bad.push("app " + id + " @" + w + ": " + JSON.stringify(lines)));

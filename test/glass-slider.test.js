@@ -4,10 +4,10 @@
  * Pure unit part: legacy 3-step value -> 5-step level migration.
  * DOM part: loads the real public/index.html in Chromium, moves the continuous
  * glass slider (0..100) across its range, and asserts (a) the page writes CSS
- * variables piecewise-linear through tools/glass-levels.js levels 1..5 (0, 25, 50, 75, 100 are the levels), (b)
+ * variables GQ_THEME maps the value to (0, 25, 50, 75, 100 are the old levels 1..5), (b)
  * every point writes a different blur, (c) the slider exposes the required
- * a11y attributes, (d) the setting persists across a reload, and (e) the
- * control is shown only for the glass style. The DOM test skips cleanly when
+ * a11y attributes, (d) the setting persists across a reload, and (e) there
+ * is no style row: the slider always shows. The DOM test skips cleanly when
  * Chromium is unavailable.
  */
 "use strict";
@@ -46,7 +46,7 @@ test("glass levels: legacy 0/1/2 migrate to 1/3/5; 1..5 pass through", async () 
 // and the glass strength moves to 0..100.
 function themeBlock() {
   const vm = require("vm");
-  // the definitions block (identical in index.html, theme-boot.js and theme.js: test/theme-copies.test.js)
+  // the definitions block (identical in index.html and theme-boot.js: test/theme-copies.test.js)
   const src = fs.readFileSync(path.join(PUBLIC, "theme-boot.js"), "utf8");
   const ctx = {};
   vm.runInNewContext(src.slice(src.indexOf("/* GQ_THEME:begin"), src.indexOf("/* GQ_THEME:end */")) + ";this.T = GQ_THEME;", ctx);
@@ -85,30 +85,24 @@ test("settings migration: palettes, the settings version and the continuous glas
   assert.equal(m({ gl: 37, gv: 3 }).gl, 37, "0..100 values pass through");
 });
 
-// The glass mapping goes through the old site's five levels (main d4405a7, GLLV): an old level n, migrated to
-// (n - 1) * 25, gives exactly that level's blur, saturate, fill and rim, in light and dark; between two levels it is
-// linear.
-test("glass mapping: every old level gives the old site's values exactly", async () => {
+// The glass mapping: a stored old level n (1..5) moves to (n - 1) * 25. 50 is the approved look, lower is more solid and
+// blurs less, higher is clearer and blurs more; the range is clamped.
+test("glass mapping: every old level lands on its own point of the new scale", () => {
   const T = themeBlock();
-  const { LEVELS } = await import(pathToFileURL(path.join(ROOT, "tools", "glass-levels.js")).href);
-  const OLD = [[4, 140, 0.88, 0.26, 0.55, 0.10], [12, 160, 0.80, 0.22, 0.63, 0.13], [22, 180, 0.72, 0.18, 0.71, 0.16], [34, 200, 0.64, 0.15, 0.79, 0.19], [48, 220, 0.56, 0.12, 0.87, 0.22]];
-  OLD.forEach((o, i) => {
-    const L = LEVELS[i];
-    assert.deepEqual([L.bl, L.sat, L.bg.light, L.bg.dark, L.rim.light, L.rim.dark], o, "tools/glass-levels.js level " + (i + 1) + " is the old site's");
-    const v = T.migrate({ gl: i + 1, gv: 2 }).gl;
-    assert.equal(v, i * 25);
-    for (const dark of [false, true]) {
-      const g = T.glass(v, dark);
-      assert.deepEqual([g.bl, g.sat, g.gb, g.gbr], [o[0] + "px", o[1] + "%", dark ? o[3] : o[2], dark ? o[5] : o[4]], "old level " + (i + 1) + (dark ? " dark" : " light"));
+  const at = (v, dark) => JSON.parse(JSON.stringify(T.glass(v, dark)));
+  const points = [1, 2, 3, 4, 5].map((n) => T.migrate({ gl: n, gv: 2 }).gl);
+  assert.deepEqual(points, [0, 25, 50, 75, 100]);
+  for (const dark of [false, true]) {
+    const g = points.map((v) => at(v, dark));
+    for (let i = 1; i < g.length; i++) {
+      assert.ok(parseFloat(g[i].bl) > parseFloat(g[i - 1].bl), "level " + (i + 1) + " blurs more than " + i);
+      assert.ok(g[i].g1 < g[i - 1].g1 && g[i].g2 < g[i - 1].g2, "level " + (i + 1) + " is clearer than " + i);
     }
-  });
-  // the default 50 is old level 3
-  assert.deepEqual(T.glass(T.GLASS_DEFAULT, false), { bl: "22px", sat: "180%", gb: 0.72, gbr: 0.71 });
-  assert.deepEqual(T.glass(T.GLASS_DEFAULT, true), { bl: "22px", sat: "180%", gb: 0.18, gbr: 0.16 });
-  // linear between neighbouring levels: 60 is 40% of the way from level 3 to level 4
-  assert.deepEqual(T.glass(60, false), { bl: "26.8px", sat: "188%", gb: 0.688, gbr: 0.742 });
-  assert.deepEqual(T.glass(-5, true), T.glass(0, true));
-  assert.deepEqual(T.glass(120, true), T.glass(100, true));
+    assert.deepEqual(at(-5, dark), at(0, dark));
+    assert.deepEqual(at(120, dark), at(100, dark));
+  }
+  assert.deepEqual(at(T.GLASS_DEFAULT, false), { bl: "17px", sat: "160%", g1: 0.14, g2: 0.4, gk: 1 });
+  assert.deepEqual(at(T.GLASS_DEFAULT, true), { bl: "17px", sat: "160%", g1: 0.055, g2: 0.1, gk: 1 });
 });
 
 function staticServer(root) {
@@ -137,7 +131,7 @@ function staticServer(root) {
   });
 }
 
-test("glass slider: continuous range, a11y, persistence, glass-only", { timeout: 90000 }, async (t) => {
+test("glass slider: continuous range, a11y, persistence, no style row", { timeout: 90000 }, async (t) => {
   let chromium;
   try {
     ({ chromium } = require("playwright"));
@@ -153,7 +147,7 @@ test("glass slider: continuous range, a11y, persistence, glass-only", { timeout:
     return;
   }
 
-  const { LEVELS } = await import(pathToFileURL(path.join(ROOT, "tools", "glass-levels.js")).href);
+  const T = themeBlock();
   const words = fs.readFileSync(path.join(PUBLIC, "words.json"), "utf8");
 
   const server = staticServer(PUBLIC);
@@ -170,9 +164,9 @@ test("glass slider: continuous range, a11y, persistence, glass-only", { timeout:
     });
 
     await page.goto(base + "/index.html", { waitUntil: "load" });
-    await page.waitForSelector("#app .acts", { timeout: 20000 });
-    // the stored level 3 (1..5 scale) migrates to 50: exactly the old level 3, blur 22px
-    assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--bl")), "22px");
+    await page.waitForSelector("#app .hm", { timeout: 20000 });
+    // the stored level 3 (1..5 scale) migrates to 50: the approved look, blur 17px
+    assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--bl")), "17px");
 
     await page.click('[data-a="set"]');
     await page.waitForSelector("#gs");
@@ -191,9 +185,8 @@ test("glass slider: continuous range, a11y, persistence, glass-only", { timeout:
     assert.equal(gs.aria, "شدة الزجاج");
     assert.equal(gs.text, "متوسط", "value text names the range");
 
-    // (b) 0, 25, 50, 75 and 100 write exactly the old levels 1..5
+    // (b) 0, 25, 50, 75 and 100 write exactly the mapped values
     const bls = [];
-    const sats = [];
     for (const val of [0, 25, 50, 75, 100]) {
       await page.$eval(
         "#gs",
@@ -203,19 +196,13 @@ test("glass slider: continuous range, a11y, persistence, glass-only", { timeout:
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const v = await page.evaluate(() => {
         const r = document.documentElement.style;
-        return { bl: r.getPropertyValue("--bl"), sat: r.getPropertyValue("--sat"), gb: r.getPropertyValue("--gb"), gbr: r.getPropertyValue("--gbr") };
+        return Object.fromEntries(["bl", "sat", "g1", "g2", "gk"].map((k) => [k, r.getPropertyValue("--" + k)]));
       });
-      const L = LEVELS[val / 25];
-      assert.equal(v.bl, L.bl + "px", "blur at " + val);
-      assert.equal(v.sat, L.sat + "%", "saturate at " + val);
-      assert.equal(v.gb, "rgba(255,255,255," + L.bg.light + ")", "fill alpha at " + val);
-      assert.equal(v.gbr, "rgba(255,255,255," + L.rim.light + ")", "rim alpha at " + val);
+      const g = T.glass(val, false), fill = (a) => "rgba(255,255,255," + a + ")";
+      assert.deepEqual(v, { bl: g.bl, sat: g.sat, g1: fill(g.g1), g2: fill(g.g2), gk: String(g.gk) }, "the variables at " + val);
       bls.push(v.bl);
-      sats.push(v.sat);
     }
     assert.equal(new Set(bls).size, 5, "each point writes a different blur");
-    assert.equal(new Set(sats).size, 5, "each point writes a different saturate");
-    assert.deepEqual(bls, ["4px", "12px", "22px", "34px", "48px"], "the blur goes through the old levels");
 
     // (c) theme order: auto first
     const modes = await page.$$eval("#sh [data-m]", (els) => els.map((e) => e.getAttribute("data-m")));
@@ -226,21 +213,15 @@ test("glass slider: continuous range, a11y, persistence, glass-only", { timeout:
     assert.equal(stored.gl, 100);
     assert.equal(stored.gv, 3);
     await page.reload({ waitUntil: "load" });
-    await page.waitForSelector("#app .acts", { timeout: 20000 });
-    assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--bl")), "48px");
+    await page.waitForSelector("#app .hm", { timeout: 20000 });
+    assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--bl")), T.glass(100, false).bl);
     await page.click('[data-a="set"]');
     await page.waitForSelector("#gs");
     assert.equal(await page.$eval("#gs", (el) => el.value), "100");
 
-    // (e) shown only for the glass style
-    // the glass strength collapses (hidden, inert) in shade and expands again in glass (~200ms)
-    await page.click('[data-st="shade"]');
-    await page.waitForSelector("#gs", { state: "hidden", timeout: 2000 });
-    assert.equal(await page.isVisible("#gs"), false, "slider hidden for shade");
-    assert.equal(await page.$eval("#sh .gsx", (e) => e.inert), true, "the collapsed slider is inert");
-    await page.click('[data-st="glass"]');
-    await page.waitForSelector("#gs", { state: "visible", timeout: 2000 });
-    assert.ok(await page.isVisible("#gs"), "slider shown for glass");
+    // (e) one style: no style row, the slider always shows
+    assert.equal(await page.locator("#sh [data-st]").count(), 0, "no style row");
+    assert.ok(await page.isVisible("#gs"), "the slider shows");
   } finally {
     await browser.close();
     await new Promise((r) => server.close(r));

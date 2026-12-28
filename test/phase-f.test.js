@@ -187,7 +187,7 @@ test("F1: the arrows are a row of two 58px pills below the list (sharing the row
 // ---------------------------------------------------------------------------
 const CUE_ANALYSE = { sr: 44100, N: 32768 };
 
-test("F3: the wrong cue is a short descending pair, A-weighted loudness matched per theme", { timeout: 180000 }, async (t) => {
+test("F3: the wrong cue is a short descending pair, A-weighted loudness matched to the correct one", { timeout: 180000 }, async (t) => {
   const env = await setup(t);
   if (!env) return;
   try {
@@ -224,9 +224,9 @@ test("F3: the wrong cue is a short descending pair, A-weighted loudness matched 
           }
         }
       };
-      const render = async (name, theme) => {
+      const render = async (name) => {
         const oc = new OfflineAudioContext(1, Math.round(sr * 0.5), sr);
-        SND.cue(name, theme, oc);
+        SND.cue(name, oc);
         const b = await oc.startRendering();
         return b.getChannelData(0);
       };
@@ -252,29 +252,20 @@ test("F3: the wrong cue is a short descending pair, A-weighted loudness matched 
         return { db: 20 * Math.log10(rmsA), peak, low, last, peakHz: pkBin * sr / N };
       };
       return {
-        okG: analyse(await render("ok", "glass")), badG: analyse(await render("bad", "glass")),
-        okS: analyse(await render("ok", "shade")), badS: analyse(await render("bad", "shade")),
-        tickG: analyse(await render("tick", "glass")), tickS: analyse(await render("tick", "shade")),
+        ok: analyse(await render("ok")), bad: analyse(await render("bad")), tick: analyse(await render("tick")),
       };
     }, CUE_ANALYSE);
 
     const near = (a, b, tol) => Math.abs(a - b) <= tol;
     const isNote = (hz, list) => list.some((f) => near(hz, f, 4));
-    const gDb = Math.abs(d.okG.db - d.badG.db), sDb = Math.abs(d.okS.db - d.badS.db);
-    const dbMsg = " [glass " + d.okG.db.toFixed(2) + "/" + d.badG.db.toFixed(2) + " = " + (d.badG.db - d.okG.db).toFixed(2) + " dB, shade " + d.okS.db.toFixed(2) + "/" + d.badS.db.toFixed(2) + " = " + (d.badS.db - d.okS.db).toFixed(2) + " dB]";
-    assert.ok(gDb <= 1.5, "glass wrong cue within 1.5 dB of correct (" + gDb.toFixed(2) + " dB)" + dbMsg);
-    assert.ok(sDb <= 1.5, "shade wrong cue within 1.5 dB of correct (" + sDb.toFixed(2) + " dB)" + dbMsg);
-    for (const [name, v] of [["glass", d.badG], ["shade", d.badS]]) {
-      assert.ok(v.peak <= 0.14, name + " wrong cue peak stays <= 0.14 (" + v.peak.toFixed(4) + ")");
-      assert.ok(v.last > 0 && v.last < 0.25, name + " wrong cue is shorter than 250 ms (" + v.last.toFixed(3) + " s)");
-      assert.ok(v.low >= 300, name + " wrong cue fundamental is >= 300 Hz (" + v.low.toFixed(1) + " Hz)");
-      assert.ok(isNote(v.peakHz, [392, 311]), name + " wrong cue is built from 392/311 Hz (" + v.peakHz.toFixed(1) + " Hz)");
-    }
-    // the correct and tick cues are untouched
-    assert.ok(isNote(d.okG.peakHz, [660, 880]), "glass correct cue still uses 660/880 Hz (" + d.okG.peakHz.toFixed(1) + ")");
-    assert.ok(isNote(d.okS.peakHz, [440, 587]), "shade correct cue still uses 440/587 Hz (" + d.okS.peakHz.toFixed(1) + ")");
-    assert.ok(isNote(d.tickG.peakHz, [1400]), "glass tick cue is untouched (" + d.tickG.peakHz.toFixed(1) + ")");
-    assert.ok(isNote(d.tickS.peakHz, [900]), "shade tick cue is untouched (" + d.tickS.peakHz.toFixed(1) + ")");
+    const gap = Math.abs(d.ok.db - d.bad.db);
+    assert.ok(gap <= 1.5, "wrong cue within 1.5 dB of correct (" + d.bad.db.toFixed(2) + " vs " + d.ok.db.toFixed(2) + " dB)");
+    assert.ok(d.bad.peak <= 0.14, "wrong cue peak stays <= 0.14 (" + d.bad.peak.toFixed(4) + ")");
+    assert.ok(d.bad.last > 0 && d.bad.last < 0.25, "wrong cue is shorter than 250 ms (" + d.bad.last.toFixed(3) + " s)");
+    assert.ok(d.bad.low >= 300, "wrong cue fundamental is >= 300 Hz (" + d.bad.low.toFixed(1) + " Hz)");
+    assert.ok(isNote(d.bad.peakHz, [392, 311]), "wrong cue is built from 392/311 Hz (" + d.bad.peakHz.toFixed(1) + " Hz)");
+    assert.ok(isNote(d.ok.peakHz, [660, 880]), "correct cue uses 660/880 Hz (" + d.ok.peakHz.toFixed(1) + ")");
+    assert.ok(isNote(d.tick.peakHz, [1400]), "tick cue is 1400 Hz (" + d.tick.peakHz.toFixed(1) + ")");
   } finally { await env.close(); }
 });
 

@@ -21,8 +21,11 @@ const http = require("http");
 const path = require("path");
 
 const PUBLIC = path.resolve(__dirname, "..", "public");
-// def (green): light [background, accent]; lav and neo at night
-const DEF_LIGHT = ["#F2F0E8", "#1E6B50"], LAV_DARK = "#0B0D22", NEO_DARK = "#0A0E1F", NEO_LIGHT = "#EEF3F6";
+// [background, accent]: the background is the same in every palette, the accent tells them apart
+const DAY = "#F4F2EC", NIGHT = "#0A0E1D";
+const DEF_LIGHT = [DAY, "#1E6B50"], LAV_DARK = [NIGHT, "#B7B2FF"], NEO_DARK = [NIGHT, "#9FB4FF"], NEO_LIGHT = [DAY, "#0B6E8A"];
+// the manifest keeps its colours with the app icons, until the final logo
+const MANIFEST = "#F2F0E8";
 const PAGES = ["/#/", "/word/an-nas-4.html"];
 
 function staticServer(root) {
@@ -38,6 +41,7 @@ function staticServer(root) {
   });
 }
 
+const look = (st) => [st.bg.toUpperCase(), st.ac.toUpperCase()];
 const hex = (rgb) => "#" + (rgb.match(/\d+/g) || []).slice(0, 3).map((n) => (+n).toString(16).padStart(2, "0")).join("").toUpperCase();
 
 async function withBrowser(t, fn) {
@@ -84,7 +88,7 @@ test("first visit: glass + light + the green palette (def), whatever the device'
       assert.strictEqual(st.ac.toUpperCase(), DEF_LIGHT[1], tag + ": def's light accent");
       assert.strictEqual(String(st.meta).toUpperCase(), DEF_LIGHT[0], tag + ": theme-color");
       assert.strictEqual(st.shade, false, tag + ": the glass style, not shade");
-      if (where !== "/#/") assert.strictEqual(st.dk, false, tag + ": day (light) mode, not night (the static pages mark night with .dk)");
+      assert.strictEqual(st.dk, false, tag + ": day (light) mode, not night (.dk)");
       assert.strictEqual(st.cm, false, tag + ": stop-motion off on a device without reduced motion");
       if (where === "/#/") assert.deepStrictEqual(st.app, { mode: "light", pal: "def", style: "glass", cm: false }, tag + ": the app's settings");
       assert.strictEqual(st.raw, null, tag + ": a first visit writes no settings record");
@@ -102,11 +106,11 @@ test("first paint without JavaScript: def's light background in both colour sche
     }
   });
   const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC, "manifest.json"), "utf8"));
-  assert.strictEqual(manifest.theme_color.toUpperCase(), DEF_LIGHT[0], "manifest theme_color");
-  assert.strictEqual(manifest.background_color.toUpperCase(), DEF_LIGHT[0], "manifest background_color");
+  assert.strictEqual(manifest.theme_color.toUpperCase(), MANIFEST, "manifest theme_color");
+  assert.strictEqual(manifest.background_color.toUpperCase(), MANIFEST, "manifest background_color");
   const sw = fs.readFileSync(path.join(PUBLIC, "sw.js"), "utf8");
   const offline = sw.slice(sw.indexOf("const OFFLINE_HTML"), sw.indexOf("\n", sw.indexOf("const OFFLINE_HTML")));
-  assert.ok(offline.includes('content="#F2F0E8"') && offline.includes("background:#F2F0E8"), "the service worker's offline page uses def's light background");
+  assert.ok(offline.includes('content="#F4F2EC"') && offline.includes("background:#F4F2EC"), "the service worker's offline page uses def's light background");
 });
 
 test("first visit with reduced motion: stop-motion still follows the device", { timeout: 180000 }, async (t) => {
@@ -125,14 +129,14 @@ test("a saved choice wins: dark + lav stays dark + lav; a saved auto still follo
     for (const scheme of ["dark", "light"]) for (const where of PAGES) {
       const tag = where + " (" + scheme + " device)";
       const st = await load(br, base, where, { scheme, saved: { mode: "dark", pal: "lav" } });
-      assert.strictEqual(st.bg.toUpperCase(), LAV_DARK, tag + ": painted in lav's night background");
-      assert.strictEqual(String(st.meta).toUpperCase(), LAV_DARK, tag + ": theme-color");
-      if (where !== "/#/") assert.strictEqual(st.dk, true, tag + ": night (.dk on the static pages)");
+      assert.deepStrictEqual(look(st), LAV_DARK, tag + ": painted in lav's night colours");
+      assert.strictEqual(String(st.meta).toUpperCase(), LAV_DARK[0], tag + ": theme-color");
+      assert.strictEqual(st.dk, true, tag + ": night (.dk)");
       if (where === "/#/") assert.deepStrictEqual([st.app.mode, st.app.pal], ["dark", "lav"], tag + ": the app's settings");
       const rec = JSON.parse(st.raw);
       assert.deepStrictEqual([rec.mode, rec.pal], ["dark", "lav"], tag + ": the saved record keeps its choice");
       const auto = await load(br, base, where, { scheme, saved: { mode: "auto", pal: "neo", sv: 2 } });
-      assert.strictEqual(auto.bg.toUpperCase(), scheme === "dark" ? NEO_DARK : NEO_LIGHT, tag + ": a saved auto follows the device");
+      assert.deepStrictEqual(look(auto), scheme === "dark" ? NEO_DARK : NEO_LIGHT, tag + ": a saved auto follows the device");
     }
   });
 });

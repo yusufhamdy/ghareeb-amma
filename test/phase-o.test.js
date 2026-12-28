@@ -1,12 +1,12 @@
 "use strict";
 /*
  * phase-o.test.js - Phase O acceptance: the challenge day-complete button
- * plays two new theme-aware cues and nothing else does.
+ * plays two cues and nothing else does.
  *   O1a  done/undo cues: length, peak, A-weighted loudness vs the existing
  *        correct cue, and pitch (done = three ascending notes >= 500 Hz,
  *        undo = one note gliding down, fundamental >= 300 Hz).
  *   O1b  one tap on the complete button calls the done sound exactly once and
- *        the next tap calls the undo sound exactly once, per theme.
+ *        the next tap calls the undo sound exactly once.
  *   O1c  opening an already completed day, reloading, and sound-off never
  *        create an AudioContext.
  *
@@ -93,7 +93,7 @@ test("O1a: done/undo cues are short, soft, loudness-matched and the right pitch"
   try {
     const page = await env.page(400, 900);
     await page.waitForFunction(() => typeof SND !== "undefined" && typeof SND.cue === "function");
-    const d = await page.evaluate(async (cfg) => {
+    const v = await page.evaluate(async (cfg) => {
       const sr = cfg.sr, N = cfg.N;
       const aw = (f) => {
         const f2 = f * f;
@@ -116,9 +116,9 @@ test("O1a: done/undo cues are short, soft, loudness-matched and the right pitch"
           }
         }
       };
-      const render = async (name, theme) => {
+      const render = async (name) => {
         const oc = new OfflineAudioContext(1, Math.round(sr * 0.5), sr);
-        SND.cue(name, theme, oc);
+        SND.cue(name, oc);
         const b = await oc.startRendering();
         return Array.from(b.getChannelData(0));
       };
@@ -151,86 +151,77 @@ test("O1a: done/undo cues are short, soft, loudness-matched and the right pitch"
         for (let k = Math.floor(lo * n / sr); k <= Math.ceil(hi * n / sr); k++) { const m = re[k] * re[k] + im[k] * im[k]; if (m > pk) { pk = m; b = k; } }
         return b * sr / n;
       };
-      const res = {};
-      for (const theme of ["glass", "shade"]) {
-        const ok = analyse(await render("ok", theme));
-        const doneBuf = await render("done", theme);
-        const undoBuf = await render("undo", theme);
-        const done = analyse(doneBuf), undo = analyse(undoBuf);
-        res[theme] = {
-          okDb: ok.db, doneDb: done.db, undoDb: undo.db,
-          okPeak: ok.peak, donePeak: done.peak, undoPeak: undo.peak,
-          doneLast: done.last, undoLast: undo.last, undoLow: undo.low,
-          doneF: [winHz(doneBuf, 0, 0.11, 400, 2000), winHz(doneBuf, 0.11, 0.22, 400, 2000), winHz(doneBuf, 0.23, 0.35, 400, 2000)],
-          undoF0: winHz(undoBuf, 0, 0.05, 300, 600), undoF1: winHz(undoBuf, 0.1, 0.14, 300, 600),
-        };
-      }
-      return res;
+      const ok = analyse(await render("ok"));
+      const doneBuf = await render("done");
+      const undoBuf = await render("undo");
+      const done = analyse(doneBuf), undo = analyse(undoBuf);
+      return {
+        okDb: ok.db, doneDb: done.db, undoDb: undo.db,
+        okPeak: ok.peak, donePeak: done.peak, undoPeak: undo.peak,
+        doneLast: done.last, undoLast: undo.last, undoLow: undo.low,
+        doneF: [winHz(doneBuf, 0, 0.11, 400, 2000), winHz(doneBuf, 0.11, 0.22, 400, 2000), winHz(doneBuf, 0.23, 0.35, 400, 2000)],
+        undoF0: winHz(undoBuf, 0, 0.05, 300, 600), undoF1: winHz(undoBuf, 0.1, 0.14, 300, 600),
+      };
     }, CUE_ANALYSE);
 
-    for (const theme of ["glass", "shade"]) {
-      const v = d[theme];
-      t.diagnostic(theme + ": ok " + v.okDb.toFixed(2) + " dB, done " + v.doneDb.toFixed(2) +
-        " dB (" + (v.doneDb - v.okDb).toFixed(2) + "), undo " + v.undoDb.toFixed(2) +
-        " dB (" + (v.undoDb - v.doneDb).toFixed(2) + "), peaks " + v.donePeak.toFixed(4) + "/" + v.undoPeak.toFixed(4) +
-        ", lengths " + v.doneLast.toFixed(3) + "s/" + v.undoLast.toFixed(3) + "s, doneF " +
-        v.doneF.map((f) => f.toFixed(0)).join(",") + ", undoF " + v.undoF0.toFixed(0) + "->" + v.undoF1.toFixed(0));
-      assert.ok(v.doneLast > 0 && v.doneLast < 0.4, theme + ": done cue stays under 400 ms (" + v.doneLast.toFixed(3) + " s)");
-      assert.ok(v.undoLast > 0 && v.undoLast < 0.2, theme + ": undo cue stays under 200 ms (" + v.undoLast.toFixed(3) + " s)");
-      assert.ok(v.donePeak <= 0.14, theme + ": done peak <= 0.14 (" + v.donePeak.toFixed(4) + ")");
-      assert.ok(v.undoPeak <= 0.14, theme + ": undo peak <= 0.14 (" + v.undoPeak.toFixed(4) + ")");
-      assert.ok(v.okPeak <= 0.14, theme + ": the existing correct cue is untouched (peak " + v.okPeak.toFixed(4) + ")");
-      const doneOk = Math.abs(v.doneDb - v.okDb);
-      assert.ok(doneOk <= 1.5, theme + ": done within 1.5 dB of the correct cue (" + doneOk.toFixed(2) + " dB)");
-      const below = v.doneDb - v.undoDb;
-      assert.ok(below >= 1.5 && below <= 4, theme + ": undo sits 1.5-4 dB below done (" + below.toFixed(2) + " dB)");
-      const f = v.doneF;
-      assert.ok(f[0] >= 500 && f[1] >= 500 && f[2] >= 500, theme + ": done notes are all >= 500 Hz (" + f.map((x) => x.toFixed(0)) + ")");
-      assert.ok(f[0] < f[1] && f[1] < f[2], theme + ": done notes ascend (" + f.map((x) => x.toFixed(0)) + ")");
-      assert.ok(f[1] - f[0] > 50 && f[2] - f[1] > 50, theme + ": the three done notes are distinct");
-      assert.ok(Math.abs(f[0] - 523) <= 8 && Math.abs(f[1] - 659) <= 8 && Math.abs(f[2] - 784) <= 8,
-        theme + ": done notes are 523/659/784 Hz (" + f.map((x) => x.toFixed(0)).join(",") + ")");
-      assert.ok(v.undoLow >= 300, theme + ": undo fundamental >= 300 Hz (" + v.undoLow.toFixed(1) + ")");
-      assert.ok(v.undoF0 >= 400 && v.undoF0 <= 460, theme + ": undo starts near 440 Hz (" + v.undoF0.toFixed(0) + ")");
-      assert.ok(v.undoF1 >= 310 && v.undoF1 <= 380, theme + ": undo falls to near 330 Hz (" + v.undoF1.toFixed(0) + ")");
-      assert.ok(v.undoF1 < v.undoF0 - 50, theme + ": the undo note really falls");
-    }
+    t.diagnostic("ok " + v.okDb.toFixed(2) + " dB, done " + v.doneDb.toFixed(2) +
+      " dB (" + (v.doneDb - v.okDb).toFixed(2) + "), undo " + v.undoDb.toFixed(2) +
+      " dB (" + (v.undoDb - v.doneDb).toFixed(2) + "), peaks " + v.donePeak.toFixed(4) + "/" + v.undoPeak.toFixed(4) +
+      ", lengths " + v.doneLast.toFixed(3) + "s/" + v.undoLast.toFixed(3) + "s, doneF " +
+      v.doneF.map((f) => f.toFixed(0)).join(",") + ", undoF " + v.undoF0.toFixed(0) + "->" + v.undoF1.toFixed(0));
+    assert.ok(v.doneLast > 0 && v.doneLast < 0.4, "done cue stays under 400 ms (" + v.doneLast.toFixed(3) + " s)");
+    assert.ok(v.undoLast > 0 && v.undoLast < 0.2, "undo cue stays under 200 ms (" + v.undoLast.toFixed(3) + " s)");
+    assert.ok(v.donePeak <= 0.14, "done peak <= 0.14 (" + v.donePeak.toFixed(4) + ")");
+    assert.ok(v.undoPeak <= 0.14, "undo peak <= 0.14 (" + v.undoPeak.toFixed(4) + ")");
+    assert.ok(v.okPeak <= 0.14, "the existing correct cue is untouched (peak " + v.okPeak.toFixed(4) + ")");
+    const doneOk = Math.abs(v.doneDb - v.okDb);
+    assert.ok(doneOk <= 1.5, "done within 1.5 dB of the correct cue (" + doneOk.toFixed(2) + " dB)");
+    const below = v.doneDb - v.undoDb;
+    assert.ok(below >= 1.5 && below <= 4, "undo sits 1.5-4 dB below done (" + below.toFixed(2) + " dB)");
+    const f = v.doneF;
+    assert.ok(f[0] >= 500 && f[1] >= 500 && f[2] >= 500, "done notes are all >= 500 Hz (" + f.map((x) => x.toFixed(0)) + ")");
+    assert.ok(f[0] < f[1] && f[1] < f[2], "done notes ascend (" + f.map((x) => x.toFixed(0)) + ")");
+    assert.ok(f[1] - f[0] > 50 && f[2] - f[1] > 50, "the three done notes are distinct");
+    assert.ok(Math.abs(f[0] - 523) <= 8 && Math.abs(f[1] - 659) <= 8 && Math.abs(f[2] - 784) <= 8,
+      "done notes are 523/659/784 Hz (" + f.map((x) => x.toFixed(0)).join(",") + ")");
+    assert.ok(v.undoLow >= 300, "undo fundamental >= 300 Hz (" + v.undoLow.toFixed(1) + ")");
+    assert.ok(v.undoF0 >= 400 && v.undoF0 <= 460, "undo starts near 440 Hz (" + v.undoF0.toFixed(0) + ")");
+    assert.ok(v.undoF1 >= 310 && v.undoF1 <= 380, "undo falls to near 330 Hz (" + v.undoF1.toFixed(0) + ")");
+    assert.ok(v.undoF1 < v.undoF0 - 50, "the undo note really falls");
   } finally { await env.close(); }
 });
 
 // ---------------------------------------------------------------------------
-// O1b: taps on the complete button - done once, then undo once, per theme
+// O1b: taps on the complete button - done once, then undo once
 // ---------------------------------------------------------------------------
-test("O1b: one tap plays done once and the next tap plays undo once, per theme", { timeout: 300000 }, async (t) => {
-  for (const style of ["glass", "shade"]) {
-    const env = await setup(t, { set: { snd: true, style } });
-    if (!env) return;
-    try {
-      const page = await env.page(400, 900);
-      await page.waitForFunction(() => typeof SND !== "undefined");
-      await nav(page, "#/day/1");
-      await page.waitForFunction(() => document.querySelectorAll("#dw .dcard").length > 0, null, { timeout: 20000 });
-      // stub the sound entry points before any interaction
-      await page.evaluate(() => {
-        window.__calls = [];
-        SND.done = function () { window.__calls.push("done"); };
-        SND.undo = function () { window.__calls.push("undo"); };
-        document.querySelectorAll("#dw .dcard").forEach((c) => c.click());
-      });
-      await page.waitForFunction((b) => { const e = document.querySelector(b); return e && !e.disabled; }, BTN, { timeout: 15000 });
+test("O1b: one tap plays done once and the next tap plays undo once", { timeout: 300000 }, async (t) => {
+  const env = await setup(t, { set: { snd: true } });
+  if (!env) return;
+  try {
+    const page = await env.page(400, 900);
+    await page.waitForFunction(() => typeof SND !== "undefined");
+    await nav(page, "#/day/1");
+    await page.waitForFunction(() => document.querySelectorAll("#dw .dcard").length > 0, null, { timeout: 20000 });
+    // stub the sound entry points before any interaction
+    await page.evaluate(() => {
+      window.__calls = [];
+      SND.done = function () { window.__calls.push("done"); };
+      SND.undo = function () { window.__calls.push("undo"); };
+      document.querySelectorAll("#dw .dcard").forEach((c) => c.click());
+    });
+    await page.waitForFunction((b) => { const e = document.querySelector(b); return e && !e.disabled; }, BTN, { timeout: 15000 });
 
-      await page.click(BTN);
-      await page.waitForFunction(() => window.__calls.length >= 1, null, { timeout: 5000 });
-      let calls = await page.evaluate(() => window.__calls);
-      assert.deepEqual(calls, ["done"], style + ": the completing tap plays the done sound exactly once");
+    await page.click(BTN);
+    await page.waitForFunction(() => window.__calls.length >= 1, null, { timeout: 5000 });
+    let calls = await page.evaluate(() => window.__calls);
+    assert.deepEqual(calls, ["done"], "the completing tap plays the done sound exactly once");
 
-      await page.click(BTN);
-      await page.waitForFunction(() => window.__calls.length >= 2, null, { timeout: 5000 });
-      calls = await page.evaluate(() => window.__calls);
-      assert.deepEqual(calls, ["done", "undo"], style + ": the cancelling tap plays the undo sound exactly once");
-      await page.close();
-    } finally { await env.close(); }
-  }
+    await page.click(BTN);
+    await page.waitForFunction(() => window.__calls.length >= 2, null, { timeout: 5000 });
+    calls = await page.evaluate(() => window.__calls);
+    assert.deepEqual(calls, ["done", "undo"], "the cancelling tap plays the undo sound exactly once");
+    await page.close();
+  } finally { await env.close(); }
 });
 
 // ---------------------------------------------------------------------------

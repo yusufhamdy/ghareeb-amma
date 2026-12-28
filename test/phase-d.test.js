@@ -83,69 +83,54 @@ function cs(page, sel, props) {
 }
 
 // ---------------------------------------------------------------------------
-// D1: glass draw button keeps its fill and gains a rim/glow on hover
+// D1: a filled button keeps its fill and gains a rim/glow on hover
 // ---------------------------------------------------------------------------
 const WORD_COUNT = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", "words.json"), "utf8")).reduce((n, s) => n + s.words.length, 0); // the published words: pages, images and sitemap entries must equal it exactly
 
-test("D1: glass filled draw button keeps its background and changes its shadow; shade still inverts", { timeout: 120000 }, async (t) => {
-  const env = await setup(t, { set: { style: "glass", mode: "light" } });
-  if (!env) return;
-  try {
-    const page = await env.page(390, 844);
-    await nav(page, "#/");
-    await page.waitForSelector('#app .acts [data-a="rnd"]', { timeout: 20000 });
-    const sel = '#app .acts [data-a="rnd"]';
-    const before = await cs(page, sel, ["background-color", "box-shadow"]);
-    await page.hover(sel);
-    await page.waitForTimeout(400);
-    const after = await cs(page, sel, ["background-color", "box-shadow"]);
-    assert.equal(after["background-color"], before["background-color"], "glass filled button keeps its background on hover");
-    assert.notEqual(after["box-shadow"], before["box-shadow"], "glass filled button gains a hover box-shadow");
-    assert.ok(/inset/.test(after["box-shadow"]), "the hover shadow is an inner rim + glow");
-  } finally { await env.close(); }
+const FILLED = "#app .hmc a.btn";
 
-  const envS = await setup(t, { set: { style: "shade", mode: "light" } });
-  if (!envS) return;
-  try {
-    const page = await envS.page(390, 844);
-    await nav(page, "#/");
-    await page.waitForSelector('#app .acts [data-a="rnd"]', { timeout: 20000 });
-    const sel = '#app .acts [data-a="rnd"]';
-    const before = await cs(page, sel, ["background-color"]);
-    await page.hover(sel);
-    await page.waitForTimeout(400);
-    const after = await cs(page, sel, ["background-color"]);
-    assert.notEqual(after["background-color"], before["background-color"], "shade filled button still inverts (background changes) on hover");
-  } finally { await envS.close(); }
+test("D1: a filled button keeps its background and changes its shadow on hover", { timeout: 120000 }, async (t) => {
+  for (const mode of ["light", "dark"]) {
+    const env = await setup(t, { set: { mode } });
+    if (!env) return;
+    try {
+      const page = await env.page(390, 844);
+      await page.waitForSelector(FILLED, { timeout: 20000 });
+      const props = ["background-color", "background-image", "box-shadow"];
+      const before = await cs(page, FILLED, props);
+      await page.hover(FILLED);
+      await page.waitForTimeout(400);
+      const after = await cs(page, FILLED, props);
+      assert.equal(after["background-color"], before["background-color"], mode + ": the background stays on hover");
+      assert.equal(after["background-image"], before["background-image"], mode + ": the gradient stays on hover");
+      assert.notEqual(after["box-shadow"], before["box-shadow"], mode + ": the button gains a hover box-shadow");
+      assert.ok(/inset/.test(after["box-shadow"]), mode + ": the hover shadow is an inner rim + glow");
+    } finally { await env.close(); }
+  }
 });
 
 // ---------------------------------------------------------------------------
 // D2: buttons never move on hover; cards keep their very light lift
 // ---------------------------------------------------------------------------
-test("D2: buttons keep transform none on hover in both themes; a result card still lifts", { timeout: 120000 }, async (t) => {
-  for (const style of ["glass", "shade"]) {
-    const env = await setup(t, { set: { style, mode: "light" } });
+test("D2: buttons keep transform none on hover; a result card still lifts", { timeout: 120000 }, async (t) => {
+  for (const mode of ["light", "dark"]) {
+    const env = await setup(t, { set: { mode } });
     if (!env) return;
     try {
       const page = await env.page(390, 844);
-      await nav(page, "#/");
-      await page.waitForSelector('#app .acts .btn[data-a="rnd"]', { timeout: 20000 });
-      await page.hover('.acts .btn[data-a="rnd"]');
-      await page.waitForTimeout(400);
-      const filled = await cs(page, '.acts .btn[data-a="rnd"]', ["transform"]);
-      assert.equal(filled.transform, "none", style + ": filled .btn does not move on hover");
-      await page.hover(".acts .btn.o");
-      await page.waitForTimeout(400);
-      const outlined = await cs(page, ".acts .btn.o", ["transform"]);
-      assert.equal(outlined.transform, "none", style + ": .btn.o does not move on hover");
-
+      const hovered = async (sel) => {
+        await page.waitForSelector(sel, { timeout: 20000 });
+        const before = await cs(page, sel, ["transform"]);
+        await page.hover(sel);
+        await page.waitForTimeout(400);
+        return [before.transform, (await cs(page, sel, ["transform"])).transform];
+      };
+      assert.equal((await hovered(FILLED))[1], "none", mode + ": filled .btn does not move on hover");
+      await nav(page, "#/word/78-0");
+      assert.equal((await hovered("#app .acts .btn.o"))[1], "none", mode + ": .btn.o does not move on hover");
       await nav(page, "#/surah/78");
-      await page.waitForSelector("#app .list.rs a.row", { timeout: 20000 });
-      const c1 = await cs(page, "#app .list.rs a.row", ["transform"]);
-      await page.hover("#app .list.rs a.row");
-      await page.waitForTimeout(400);
-      const c2 = await cs(page, "#app .list.rs a.row", ["transform"]);
-      assert.notEqual(c2.transform, c1.transform, style + ": a result card still changes transform on hover");
+      const [rest, lifted] = await hovered("#app .list.rs a.row");
+      assert.notEqual(lifted, rest, mode + ": a result card still changes transform on hover");
     } finally { await env.close(); }
   }
 });
@@ -242,8 +227,8 @@ async function sampleNav(page, hash, sel) {
 }
 function near(samples, tt) { return samples.reduce((a, b) => (Math.abs(b.t - tt) < Math.abs(a.t - tt) ? b : a), samples[0]); }
 
-test("D4: navigating between routes never fades the new page (all themes)", { timeout: 180000 }, async (t) => {
-  const combos = [["glass", "light", 390], ["glass", "dark", 390], ["shade", "light", 1440], ["shade", "dark", 1440]];
+test("D4: navigating between routes never fades the new page (day and night, phone and desktop)", { timeout: 180000 }, async (t) => {
+  const combos = [["glass", "light", 390], ["glass", "dark", 390], ["glass", "light", 1440], ["glass", "dark", 1440]];
   for (const [style, mode, w] of combos) {
     const env = await setup(t, { set: { style, mode } });
     if (!env) return;
