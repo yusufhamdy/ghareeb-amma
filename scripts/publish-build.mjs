@@ -164,30 +164,6 @@ const SURAH_NO = {
   "\u0627\u0644\u0646\u0628\u0623": 78,
 };
 
-// Legacy inline stylesheet (kept for the legal pages' older look). The shared
-// stylesheet for every static page is the app's own <style> block, extracted
-// from public/index.html at build time by appCss() below and committed as
-// public/css/app.css.
-const LEGACY_CSS =
-  // the first-visit default: light, the green palette "def"; theme-boot.js applies a saved choice before first paint
-  ":root{--bg:#F4F2EC;--tx:#1D2B25;--mu:#55645D;--ac:#1E6B50;--ln:rgba(29,43,37,.14);--gb:rgba(255,255,255,.62)}\n" +
-  "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Arabic',sans-serif;line-height:1.8}\n" +
-  "main{max-width:680px;margin:0 auto;padding:22px 18px 60px}a{color:var(--ac);text-decoration:none}.q{font-family:'KFGQPC Uthmanic Hafs','Amiri Quran',serif}.aq{font-family:'Amiri Quran',serif}.sn{font-family:'Amiri',serif;font-weight:700}\n" +
-  ".m{color:var(--mu);font-size:14px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}\n" +
-  ".logo{font-size:27px}h1{font-size:44px;margin:8px 0;color:var(--ac);line-height:1.5}\n" +
-  // room for Amiri Quran's descenders under the heading: (ascent 1.815em + descent 0.634em - line-height) / 2 (see index.html, N2)
-  "h1.aq{padding-bottom:calc((1.815em + .634em - 1.5em) / 2)}\n" +
-  ".card{background:var(--gb);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:12px 0}\n" +
-  ".pill{display:inline-flex;align-items:center;gap:8px;background:var(--gb);border:1px solid var(--ln);border-radius:999px;padding:9px 16px;font-size:15px}\n" +
-  ".cols{display:grid;gap:12px}@media(min-width:800px){.cols{grid-template-columns:1fr 1fr;align-items:start}}\n" +
-  ".wd{font-size:40px;line-height:1.7;color:var(--ac);text-align:center;margin:2px 0 6px;padding:0 4px}\n" +
-  ".ay{font-size:24px;line-height:2.15;text-align:center;padding:0 4px}mark{background:none;color:var(--ac);border-bottom:2px solid var(--ac)}\n" +
-  ".mn{font-size:19px;line-height:1.9}.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}\n" +
-  ".btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:24px;background:var(--ac);color:var(--bg);font-weight:600;font-size:16px}\n" +
-  ".btn.o{background:transparent;color:var(--ac);border:1px solid var(--ac)}h2{font-size:20px;margin:6px 0 12px;text-align:center}\n" +
-  ".chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.chip{display:inline-block;background:var(--gb);border:1px solid var(--ln);border-radius:999px;padding:10px 16px;font-size:20px}\n" +
-  "footer{margin-top:26px;text-align:center;border-top:1px solid var(--ln);padding-top:16px}.fl{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-bottom:8px;font-size:14px}";
-
 // Extra rules the app renders with JS/markup the static pages also need (footer,
 // legal paragraphs, the standalone legal <main>). ASCII only.
 const STATIC_CSS_TAIL =
@@ -418,6 +394,11 @@ function staticHead(o) {
 const CHEV_R = '<svg class="i-cv i-cr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const CHEV_L = '<svg class="i-cv i-cl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 // list rows keep a plain chevron: they are rows, not buttons, and do not nudge
+// a surah's number inside the rosette that index.html defines as the symbol #ros
+function rosette(n) {
+  const d = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8").match(/<symbol id="ros"[^>]*><path d="([^"]+)"/)[1];
+  return '<span class="bd"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="r2" d="' + d + '"/></svg><b>' + n + "</b></span>";
+}
 const ROW_CHEV = CHEV_L.replace(' class="i-cv i-cl"', "");
 const EXT =
   '<svg class="im i-ex" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 10 14M18 14v6H4V6h6"/></svg>';
@@ -645,13 +626,13 @@ export function renderSurahPage(s) {
   ];
   const sbtn = (o, dir) => {
     const label = dir === "pv" ? A.PREV_SURAH : A.NEXT_SURAH;
-    return navBtn(o ? { label, href: "/surah/" + o.slug + ".html", surah: o.name, aria: label + A.COMMA + o.name } : { label, href: null }, dir);
+    return navBtn(o ? { label: o.name, href: "/surah/" + o.slug + ".html", aria: label + A.COMMA + o.name } : { label, href: null }, dir);
   };
   const rows = s.words
     .map(
       (w) =>
         '<a class="row" href="/word/' + w.slug + '.html">' +
-        '<span class="q w" style="flex:1;font-size:25px">' + headword(s.no, w) + "</span>" +
+        '<span class="w q">' + headword(s.no, w) + "</span>" +
         '<span class="m">' + A.AYAH + esc(w.label) + "</span>" + ROW_CHEV + "</a>"
     )
     .join("");
@@ -662,7 +643,7 @@ export function renderSurahPage(s) {
     '<header><a class="lgx" href="/"><span class="vh">' + A.LOGO + "</span></a>" +
     '<a class="pill" href="/#/surah/' + s.no + '">' + EXT + A.APP + "</a></header>\n" +
     "<main>" +
-    '<div class="shd"><h1 class="q">' + esc(s.name) + '</h1><div class="sub">' + count + "</div>" +
+    '<div class="shd"><div class="sht2">' + rosette(s.no) + "<div><h1>" + esc(s.name) + '</h1><div class="sub">' + count + "</div></div></div>" +
     '<div class="cw snav">' +
     '<div class="list g rs">' + rows + "</div>" +
     sbtn(s.prev, "pv") + sbtn(s.next, "nx") + "</div></div>\n" +
@@ -674,14 +655,14 @@ export function renderSurahPage(s) {
 }
 
 // Static legal pages: /about, /privacy, /terms, /rights. Text is verbatim from
-// shared/legal.js (never retyped here). Same bare sheet as the word pages.
+// shared/legal.js (never retyped here). Same look as the word pages.
 export function renderLegalPage(entry) {
   const title = esc(entry.title) + " | " + A.LOGO;
   // The contact email becomes a mailto link; the paragraph text itself is unchanged.
   const paras = entry.paras.map((p) => '<p class="para">' + esc(p).replace(EMAIL_RE, '<a href="mailto:$&">$&</a>') + "</p>").join("\n");
   return (
     "<!doctype html>\n" +
-    '<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+    '<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F4F2EC">\n' +
     "<title>" + title + "</title>\n" +
     '<meta name="description" content="' + esc(entry.title) + '">\n' +
     '<link rel="canonical" href="' + SITE + "/" + entry.slug + '/">\n' +
@@ -689,13 +670,13 @@ export function renderLegalPage(entry) {
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(entry.title) + '"><meta name="twitter:description" content="' + esc(entry.title) + '"><meta name="twitter:image" content="' + SITE + '/og-2026-10.png">\n' +
     '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n' +
     '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/css/app.css">\n' +
-    "<style>" + LEGACY_CSS + ".para{font-size:17px;line-height:1.95;margin:0 0 14px}</style>\n" +
-    '<script src="/theme-boot.js"></script></head>\n' +
-    '<body><main class="legal"><a href="/" class="logo sn" style="font-size:28px;text-decoration:none;display:flex;width:fit-content">' + A.LOGO_ICON + A.LOGO + "</a>\n" +
-    '<h1 class="aq" style="font-size:40px">' + esc(entry.title) + "</h1>\n" +
-    paras + "\n" +
-    '<a class="b" href="/">' + A.HOME + "</a>\n" +
-    "</main>" + CF_BEACON + "</body></html>"
+    '<script src="/theme-boot.js"></script>\n<script src="/glass.js" defer></script></head>\n' +
+    '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +
+    '<header><a class="lgx" href="/"><span class="vh">' + A.LOGO + "</span></a></header>\n" +
+    '<main class="nar"><h1>' + esc(entry.title) + "</h1>\n" +
+    '<div class="g card lg2" data-gl="30">' + paras + "</div></main>\n" +
+    staticFooter(new Date().getFullYear()).replace(INSTALL_FOOTER_LINK, "") +
+    "</div>" + WordView.nav(-1) + CF_BEACON + "</body></html>"
   );
 }
 

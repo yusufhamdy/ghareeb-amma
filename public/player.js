@@ -40,6 +40,16 @@
       var f = b.querySelector(".rcf"); // the full name, shown in place of the short one on a tablet
       if (f) f.textContent = r[1];
     });
+    root.querySelectorAll("[data-sample]").forEach(function (b) {
+      b.setAttribute("data-rec", r[0]);
+      b.setAttribute("aria-label", b.__label = T.SAMPLE + r[1]);
+    });
+  }
+  // the settings row: the reciter's full name (opens the picker) and a sample of the voice
+  function row() {
+    var r = chosen();
+    return '<div class="setr"><button type="button" data-reciter data-full>' + ICON.mic + '<span class="rcn">' + r[1] + '</span></button><button type="button" class="ply" data-sample data-play="' + sampleIds() +
+      '" data-rec="' + r[0] + '" data-title="' + SITE + '" aria-label="' + T.SAMPLE + r[1] + '">' + ICON.play + "</button></div>";
   }
   function playing() { return !!(audio && now && !audio.paused); }
 
@@ -164,6 +174,7 @@
     });
     dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") e.stopPropagation(); // closes the picker only, not the settings under it
       var step = { ArrowDown: 1, ArrowLeft: 1, ArrowUp: -1, ArrowRight: -1 }[e.key], r = [].slice.call(dialog.querySelectorAll('[role="radio"]')), i = r.indexOf(document.activeElement);
       if (!step || i < 0) return;
       e.preventDefault();
@@ -202,10 +213,10 @@
   function init() {
     names(document);
     new MutationObserver(function (l) {
-      l.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && n.querySelector("[data-reciter]")) names(n); }); });
+      l.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType !== 1 || !n.querySelector("[data-reciter]")) return; names(n); if (now) paint(); }); });
     }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.body) init(); else document.addEventListener("DOMContentLoaded", init);
 
-  window.GQPlayer = { playing: playing, stop: stop, open: openPicker, reciter: function () { return chosen()[1]; }, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} names(document); } };
+  window.GQPlayer = { playing: playing, row: row, stop: stop, open: openPicker, reciter: function () { return chosen()[1]; }, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} names(document); } };
 })();
