@@ -394,23 +394,29 @@ svg.i-cv{transform:none!important;transition:none!important}:is(svg.im,svg.im *,
 .sfb{display:none}
 /* install banner and footer link (install.js): above the bottom nav (the app) or the screen's bottom edge (static pages) */
 .fl .fi{display:none;align-items:center;gap:5px}html.gq-can-inst .fl .fi{display:inline-flex}
-.inst{--gap:12px;--nav:66px;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--nav) + var(--gap));width:min(440px,calc(100% - 40px));box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;padding-block:12px;padding-inline:14px 8px;border-radius:24px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);box-shadow:0 12px 36px rgba(0,0,0,.22)}
-.inst-solo{--nav:0px}.inst-iosOld{--gap:24px;padding-bottom:18px}.inst-ios26{--gap:46px}
+.inst{--gap:12px;--nav:66px;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--nav) + var(--gap));width:min(420px,calc(100% - 40px));box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:28px;color:var(--tx);animation:inst-in .5s cubic-bezier(.2,.8,.2,1)}
+.inst.g{background:linear-gradient(180deg,#fff,#FAFBF8);-webkit-backdrop-filter:none;backdrop-filter:none}.dk .inst.g{background:linear-gradient(180deg,#222A4E,#141A34)}
+.inst-solo{--nav:0px}.inst-iosOld{--gap:24px;padding-bottom:20px}.inst-ios26{--gap:46px}
+@media(min-width:601px){.inst{--nav:82px}}@media(min-width:1024px){.inst{--nav:4px;left:auto;transform:none;inset-inline-end:24px;width:400px}}
 @media(max-height:500px) and (orientation:landscape) and (max-width:1023px){.inst:not(.inst-solo){--nav:40px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + var(--nav) + var(--gap))}}
-.inst-lg{width:48px;height:48px;border-radius:12px;flex:none}
-.inst-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:5px;font-size:13px;line-height:1.6}
-.inst-t{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:2px}.inst-s{color:var(--mu)}
-.inst-go{align-self:flex-start;height:40px;margin-top:8px;padding:0 18px;white-space:nowrap}
-/* the close button: a 44x44 target around a 32px circle; its circle sits as far from the top and left edges as the
-   logo from the top and right ones, centred on the title's first line (the Android install button sits under the title) */
-.inst-x{flex:none;width:44px;height:44px;margin:-6px 0;padding:0;border:0;background:none;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.inst-xc{width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--tx) 9%,transparent);display:flex;align-items:center;justify-content:center}
+/* the mark of the header logo, cut out of the same file */
+.inst-lg{width:44px;height:44px;border-radius:11px;flex:none;background:var(--logo) right/auto 44px no-repeat}
+.inst-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.7}
+.inst-t{text-wrap:balance;font-size:15.5px;font-weight:600;line-height:1.55;min-height:36px;padding-top:5px;box-sizing:border-box}.inst-s{color:var(--mu)}
+.inst-acts{display:flex;gap:6px;margin-top:10px}.inst-go{height:44px;padding:0 18px;font-size:15px;white-space:nowrap}
+.inst-no{height:44px;padding:0 14px;border:0;border-radius:22px;background:none;color:var(--tx);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+/* the close button: a 44x44 target around a 34px circle in the card's corner, level with the title's first line */
+.inst-x{flex:none;width:44px;height:44px;margin:-5px;padding:0;border:0;background:none;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.inst-xc{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--tx) 12%,transparent);display:flex;align-items:center;justify-content:center;transition:background .2s}
+@media(hover:hover){.inst-x:hover .inst-xc,.inst-no:hover{background:color-mix(in srgb,var(--tx) 20%,transparent)}.inst-no:hover{background:color-mix(in srgb,var(--tx) 9%,transparent)}}
 .inst-ar{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--btf);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.2);animation:inst-dn 1.2s ease-in-out infinite}
 .inst-ar svg{width:20px;height:20px}
 .inst-ar-end{top:calc(100% + 6px);right:32px}.inst-ar-mid{top:calc(100% - 12px);left:calc(50% - 15px)}
 .inst-ar-top{position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 4px);right:12px;width:26px;height:26px;animation-name:inst-up}.inst-ar-top svg{width:18px;height:18px}
 @keyframes inst-dn{50%{transform:translateY(6px)}}@keyframes inst-up{50%{transform:translateY(-3px)}}
-.cm .inst-ar{animation:none}@media(prefers-reduced-motion:reduce){.inst-ar{animation:none}}
+/* it rises softly and leaves the same way; the small player takes its place while an ayah plays */
+@keyframes inst-in{from{opacity:0;translate:0 24px}}.inst-out{opacity:0;translate:0 16px;pointer-events:none;transition:opacity .22s ease-in,translate .22s ease-in}.gq-play :is(.inst,.inst-ar-top){display:none}
+.cm :is(.inst,.inst-out,.inst-ar){animation:none;transition:none}@media(prefers-reduced-motion:reduce){.inst,.inst-out,.inst-ar{animation:none;transition:none}}
 html.gq-inst-on body>.wrap{padding-bottom:calc(150px + var(--ih,0px))}
 html.gq-inst-on #app{padding-bottom:calc(max(150px,calc(max(20px,env(safe-area-inset-bottom)) + 112px)) + var(--ih,0px))}
 html.gq-inst-top .wrap{padding-top:calc(max(24px,env(safe-area-inset-top)) + 22px)}
