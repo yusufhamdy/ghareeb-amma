@@ -59,7 +59,7 @@ test("every sitemap URL has a valid <lastmod>, the dates file covers exactly the
   const mod = await loadPublish();
   const xml = read("sitemap.xml"), dates = JSON.parse(read(mod.DATES_FILE));
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
-  assert.strictEqual(urls.length, 106, "106 URLs");
+  assert.strictEqual(urls.length, 2 * 106, "106 URLs in each language");
   const today = new Date().toISOString().slice(0, 10);
   for (const u of urls) {
     const loc = (u.match(/<loc>https:\/\/ghareebalquran\.com([^<]*)<\/loc>/) || [])[1];
@@ -78,9 +78,9 @@ test("a meaning edit on one word moves only that word's date and the home's (wor
   const { files } = mod.buildSite(words, CHALLENGE, { today: "2099-01-01" });
   const before = JSON.parse(read(mod.DATES_FILE)), after = JSON.parse(files[mod.DATES_FILE]);
   const moved = Object.keys(after).filter((u) => after[u].lastmod !== before[u].lastmod).sort();
-  const changedWordPages = Object.keys(files).filter((f) => f.startsWith("word/") && files[f] !== read(f)).map((f) => "/" + f);
-  assert.strictEqual(changedWordPages.length, 1, "the edit changes one word page");
-  assert.deepStrictEqual(moved, ["/"].concat(changedWordPages).sort(), "that word page and the home page only");
+  const changedWordPages = Object.keys(files).filter((f) => /^(en\/)?word\//.test(f) && files[f] !== read(f)).map((f) => "/" + f);
+  assert.strictEqual(changedWordPages.length, 2, "the edit changes one word page and its English counterpart");
+  assert.deepStrictEqual(moved, ["/", "/en/"].concat(changedWordPages).sort(), "that word page and the home page only, in both languages");
   assert.ok(moved.every((u) => after[u].lastmod === "2099-01-01"));
 });
 

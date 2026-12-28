@@ -58,7 +58,7 @@ Tracked top-level entries (from `git ls-files`). Folders that exist only on a de
 | `scripts/checks/` | Browser and emulator checks, mostly run by the tests; `README.md` lists them. `vendor/firebasejs-10.14.1/` is the hash-pinned SDK copy used by the tests. |
 | `scripts/ci/checks.mjs` | Static checks run in CI: fonts, redirects, sitemap, secret patterns. |
 | `test/` | `node:test` suites (about 60 files; `npm test` runs them all). |
-| `shared/` | Code shared by the site and the build scripts: `normalize.js`, `seo.js`, `challenge.js`, `legal.js`. |
+| `shared/` | Code shared by the site and the build scripts: `normalize.js`, `seo.js`, `challenge.js`, `legal.js`, and `english.js` (every text of the English version). |
 | `data/` | `redirects.json` (old Arabic URLs to new slugs) and `data/quran/` (the official Hafs text and its loader). |
 | `src/utils/` | Older utilities (`migrate.js`, `normalize.js`, `theme-gen.js`); not loaded by the live site. |
 | `tools/` | Visual-parity tools from the rebuild (its own `package.json`); `tools/serve.mjs` is a small static server. |
@@ -189,6 +189,21 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   build copies that file and changes only the surah-links block, so a Publish keeps them. `test/home-meta.test.js`
   checks the strings, both blocks, and that `sameAs` equals the footer.
 
+### 3.1a English version (`public/en/`)
+
+- Every public page has an English counterpart at the same address under `/en/` (`/en/word/<slug>.html`,
+  `/en/#/word/88-1`). The ayat and the headwords stay in Arabic; the interface, the meanings, the source line and the
+  legal pages are English. The button in the header opens the same page in the other language, and the two name each
+  other with `hreflang`. Settings and progress are shared (same `localStorage`).
+- `scripts/publish-build.mjs` writes all of `public/en/` in the same run as the Arabic pages, so nothing there is edited
+  by hand. The texts are in `shared/english.js`: `APP` pairs an Arabic text of `public/index.html` with its English,
+  `STATIC` is for the static pages, `LEGAL` for the legal pages, `MEANINGS` for the words. The interface scripts
+  (`word-view.js`, `player.js`, `install.js`) carry both languages and pick by `<html lang>`.
+- A translation is tied to the exact Arabic meaning by a short key. When the owner changes a meaning or adds a word, the
+  English page shows the Arabic meaning until it is translated again, and the Publish log lists the word (runbook
+  10.11). A missing translation never stops a Publish.
+- A text changed in `public/index.html` must be changed in `APP` too (`test/english.test.js` fails otherwise).
+
 ### 3.2 Service worker (`public/sw.js`)
 
 - Cache name: **`ghareeb-pwa-v60`**. On install it precaches `/`, `/index.html`, `/favicon.svg`, the header logos and the icons, `/css/app.css`,
@@ -198,7 +213,8 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   page fonts (`/fonts/qcf-v2/`) are cached on first use and then served from the cache. It calls `skipWaiting()`; on activate it deletes every other
   `ghareeb-pwa-` cache and calls `clients.claim()`.
 - Fetch handling: only same-origin `GET`. **`/admin` and `/admin/*` are never handled** (always network).
-  Navigations are network-first, falling back to the cached page, then `/index.html`, then a small offline page (503).
+  Navigations are network-first, falling back to the cached page, then `/index.html` (`/en/` for an English page), then a small offline page (503).
+  `/en/` and `/en/meanings.json` are cached on install only when an English page is open.
   `words.json`, `challenge.json`, `qcf-v2.json` and any `.js` or `.css` are network-first with `cache: 'no-cache'`, falling back to
   the cache. Everything else is cache-first.
 - Recitations (`/audio/`) are not precached. The first play keeps the whole file in the separate cache
@@ -784,6 +800,12 @@ Instagram reel, TikTok video and YouTube Short on the owner's profiles, writes t
   links pass the admin, the publish build and the site's buttons) and `test/reel-links-cmd-emulator.test.js` (the
   command against the Firestore emulator).
 
+### 10.11 Translating a new or changed meaning
+
+1. The log of the publish build lists each word without a current translation as `slug [key]`.
+2. In `MEANINGS` in `shared/english.js`, set that slug to `["<key>", "<the English meaning>"]`. The owner approves the text.
+3. Rebuild the pages, run `node --test test/english.test.js`, and open a pull request.
+
 ## 11. Hard rules for any agent or developer
 
 These are also in `AGENTS.md`.
@@ -831,7 +853,7 @@ Releases and major changes, newest last. Dates are merge dates on `main`.
 | 2026-11-07 | `77097f1` (#25) | **D-6: automatic publish.** Publish runs every 15 minutes; edits, additions, challenge changes and at most 7 words removed by admin saves are committed to `main` and deployed through Release; larger removals, imports and restores open a PR. A delete in the admin removes its challenge references in the same save; one that would leave a day with no words is blocked, and the build refuses an empty day. A manual run with an exact `allow_removals` always opens a PR and may pass the 10% ceiling. The smoke check takes its word page from `words.json`. Keepalive re-enables Publish and Backup monthly | Owner decision: admin edits and deletions go live without a manual Publish step; saving or confirming a delete in the admin is the approval |
 | 2026-11-12 | `618fc31` (#29) | **QCF V2:** every ayah is drawn with the glyphs of its printed Madinah Mushaf page (KFGQPC page fonts V2, pages 582-604, `public/fonts/qcf-v2/`), from the table `public/qcf-v2.json` and `public/qcf.js`; Hafs v22 stays the fallback; stored text unchanged | Owner decision: the ayat look exactly as printed in the Mushaf |
 | 2026-11-12 | (owner decision) | **QCF V2 font licence: the owner chose to proceed** with serving the page fonts on the live site and committing them to the public repository. The font files carry no licence text, and the Complex's official download could not be reached to compare them (`public/fonts/qcf-v2/SOURCE.md`) | The owner's decision, 2026-11-12, made with that known |
-| not merged | branch `redesign-2026` | New look on every public page (glass, colours, navigation, headwords in Mushaf glyphs), a drawing for 43 words, recitation with a choice of reciter. A first visit opens in night, the green palette and the clearest glass (it was day and medium glass); saved settings stay. Preview only until the challenge ends | Owner's redesign brief (SPEC approved 2026-12). `?days=open` on localhost or a preview channel shows the challenge with every day open; it does nothing on the live site |
+| not merged | branch `redesign-2026` | New look on every public page (glass, colours, navigation, headwords in Mushaf glyphs), a drawing for 43 words, recitation with a choice of reciter. An English version under `/en/` (section 3.1a). A first visit opens in night, the green palette and the clearest glass (it was day and medium glass); saved settings stay. Preview only until the challenge ends | Owner's redesign brief (SPEC approved 2026-12). `?days=open` on localhost or a preview channel shows the challenge with every day open; it does nothing on the live site |
 
 Decisions not to do something:
 - **SEC-2 (import skips the ayah check): not fixed as a security issue.** The owner is the only editor and is

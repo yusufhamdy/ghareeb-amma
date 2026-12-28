@@ -194,7 +194,7 @@ test("K1: the sitemap lists the home, every word page, every surah page and the 
   const legal = require("../shared/legal.js");
   const xml = read("sitemap.xml");
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.strictEqual(locs.length, 1 + WORD_COUNT + dataSurahSlugs().length + legal.LEGAL.length);
+  assert.strictEqual(locs.length, 2 * (1 + WORD_COUNT + dataSurahSlugs().length + legal.LEGAL.length), "each page in both languages");
   assert.strictEqual(locs[0], "https://ghareebalquran.com/");
   for (const s of dataSurahSlugs()) {
     assert.ok(locs.includes("https://ghareebalquran.com/surah/" + s + ".html"), "sitemap missing surah " + s);

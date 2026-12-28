@@ -422,5 +422,429 @@
  "/rights/": {
   "lastmod": "2026-12-28",
   "hash": "a3d26ba00c3186c914ce97fcbf9990b6"
+ },
+ "/en/": {
+  "lastmod": "2026-12-28",
+  "hash": "d1bb6f20fd333a634b9210b466c98d7d"
+ },
+ "/en/word/an-nas-4.html": {
+  "lastmod": "2026-12-28",
+  "hash": "13626e2427d69b0b96560031ad6ff84c"
+ },
+ "/en/word/al-falaq-3.html": {
+  "lastmod": "2026-12-28",
+  "hash": "f540d160275c7f4ba4a963fee7f0d963"
+ },
+ "/en/word/al-falaq-4.html": {
+  "lastmod": "2026-12-28",
+  "hash": "5738398f98fc268c4c7aa9fdc7abfd66"
+ },
+ "/en/word/al-ikhlas-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "54d78af7a8459815a866ce2e975dee58"
+ },
+ "/en/word/al-kawthar-3.html": {
+  "lastmod": "2026-12-28",
+  "hash": "e17968e1ceeb3207330e07167562560c"
+ },
+ "/en/word/al-kawthar-3-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "eaf2105ea857ad635474e4f36979dc6a"
+ },
+ "/en/word/al-maun-7.html": {
+  "lastmod": "2026-12-28",
+  "hash": "c182b06439bcc5a8501de1b9a789b795"
+ },
+ "/en/word/quraysh-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "68fe727c0caae8c8645fa48064943922"
+ },
+ "/en/word/al-fil-4.html": {
+  "lastmod": "2026-12-28",
+  "hash": "eb4c6f76d40f0f9f95ea4d51f09c7118"
+ },
+ "/en/word/al-fil-5.html": {
+  "lastmod": "2026-12-28",
+  "hash": "c0b4a806ad5d47ceb4623da479a4e6bb"
+ },
+ "/en/word/al-humazah-1.html": {
+  "lastmod": "2026-12-28",
+  "hash": "2ee9df2054c70fa35e5905f8ec6e68f8"
+ },
+ "/en/word/al-humazah-4.html": {
+  "lastmod": "2026-12-28",
+  "hash": "fe41522bed22d800dc0fc4d5f4d01db0"
+ },
+ "/en/word/al-qariah-5.html": {
+  "lastmod": "2026-12-28",
+  "hash": "6c79907d5721fa1d69a6b3c6129af346"
+ },
+ "/en/word/al-qariah-9.html": {
+  "lastmod": "2026-12-28",
+  "hash": "c334ca94827735cebd6640ecd2582b4b"
+ },
+ "/en/word/al-adiyat-1.html": {
+  "lastmod": "2026-12-28",
+  "hash": "7fd3ab14ad2a627dfcf15ad23c227604"
+ },
+ "/en/word/al-adiyat-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "eef6c42c2c58f0c932e4a5d2fa827969"
+ },
+ "/en/word/al-adiyat-3.html": {
+  "lastmod": "2026-12-28",
+  "hash": "25b1e561c342ad48c05a46eb817d2df9"
+ },
+ "/en/word/al-adiyat-4.html": {
+  "lastmod": "2026-12-28",
+  "hash": "fb0d9dcaeeba34f7f659f5ba936593aa"
+ },
+ "/en/word/al-adiyat-5.html": {
+  "lastmod": "2026-12-28",
+  "hash": "ebebd08145cfd4a1dfb873b643614463"
+ },
+ "/en/word/al-adiyat-6.html": {
+  "lastmod": "2026-12-28",
+  "hash": "12e955086e1ab92c98babb93793a5035"
+ },
+ "/en/word/az-zalzalah-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "d25754336da39cbe13cfeb3b5d459546"
+ },
+ "/en/word/al-bayyinah-1.html": {
+  "lastmod": "2026-12-28",
+  "hash": "ec4078ad81c93764e504fe80f69dcd3e"
+ },
+ "/en/word/al-alaq-15.html": {
+  "lastmod": "2026-12-28",
+  "hash": "7212cf4d70c78fc16309c7c092058a4c"
+ },
+ "/en/word/al-alaq-18.html": {
+  "lastmod": "2026-12-28",
+  "hash": "7b36b97705f5183d5576d172754b85d2"
+ },
+ "/en/word/ash-sharh-3.html": {
+  "lastmod": "2026-12-28",
+  "hash": "d7e13ab47af5caedddbf433c52bddeb1"
+ },
+ "/en/word/ad-duha-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "3b7c89af17cd063364d371de3c633f48"
+ },
+ "/en/word/ad-duha-3.html": {
+  "lastmod": "2026-12-28",
+  "hash": "8d36abaee69c03f1c8041499b3eb5dcc"
+ },
+ "/en/word/al-layl-11.html": {
+  "lastmod": "2026-12-28",
+  "hash": "57379380df7b6d40eda61c1da9302c39"
+ },
+ "/en/word/al-layl-14.html": {
+  "lastmod": "2026-12-28",
+  "hash": "97609901f0cc373495b5e1fac14df417"
+ },
+ "/en/word/ash-shams-6.html": {
+  "lastmod": "2026-12-28",
+  "hash": "30aab696784bf9417083aed3a0ce4ff5"
+ },
+ "/en/word/ash-shams-10.html": {
+  "lastmod": "2026-12-28",
+  "hash": "646fa620799054c64e796ee87ce57adf"
+ },
+ "/en/word/al-balad-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "870069122cdec376d6212457bc606cb1"
+ },
+ "/en/word/al-balad-14.html": {
+  "lastmod": "2026-12-28",
+  "hash": "335917407ea760e539ae47f8992577b0"
+ },
+ "/en/word/al-balad-16.html": {
+  "lastmod": "2026-12-28",
+  "hash": "0911f808cd41c41770a832fe771e4740"
+ },
+ "/en/word/al-fajr-5.html": {
+  "lastmod": "2026-12-28",
+  "hash": "4529e86803e9024c758047dff0c5d678"
+ },
+ "/en/word/al-fajr-19.html": {
+  "lastmod": "2026-12-28",
+  "hash": "6523da068ff1786f8565356b39412f71"
+ },
+ "/en/word/al-fajr-19-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "a9cce976edbc44f6641656a900eca674"
+ },
+ "/en/word/al-ghashiyah-6.html": {
+  "lastmod": "2026-12-28",
+  "hash": "7e902dd18f78a69b7ee9eabf32dd7009"
+ },
+ "/en/word/al-ghashiyah-15.html": {
+  "lastmod": "2026-12-28",
+  "hash": "360b06e964d9f5cd5a7c2fc117ff025a"
+ },
+ "/en/word/al-ghashiyah-16.html": {
+  "lastmod": "2026-12-28",
+  "hash": "b169b0a822e8618bc4502e787a156e93"
+ },
+ "/en/word/al-ala-5.html": {
+  "lastmod": "2026-12-28",
+  "hash": "4d2b7b7b19f09099018388ed335b3235"
+ },
+ "/en/word/at-tariq-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "598f663a5addc436a348d1b5877ea514"
+ },
+ "/en/word/at-tariq-3.html": {
+  "lastmod": "2026-12-28",
+  "hash": "43d62bc8751dc3b23babf49e145b4081"
+ },
+ "/en/word/at-tariq-7.html": {
+  "lastmod": "2026-12-28",
+  "hash": "c169609961f8a2d625df7e7d1ba7c868"
+ },
+ "/en/word/at-tariq-9.html": {
+  "lastmod": "2026-12-28",
+  "hash": "46cc8f10325141d432bd7f1d7ff6512e"
+ },
+ "/en/word/al-inshiqaq-11.html": {
+  "lastmod": "2026-12-28",
+  "hash": "27943fb5c1316dfaaa9bc12523eb1ad4"
+ },
+ "/en/word/al-inshiqaq-14.html": {
+  "lastmod": "2026-12-28",
+  "hash": "da70e0fd6ccbe9489dec9432ea38282f"
+ },
+ "/en/word/al-inshiqaq-17.html": {
+  "lastmod": "2026-12-28",
+  "hash": "f70b74655681ed8cfeb17b4352cc371e"
+ },
+ "/en/word/al-mutaffifin-7.html": {
+  "lastmod": "2026-12-28",
+  "hash": "5991415660fe7e501e665440f0622142"
+ },
+ "/en/word/al-mutaffifin-14.html": {
+  "lastmod": "2026-12-28",
+  "hash": "abc2c930b8dec4416f6e523d3a20b5e6"
+ },
+ "/en/word/al-mutaffifin-19.html": {
+  "lastmod": "2026-12-28",
+  "hash": "41b30462a782e840a47f60974cc78606"
+ },
+ "/en/word/al-mutaffifin-27.html": {
+  "lastmod": "2026-12-28",
+  "hash": "491df9f100208b0422fcd1f5c3b7453d"
+ },
+ "/en/word/at-takwir-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "a1b89fd7d22a81e21b7333f44f15827a"
+ },
+ "/en/word/at-takwir-4.html": {
+  "lastmod": "2026-12-28",
+  "hash": "07299926255cf68acaca7efd4b4e5c46"
+ },
+ "/en/word/at-takwir-6.html": {
+  "lastmod": "2026-12-28",
+  "hash": "b2ad104525f38334a64a09e373e5fd65"
+ },
+ "/en/word/at-takwir-15.html": {
+  "lastmod": "2026-12-28",
+  "hash": "5cca791568c12d016a794ec6ccc1b1bb"
+ },
+ "/en/word/at-takwir-17.html": {
+  "lastmod": "2026-12-28",
+  "hash": "7a4ca2feae27ca26475fa3a0a0c83307"
+ },
+ "/en/word/at-takwir-24.html": {
+  "lastmod": "2026-12-28",
+  "hash": "36c3641c2711c5951ef1188ebda053b9"
+ },
+ "/en/word/abasa-28.html": {
+  "lastmod": "2026-12-28",
+  "hash": "3edc83bcd197c456381db4fbdbccddd1"
+ },
+ "/en/word/abasa-30.html": {
+  "lastmod": "2026-12-28",
+  "hash": "e0a6da19f669f79c25daa7adb85bd755"
+ },
+ "/en/word/abasa-31.html": {
+  "lastmod": "2026-12-28",
+  "hash": "7dcf9b8377dd1e7789c1fc09f128796a"
+ },
+ "/en/word/abasa-33.html": {
+  "lastmod": "2026-12-28",
+  "hash": "cfbf9ff014838a4fbf251ad3b1d3b089"
+ },
+ "/en/word/an-naziat-1.html": {
+  "lastmod": "2026-12-28",
+  "hash": "9d2b2686cbcf776043a766ac446940dd"
+ },
+ "/en/word/an-naziat-2.html": {
+  "lastmod": "2026-12-28",
+  "hash": "4ff75636a1ab001f6acebd7f0e072c28"
+ },
+ "/en/word/an-naziat-3.html": {
+  "lastmod": "2026-12-28",
+  "hash": "6f328bb686a0cefb9be9a67b168de9f8"
+ },
+ "/en/word/an-naziat-4.html": {
+  "lastmod": "2026-12-28",
+  "hash": "585c69e57e3b132e3c52b3cfd6a7cfdf"
+ },
+ "/en/word/an-naziat-5.html": {
+  "lastmod": "2026-12-28",
+  "hash": "d02e077638d709572385a05caf236bb1"
+ },
+ "/en/word/an-naziat-10.html": {
+  "lastmod": "2026-12-28",
+  "hash": "afd4988e768c071ddec580a7e1f9932f"
+ },
+ "/en/word/an-naziat-30.html": {
+  "lastmod": "2026-12-28",
+  "hash": "75faaa0b81c65b0148eda0698f1ed57c"
+ },
+ "/en/word/an-naziat-34.html": {
+  "lastmod": "2026-12-28",
+  "hash": "c30fce4b720151d9beca832e1bd3dcfa"
+ },
+ "/en/word/an-naba-14.html": {
+  "lastmod": "2026-12-28",
+  "hash": "c24404a4398eefd1ee07649a6e16d3c9"
+ },
+ "/en/word/an-naba-25.html": {
+  "lastmod": "2026-12-28",
+  "hash": "37ed123dec7fecfc556c34f7c2eb5dd0"
+ },
+ "/en/word/an-naba-34.html": {
+  "lastmod": "2026-12-28",
+  "hash": "9eeeb2b7aa6f172443675f157785f887"
+ },
+ "/en/surah/an-nas.html": {
+  "lastmod": "2026-12-28",
+  "hash": "185a4e7497ea349b5ffac34838efc3bc"
+ },
+ "/en/surah/al-falaq.html": {
+  "lastmod": "2026-12-28",
+  "hash": "a6897b844f45f94323dfe2b0af49da0f"
+ },
+ "/en/surah/al-ikhlas.html": {
+  "lastmod": "2026-12-28",
+  "hash": "42728379ac0f251e7101c42c26c17613"
+ },
+ "/en/surah/al-kawthar.html": {
+  "lastmod": "2026-12-28",
+  "hash": "3740e02dd04978ed17a99137d6a1bcf2"
+ },
+ "/en/surah/al-maun.html": {
+  "lastmod": "2026-12-28",
+  "hash": "770959a1a95a5a2d53dbcbb3604daf86"
+ },
+ "/en/surah/quraysh.html": {
+  "lastmod": "2026-12-28",
+  "hash": "e1621dadb36b095d8ed3fec077a45c5f"
+ },
+ "/en/surah/al-fil.html": {
+  "lastmod": "2026-12-28",
+  "hash": "fdbae0ea216764acdbed45c93556a360"
+ },
+ "/en/surah/al-humazah.html": {
+  "lastmod": "2026-12-28",
+  "hash": "a568617a894273160a4540932b56c7c5"
+ },
+ "/en/surah/al-qariah.html": {
+  "lastmod": "2026-12-28",
+  "hash": "d6bfaebeeb9b6ad1d52cb2a049f4a31e"
+ },
+ "/en/surah/al-adiyat.html": {
+  "lastmod": "2026-12-28",
+  "hash": "81ec2e2bdcaad8fd159b6aaad99c64af"
+ },
+ "/en/surah/az-zalzalah.html": {
+  "lastmod": "2026-12-28",
+  "hash": "e212fab64a0c764ad988d66f87716283"
+ },
+ "/en/surah/al-bayyinah.html": {
+  "lastmod": "2026-12-28",
+  "hash": "0a368c9a546a1a354b7b6ea5077335d2"
+ },
+ "/en/surah/al-alaq.html": {
+  "lastmod": "2026-12-28",
+  "hash": "51e04c13270a0b0b3f03c727fe3d2dfb"
+ },
+ "/en/surah/ash-sharh.html": {
+  "lastmod": "2026-12-28",
+  "hash": "4ebe43e30cc3f3128a1fde912434aabd"
+ },
+ "/en/surah/ad-duha.html": {
+  "lastmod": "2026-12-28",
+  "hash": "f54d4ee38d51ba419e6f72ef5f534346"
+ },
+ "/en/surah/al-layl.html": {
+  "lastmod": "2026-12-28",
+  "hash": "3e45b8945a035b4435f83c8a68abd93e"
+ },
+ "/en/surah/ash-shams.html": {
+  "lastmod": "2026-12-28",
+  "hash": "122b062a880e5c86470d0fb6b33a015c"
+ },
+ "/en/surah/al-balad.html": {
+  "lastmod": "2026-12-28",
+  "hash": "075ccd405f609bbf1742db880fc9c45c"
+ },
+ "/en/surah/al-fajr.html": {
+  "lastmod": "2026-12-28",
+  "hash": "1a98371ec4a5837255203a6f57e281e4"
+ },
+ "/en/surah/al-ghashiyah.html": {
+  "lastmod": "2026-12-28",
+  "hash": "d0d2de2cafe7dd82c8dd54f085ece0a7"
+ },
+ "/en/surah/al-ala.html": {
+  "lastmod": "2026-12-28",
+  "hash": "999441a97214d71ff0c18f12df749940"
+ },
+ "/en/surah/at-tariq.html": {
+  "lastmod": "2026-12-28",
+  "hash": "3c16da1ce2ca051ffc46a7b02229632d"
+ },
+ "/en/surah/al-inshiqaq.html": {
+  "lastmod": "2026-12-28",
+  "hash": "4c898aba4218e446b8604e119c2cb248"
+ },
+ "/en/surah/al-mutaffifin.html": {
+  "lastmod": "2026-12-28",
+  "hash": "058f243403e46accde2f2696158e3248"
+ },
+ "/en/surah/at-takwir.html": {
+  "lastmod": "2026-12-28",
+  "hash": "bfd725969b31b3a29f857ef140d2ba3c"
+ },
+ "/en/surah/abasa.html": {
+  "lastmod": "2026-12-28",
+  "hash": "01d1ac36195845ee3780c00fdabbb327"
+ },
+ "/en/surah/an-naziat.html": {
+  "lastmod": "2026-12-28",
+  "hash": "9f299bdb757f5cf1cbfe385d3f7344a8"
+ },
+ "/en/surah/an-naba.html": {
+  "lastmod": "2026-12-28",
+  "hash": "ea3f049974d27c7901bfbe2d49035022"
+ },
+ "/en/about/": {
+  "lastmod": "2026-12-28",
+  "hash": "0332d6b1f10601bd1cee38f00c352d5f"
+ },
+ "/en/privacy/": {
+  "lastmod": "2026-12-28",
+  "hash": "4bb72ea19bf754568b84735145d21a49"
+ },
+ "/en/terms/": {
+  "lastmod": "2026-12-28",
+  "hash": "98e76f57fa53453bc5a59bb05252bb38"
+ },
+ "/en/rights/": {
+  "lastmod": "2026-12-28",
+  "hash": "031e5c9f8e558c2cf7f2f952a650d852"
  }
 }

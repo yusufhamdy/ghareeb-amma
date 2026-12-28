@@ -35,10 +35,19 @@ const assetsToCache = [
     '/challenge.json'
 ];
 
+const englishFiles = ['/en/', '/en/meanings.json'];
+const isEnglish = pathname => pathname.startsWith('/en/');
+
+// The English files are kept for a visitor who is reading the English version; the others never download them.
+async function englishIsOpen() {
+    const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    return pages.some(page => isEnglish(new URL(page.url).pathname));
+}
+
 self.addEventListener('install', event => {
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(assetsToCache))
+        Promise.all([caches.open(CACHE_NAME), englishIsOpen()])
+            .then(([cache, english]) => cache.addAll(english ? assetsToCache.concat(englishFiles) : assetsToCache))
             .then(() => self.skipWaiting())
     );
 });
@@ -100,6 +109,8 @@ async function recitation(req) {
 
 const OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0A0E1D"><title>غير متصل</title><body style="margin:0;background:#0A0E1D;color:#ECEFFA"><p style="font-family:sans-serif;text-align:center;margin-top:40vh">لا يوجد اتصال بالإنترنت</p></html>';
 
+const OFFLINE_HTML_EN = OFFLINE_HTML.replace('lang="ar" dir="rtl"', 'lang="en"').replace('غير متصل', 'Offline').replace('لا يوجد اتصال بالإنترنت', 'No internet connection');
+
 self.addEventListener('fetch', event => {
     const req = event.request;
     if (req.method !== 'GET') return;
@@ -114,9 +125,10 @@ self.addEventListener('fetch', event => {
                 .then(res => { putInCache(req, res); return res; })
                 .catch(async () =>
                     (await fromCache(req)) ||
-                    (await caches.match('/index.html')) ||
-                    (await caches.match('/')) ||
-                    new Response(OFFLINE_HTML, {
+                    (isEnglish(url.pathname) && (await caches.match('/en/'))) ||
+                    (!isEnglish(url.pathname) && (await caches.match('/index.html'))) ||
+                    (!isEnglish(url.pathname) && (await caches.match('/'))) ||
+                    new Response(isEnglish(url.pathname) ? OFFLINE_HTML_EN : OFFLINE_HTML, {
                         status: 503,
                         headers: { 'Content-Type': 'text/html; charset=utf-8' }
                     })
@@ -128,6 +140,7 @@ self.addEventListener('fetch', event => {
     const isAppFile =
         url.pathname === '/words.json' ||
         url.pathname === '/challenge.json' ||
+        url.pathname === '/en/meanings.json' ||
         url.pathname === '/qcf-v2.json' ||
         url.pathname === '/headwords.json' ||
         url.pathname.endsWith('.js') ||

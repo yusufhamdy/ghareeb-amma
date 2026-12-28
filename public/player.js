@@ -9,8 +9,19 @@
  */
 (function () {
   "use strict";
+  var EN = document.documentElement.lang === "en";
   // id, full name, short name for the small chip
-  var RECITERS = [
+  var RECITERS = EN ? [
+    ["minshawi", "Siddiq Al-Minshawi", "Al-Minshawi"],
+    ["husary", "Mahmoud Khalil Al-Husary", "Al-Husary"],
+    ["abdulbasit", "Abdul Basit Abdus Samad", "Abdul Basit"],
+    ["banna", "Mahmoud Ali Al-Banna", "Al-Banna"],
+    ["mustafa-ismail", "Mustafa Ismail", "Mustafa Ismail"],
+    ["tablawi", "Muhammad Al-Tablawi", "Al-Tablawi"],
+    ["jibreel", "Muhammad Jibreel", "Muhammad Jibreel"],
+    ["ayyub", "Muhammad Ayyub", "Muhammad Ayyub"],
+    ["hudhaify", "Ali Al-Hudhaify", "Al-Hudhaify"]
+  ] : [
     ["minshawi", "\u0645\u062d\u0645\u062f \u0635\u062f\u064a\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a", "\u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a"],
     ["husary", "\u0645\u062d\u0645\u0648\u062f \u062e\u0644\u064a\u0644 \u0627\u0644\u062d\u0635\u0631\u064a", "\u0627\u0644\u062d\u0635\u0631\u064a"],
     ["abdulbasit", "\u0639\u0628\u062f \u0627\u0644\u0628\u0627\u0633\u0637 \u0639\u0628\u062f \u0627\u0644\u0635\u0645\u062f", "\u0639\u0628\u062f \u0627\u0644\u0628\u0627\u0633\u0637"],
@@ -21,8 +32,9 @@
     ["ayyub", "\u0645\u062d\u0645\u062f \u0623\u064a\u0648\u0628", "\u0645\u062d\u0645\u062f \u0623\u064a\u0648\u0628"],
     ["hudhaify", "\u0639\u0644\u064a \u0627\u0644\u062d\u0630\u064a\u0641\u064a", "\u0627\u0644\u062d\u0630\u064a\u0641\u064a"]
   ];
-  var KEY = "gq-rec", SITE = "\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646";
-  var T = { LISTEN: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0622\u064a\u0629", PAUSE: "\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a", CLOSE: "\u0625\u063a\u0644\u0627\u0642", PICK: "\u0627\u062e\u062a\u0631 \u0627\u0644\u0642\u0627\u0631\u0626", EVERYWHERE: "\u064a\u064f\u0633\u062a\u062e\u062f\u0645 \u0641\u064a \u0627\u0644\u0645\u0648\u0642\u0639 \u0643\u0644\u0647", SAMPLE: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 ",
+  var KEY = "gq-rec", SITE = EN ? "Ghareeb Al Quran" : "\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646";
+  var T = EN ? { LISTEN: "Listen to the ayah", PAUSE: "Pause", CLOSE: "Close", PICK: "Choose a reciter", EVERYWHERE: "Used across the whole site", SAMPLE: "Listen to ",
+    OFFLINE: "Check your internet connection, then try again." } : { LISTEN: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0622\u064a\u0629", PAUSE: "\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a", CLOSE: "\u0625\u063a\u0644\u0627\u0642", PICK: "\u0627\u062e\u062a\u0631 \u0627\u0644\u0642\u0627\u0631\u0626", EVERYWHERE: "\u064a\u064f\u0633\u062a\u062e\u062f\u0645 \u0641\u064a \u0627\u0644\u0645\u0648\u0642\u0639 \u0643\u0644\u0647", SAMPLE: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 ",
     OFFLINE: "\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u062a\u0635\u0627\u0644\u0643 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a \u062b\u0645 \u0623\u0639\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629." };
   var ICON = window.WordView.ICON;
   var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>';

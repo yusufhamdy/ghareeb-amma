@@ -23,15 +23,16 @@ const SNIP = "<script defer src=\"https://static.cloudflareinsights.com/beacon.m
 const NEW_PRIV = "يستخدم الموقع أداة Cloudflare Web Analytics لمعرفة عدد الزيارات فقط، دون ملفات تعريف الارتباط ودون جمع أي بيانات شخصية، ولا يعرض الموقع أي إعلانات.";
 const OLD_PRIV = "لا يستخدم الموقع أدوات تحليل ولا إعلانات.";
 const LEGAL_SLUGS = ["about", "privacy", "terms", "rights"];
-const publicPages = () => ["index.html"]
+const arabicPages = () => ["index.html"]
   .concat(fs.readdirSync(path.join(PUBLIC, "word")).filter((f) => f.endsWith(".html")).map((f) => "word/" + f))
   .concat(fs.readdirSync(path.join(PUBLIC, "surah")).filter((f) => f.endsWith(".html")).map((f) => "surah/" + f))
   .concat(LEGAL_SLUGS.map((s) => s + "/index.html"));
+const publicPages = () => arabicPages().flatMap((f) => [f, "en/" + f]); // each page and its English counterpart
 const count = (s, x) => s.split(x).length - 1;
 
 test("every public page has the beacon exactly once, before </body>; the admin page has none", () => {
   const pages = publicPages();
-  assert.strictEqual(pages.length, 1 + 73 + 28 + 4);
+  assert.strictEqual(pages.length, 2 * (1 + 73 + 28 + 4));
   const bad = pages.filter((f) => { const h = read(f); return count(h, SNIP) !== 1 || count(h, "cloudflareinsights") !== 1 || !h.includes(SNIP + "</body>"); });
   assert.deepStrictEqual(bad, [], "pages without exactly one snippet before </body>");
   assert.strictEqual(count(read("admin/index.html"), "cloudflareinsights"), 0, "no beacon on the admin page");

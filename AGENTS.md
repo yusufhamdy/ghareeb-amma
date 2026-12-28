@@ -49,6 +49,9 @@ the handbook describe what is deployed now.
     and has been checked (`shamsan` stays hidden until then). Recitations are served from this site only, never
     hot-linked.
 
+13. English version (`/en/`): ayat and headwords stay in Arabic. Its texts are in `shared/english.js`; an English meaning
+    goes live only after the owner approves it (handbook 3.1a and 10.11).
+
 ## Challenge video links command
 
 `node scripts/reel-links.mjs --day N` adds day N's video links (Instagram, TikTok, YouTube Shorts) from the owner's

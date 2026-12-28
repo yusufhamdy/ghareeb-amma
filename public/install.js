@@ -35,6 +35,14 @@
   };
   var INSTALL = "\u062A\u062B\u0628\u064A\u062A \u0643\u062A\u0637\u0628\u064A\u0642";
   var CLOSE = "\u0625\u063A\u0644\u0627\u0642";
+  // the same on an English page (/en/)
+  var EN_TITLE = "Install Ghareeb Al Quran as an app on your home screen", EN_ADD = "\u201CAdd to Home Screen\u201D";
+  var EN_TEXT = {
+    prompt: { title: EN_TITLE, steps: [] },
+    ios26: { title: EN_TITLE, steps: ["1. Tap \u22EF next to the address bar", "2. Choose \u201CShare\u201D", "3. Scroll down and choose " + EN_ADD] },
+    iosOld: { title: EN_TITLE, steps: ["1. Tap the Share button \u2191", "2. Choose " + EN_ADD] },
+    inapp: { title: "To install the site as an app, open it in your browser", steps: ["1. Tap \u22EF at the top", "2. Choose \u201COpen in browser\u201D"] }
+  };
   var SEEN = "gq-inst";
 
   // The banner kind for a user agent: "inapp", "ios26", "iosOld", "prompt" (the browser offered its own prompt) or
@@ -53,9 +61,10 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { detect: detect, TEXT: TEXT };
+    module.exports = { detect: detect, TEXT: TEXT, EN_TEXT: EN_TEXT };
     return;
   }
+  if (document.documentElement.lang === "en") { TEXT = EN_TEXT; INSTALL = "Install as an app"; CLOSE = "Close"; }
 
   var deferred = null;
   var banner = null;
@@ -109,13 +118,13 @@
   var DOWN_PATH = "M12 4v15M6 13l6 6 6-6";
   var UP_PATH = "M12 20V5M6 11l6-6 6 6";
 
-  // "1. text": the number and its period in their own right-to-left isolate, so the digit always comes first
+  // "1. text": the number and its period in their own isolate, in the page's direction, so the digit always comes first
   function step(s) {
     var m = /^(\d+\.)(\s[\s\S]*)$/.exec(s);
     var e = el("span", "inst-s");
     if (!m) { e.textContent = s; return e; }
     var n = el("bdi", "inst-n", m[1]);
-    n.dir = "rtl";
+    n.dir = document.documentElement.dir;
     e.appendChild(n);
     e.appendChild(document.createTextNode(m[2]));
     return e;

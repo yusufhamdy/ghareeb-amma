@@ -272,7 +272,7 @@ test("I2: keyboard activation on non-settings elements never changes the theme",
   if (!e) return;
   try {
     const page = await e.page(400, { mode: "dark", pal: "def", gl: 3, style: "glass", gv: 2, snd: false });
-    const focusables = "#app a[href],#app button,#nv a";
+    const focusables = "#app a[href]:not(.lng),#app button,#nv a"; // .lng opens the other language: another page
     const snap = () => page.evaluate(() => JSON.stringify({
       s: localStorage.getItem("gq-set"), hc: document.documentElement.className,
       bc: document.body.className, iv: document.documentElement.getAttribute("style") || "",

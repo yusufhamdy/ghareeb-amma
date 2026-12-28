@@ -74,7 +74,9 @@ test("public/sitemap.xml lists the home URL, the canonical word slugs and the le
   assert.strictEqual(locs[0], SITE + "/");
   // Phase K: the sitemap now also lists the 28 static surah pages.
   const surahSlugs = Object.values(seo.SURAH_SLUG);
-  assert.strictEqual(locs.length, 1 + slugs.length + surahSlugs.length + legal.LEGAL.length);
+  const count = 1 + slugs.length + surahSlugs.length + legal.LEGAL.length;
+  assert.strictEqual(locs.length, 2 * count);
+  assert.deepStrictEqual(locs.slice(count), locs.slice(0, count).map((u) => u.replace(SITE, SITE + "/en")), "the English version of every page follows");
   for (const s of slugs) assert.ok(locs.includes(SITE + "/word/" + s + ".html"), "sitemap missing " + s);
   for (const s of surahSlugs) assert.ok(locs.includes(SITE + "/surah/" + s + ".html"), "sitemap missing surah " + s);
   for (const entry of legal.LEGAL) assert.ok(locs.includes(SITE + "/" + entry.slug + "/"), "sitemap missing legal " + entry.slug);
@@ -139,12 +141,11 @@ test("publish generator reproduces the committed static site byte-for-byte", asy
     );
   }
   const surahKeys = Object.values(seo.SURAH_SLUG).map((s) => "surah/" + s + ".html");
-  const expected = ["words.json", "challenge.json", "sitemap.xml", "css/app.css", "index.html", ".sitemap-dates.json"]
-    .concat(fileSlugs.map((f) => "word/" + f + ".html"))
-    .concat(surahKeys)
-    .concat(legal.LEGAL.map((e) => e.slug + "/index.html"))
-    .sort();
+  const pages = ["index.html"].concat(fileSlugs.map((f) => "word/" + f + ".html"), surahKeys, legal.LEGAL.map((e) => e.slug + "/index.html"));
+  const englishFiles = pages.concat("manifest.json", "meanings.json").map((f) => "en/" + f);
+  const expected = ["words.json", "challenge.json", "sitemap.xml", "css/app.css", ".sitemap-dates.json"].concat(pages, englishFiles).sort();
   assert.deepStrictEqual(Object.keys(files).sort(), expected);
+  for (const f of englishFiles) assert.strictEqual(files[f], fs.readFileSync(path.join(ROOT, "public", f), "utf8"), "mismatch: " + f);
   for (const entry of legal.LEGAL) {
     assert.strictEqual(
       files[entry.slug + "/index.html"],

@@ -43,7 +43,7 @@ function siteCopy() {
   const site = path.join(dir, "site");
   fs.mkdirSync(site);
   for (const f of ["words.json", "challenge.json", "sitemap.xml", "index.html", ".sitemap-dates.json"]) fs.copyFileSync(path.join(PUBLIC, f), path.join(site, f));
-  for (const d of ["word", "surah", "css", ...LEGAL]) fs.cpSync(path.join(PUBLIC, d), path.join(site, d), { recursive: true });
+  for (const d of ["word", "surah", "en", "css", ...LEGAL]) fs.cpSync(path.join(PUBLIC, d), path.join(site, d), { recursive: true });
   fs.mkdirSync(path.join(site, "og", "word"), { recursive: true });
   for (const f of fs.readdirSync(path.join(PUBLIC, "og", "word"))) fs.writeFileSync(path.join(site, "og", "word", f), "");
   fs.copyFileSync(path.join(ROOT, "firebase.json"), path.join(dir, "firebase.json"));
@@ -61,6 +61,7 @@ function treeHash(dir) {
   walk(dir);
   return h.digest("hex");
 }
+const isWordPage = (f) => /^(en\/)?word\//.test(f);
 const cleanup = (c) => fs.rmSync(c.dir, { recursive: true, force: true });
 
 // Firestore's shape of the same data: surahs from 78 up with a "no" field, every map's keys in another order, and the
@@ -191,7 +192,8 @@ test("T-33: a removed word's page, image and sitemap entry go, with a 301 to its
     const now = JSON.parse(fs.readFileSync(path.join(c.site, "words.json"), "utf8")).reduce((n, s) => n + s.words.length, 0);
     assert.strictEqual(pages.length, now, "one page per word");
     assert.strictEqual(fs.readdirSync(path.join(c.site, "og", "word")).length, now, "one image per word");
-    assert.strictEqual((sitemap.match(/\/word\//g) || []).length, now, "one sitemap entry per word");
+    assert.strictEqual((sitemap.match(/\/word\//g) || []).length, 2 * now, "one sitemap entry per word in each language");
+    assert.ok(!fs.existsSync(path.join(c.site, "en", "word", slug + ".html")), "the English page is removed too");
     const fb = JSON.parse(fs.readFileSync(c.fb, "utf8"));
     const r = fb.hosting.redirects.find((x) => x.source === "/word/" + slug + ".html");
     const surahSlug = slug.replace(/-\d+(-\d+)?$/, "");
@@ -348,9 +350,9 @@ test("T-39: the full plan and build carry a schedule through Firestore's shape, 
       const other = firestoreShape(mod, words(), variant(!withSchedule)).challengeDoc;
       assert.strictEqual(plan.compare(a.site, 9, other).challengeChanged, true, "the planner sees the schedule change");
       const flip = mod.publishToTree({ surahs: fsData.surahs, challenge: other, rev: 9 }, a.opt());
-      assert.deepStrictEqual(flip.summary.write.filter((f) => !f.startsWith("word/")).sort(), ["challenge.json", "rev.json"], "only the challenge file and rev.json change");
+      assert.deepStrictEqual(flip.summary.write.filter((f) => !isWordPage(f)).sort(), ["challenge.json", "rev.json"], "only the challenge file and rev.json change");
       // besides the word pages whose video's uploadDate (its day's opening, test/word-video.test.js) moves with the schedule
-      for (const f of flip.summary.write.filter((x) => x.startsWith("word/"))) assert.ok(fs.readFileSync(path.join(a.site, f), "utf8").includes('"@type":"VideoObject"'), f + " changes only for its video's date");
+      for (const f of flip.summary.write.filter(isWordPage)) assert.ok(fs.readFileSync(path.join(a.site, f), "utf8").includes('"@type":"VideoObject"'), f + " changes only for its video's date");
     } finally { cleanup(a); cleanup(b); }
   }
 });
