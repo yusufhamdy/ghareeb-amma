@@ -14,9 +14,9 @@
   halo.className = "halo";
   halo.setAttribute("aria-hidden", "true");
   body.appendChild(halo);
-  inv.className = "inv";
+  inv.className = /Chrom(e|ium)\//.test(navigator.userAgent) ? "inv" : "inv blend";
   inv.setAttribute("aria-hidden", "true");
-  inv.innerHTML = '<svg width="32" height="32">' + arrow("#fff") + "</svg>";
+  inv.appendChild(document.createElement("i"));
   body.appendChild(inv);
 
   function arrow(color) {

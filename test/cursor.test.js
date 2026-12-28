@@ -44,6 +44,7 @@ test("the pointer and its halo: mouse, text field, reduced motion, touch", async
     await page.hover("#nv a");
     await page.waitForSelector(".inverted .inv", { state: "attached" });
     assert.strictEqual(await cursor(page, "#nv a"), "none", "over a link the inverted arrow takes the place of the image");
+    assert.strictEqual(await page.evaluate(() => [...document.querySelectorAll("*")].filter((e) => getComputedStyle(e).mixBlendMode !== "normal").length), 0, "no blend mode on the page: it makes the glass surfaces gather streaks in Chromium");
     await page.mouse.move(5, 400);
     await page.waitForSelector("body:not(.inverted)");
     assert.strictEqual(await cursor(page, "#nv a"), before, "and the image comes back");

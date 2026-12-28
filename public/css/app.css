@@ -356,7 +356,7 @@ html{overflow-x:clip}
 .box{border-radius:32px;padding:20px 18px 18px;display:flex;flex-direction:column;gap:18px}
 .ros{display:grid;grid-template-columns:repeat(10,1fr);row-gap:9px;justify-items:center}.ros svg{width:28px;height:28px;display:block;overflow:visible}
 .ros .r1{fill:url(#rog)}.ros .r2{fill:var(--rof);stroke:url(#rog);stroke-width:2.6}.ros .r3{fill:var(--rof);stroke:var(--ac);stroke-opacity:.6;stroke-width:1.7}.ros .r4{fill:none;stroke:var(--mu);stroke-opacity:.45;stroke-width:1.5}
-.ros text{fill:var(--ac);font:700 16px 'IBM Plex Sans Arabic',sans-serif}.ros .rk{fill:none;stroke:var(--btf);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.ros text{fill:var(--ac);font:700 16px 'IBM Plex Sans Arabic',sans-serif}.ros .n3{font-size:15px;font-weight:600}.ros .n4{font-size:15px;font-weight:500;fill:var(--mu)}.ros .rk{fill:none;stroke:var(--btf);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 :root{--rof:rgba(255,255,255,.75)}.dk{--rof:rgba(255,255,255,.1)}
 #rog stop:first-child{stop-color:color-mix(in srgb,#fff 24%,var(--ac))}#rog stop:last-child{stop-color:color-mix(in srgb,#000 8%,var(--ac))}
 .strip{border-radius:28px;padding:12px 18px}
@@ -515,8 +515,9 @@ nav.g .dt{inset-inline-start:8px;top:8px}
 body{cursor:var(--cur,auto)}
 :is(a,button,label,summary,[role=button],.cd,input[type=range]):not(:disabled,[aria-disabled=true]){cursor:var(--curp,pointer)!important}
 .halo{position:fixed;top:-24px;left:-24px;width:60px;height:60px;border-radius:50%;z-index:9999;pointer-events:none;opacity:0;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 9%,transparent),color-mix(in srgb,var(--ac) 4%,transparent) 45%,transparent 70%);transition:opacity .25s ease-out;will-change:transform}.halo.on{opacity:1}
-.inv{position:fixed;top:-5px;left:-5px;width:32px;height:32px;z-index:10000;pointer-events:none;mix-blend-mode:difference;visibility:hidden}.inv svg{display:block;transform-origin:5px 5px;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-.inverted .inv{visibility:visible}.inverted .inv svg{transform:scale(1.4)}.inverted .halo{opacity:0}
+.inv{position:fixed;top:-5px;left:-5px;z-index:10000;pointer-events:none;display:none}.inv i{display:block;width:32px;height:32px;clip-path:path("M4.6 6.53A1.5 1.5 0 0 1 6.53 4.6L24.03 11.2A1.5 1.5 0 0 1 24.08 13.99L16.95 16.95L13.99 24.08A1.5 1.5 0 0 1 11.2 24.03Z");transform:scale(1.4);transform-origin:5px 5px;animation:inv .2s cubic-bezier(.2,.8,.2,1)}@keyframes inv{from{transform:none}}
+.inv.blend{mix-blend-mode:difference}.inv.blend i{background:#fff}.inverted .inv:not(.blend) i{backdrop-filter:invert(1)}
+.inverted .inv,.inv.blend{display:block}.inv.blend{visibility:hidden}.inverted .inv.blend{visibility:visible}.inverted .halo{opacity:0}
 .inverted :is(a,button,label,summary,[role=button],.cd,input[type=range]):not(:disabled,[aria-disabled=true],dialog *){cursor:none!important}
 .cm :is(.halo,.inv){display:none}@media print{.halo,.inv{display:none}}
 .lng{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;margin-inline:auto 10px;font-size:15px;font-weight:600;line-height:1;color:var(--tx)}
