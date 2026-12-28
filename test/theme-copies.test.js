@@ -46,7 +46,7 @@ test("theme definitions: the values, and what every copy must agree on", () => {
   assert.strictEqual(JSON.stringify(ref.ORDER), JSON.stringify(["neo", "gold", "def", "lav", "sun"]));
   assert.strictEqual(ref.DEFAULT, "def", "a first visit gets the green palette");
   assert.strictEqual(ref.SV, 2);
-  assert.strictEqual(ref.GLASS_DEFAULT, 50);
+  assert.strictEqual(ref.GLASS_DEFAULT, 100, "a first visit gets the clearest glass");
   assert.strictEqual(JSON.stringify(ref.ORDER.map((k) => ref.PAL[k].n)), JSON.stringify(["فيروزي", "ذهبي", "زمردي", "بنفسجي", "غروب"]));
   // [background, accent, glow 1, glow 2]: one background per mode, whatever the palette
   assert.strictEqual(JSON.stringify(ref.ORDER.map((k) => ref.PAL[k].l)), JSON.stringify([

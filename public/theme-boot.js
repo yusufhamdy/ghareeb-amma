@@ -25,7 +25,7 @@
     };
     // DEFAULT: the palette of a first visit (no saved palette), "def" (the green palette) since 2026-11-11; it was neo.
     // A first-visit record carries sv, so migrate() never takes this "def" for the pre-2026-10-28 one.
-    var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "def", GLASS_DEFAULT = 50, SV = 2;
+    var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "def", GLASS_DEFAULT = 100, SV = 2;
     // Glass strength 0..100, piecewise-linear through five levels (0, 25, 50, 75, 100); 50 is the approved look, less is
     // more solid and more is clearer: [blur px, saturate %, fill alpha light (middle, edge), fill alpha dark (middle,
     // edge), refraction].
@@ -75,8 +75,8 @@
     var n = parseInt(h, 16);
     return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
   }
-  // a first visit (no saved choice): glass, light (day) and the green palette; a saved mode or palette always wins
-  var set = { mode: "light", pal: DEFAULT, sv: GQ_THEME.SV, gl: GLASS_DEFAULT, gv: 3, cm: false, style: "glass" };
+  // a first visit (no saved choice): the clearest glass, night and the green palette; a saved mode or palette always wins
+  var set = { mode: "dark", pal: DEFAULT, sv: GQ_THEME.SV, gl: GLASS_DEFAULT, gv: 3, cm: false, style: "glass" };
   var hasCm = false, hasGl = false;
   try {
     var saved = JSON.parse(localStorage.getItem("gq-set") || "{}");

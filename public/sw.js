@@ -98,7 +98,7 @@ async function recitation(req) {
     return new Response(all.slice(from, to + 1), { status: 206, headers: { ...headers, 'Content-Range': `bytes ${from}-${to}/${all.byteLength}` } });
 }
 
-const OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F4F2EC"><title>غير متصل</title><body style="margin:0;background:#F4F2EC;color:#1D2B25"><p style="font-family:sans-serif;text-align:center;margin-top:40vh">لا يوجد اتصال بالإنترنت</p></html>';
+const OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0A0E1D"><title>غير متصل</title><body style="margin:0;background:#0A0E1D;color:#ECEFFA"><p style="font-family:sans-serif;text-align:center;margin-top:40vh">لا يوجد اتصال بالإنترنت</p></html>';
 
 self.addEventListener('fetch', event => {
     const req = event.request;

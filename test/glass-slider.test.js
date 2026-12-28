@@ -101,8 +101,8 @@ test("glass mapping: every old level lands on its own point of the new scale", (
     assert.deepEqual(at(-5, dark), at(0, dark));
     assert.deepEqual(at(120, dark), at(100, dark));
   }
-  assert.deepEqual(at(T.GLASS_DEFAULT, false), { bl: "17px", sat: "160%", g1: 0.14, g2: 0.4, gk: 1 });
-  assert.deepEqual(at(T.GLASS_DEFAULT, true), { bl: "17px", sat: "160%", g1: 0.055, g2: 0.1, gk: 1 });
+  assert.deepEqual(at(50, false), { bl: "17px", sat: "160%", g1: 0.14, g2: 0.4, gk: 1 });
+  assert.deepEqual(at(50, true), { bl: "17px", sat: "160%", g1: 0.055, g2: 0.1, gk: 1 });
 });
 
 function staticServer(root) {

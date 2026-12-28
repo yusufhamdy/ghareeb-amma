@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="dk">
 <head>
 <meta charset="utf-8">
 <script src="https://js-de.sentry-cdn.com/291ced9a07348f1464cc9625a67deddd.min.js" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>غريب القرآن | Ghareeb Al Quran - معاني كلمات جزء عم</title>
 <meta name="description" content="غريب القرآن (Ghareeb Al Quran): معاني الكلمات الغريبة في جزء عم بأسلوب مبسّط، مع الآية والمعنى ومصدره.">
-<meta name="theme-color" content="#F4F2EC">
+<meta name="theme-color" content="#0A0E1D">
 <meta property="og:type" content="website">
 <meta property="og:title" content="غريب القرآن | Ghareeb Al Quran - معاني كلمات جزء عم">
 <meta property="og:description" content="غريب القرآن (Ghareeb Al Quran): معاني الكلمات الغريبة في جزء عم بأسلوب مبسّط، مع الآية والمعنى ومصدره.">
@@ -28,7 +28,8 @@
 <script src="/qcf-canvas.js" defer></script>
 <script src="/glass.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script><script src="/deck.js" defer></script>
 <style>
-:root{--bad:color-mix(in srgb,#E53935 50%,var(--tx));--bg:#F4F2EC;--tx:#1D2B25;--mu:#55645D;--ac:#1E6B50;--b1:#C6E2D3;--b2:#F3E6CC;--ln:rgba(29,43,37,.12);--btf:#fff;--bl:17px}
+/* the look before (or without) JavaScript is the first visit's: night, the green palette, the clearest glass */
+:root{--bad:color-mix(in srgb,#E53935 50%,var(--tx));--bg:#0A0E1D;--tx:#ECEFFA;--mu:#A3ABC9;--ac:#9FB4FF;--b1:#2C3A86;--b2:#1C5A63;--ln:rgba(255,255,255,.12);--btf:#0A0E1D;--bl:24px;--sat:180%}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Arabic',sans-serif;line-height:1.7;min-height:100vh}
 a{color:inherit;text-decoration:none}
@@ -169,7 +170,7 @@ h1[tabindex="-1"]:focus,#sh .p:focus{outline:none}
 .dy{position:relative;padding:0;font:inherit;font-weight:600;cursor:pointer}.dy.lk{color:var(--mu);cursor:not-allowed;box-shadow:none}.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:22px;font-size:14px;z-index:20;white-space:nowrap;display:flex;align-items:center;gap:8px}.lg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mu)}.lg .li{display:inline-flex;align-items:center;gap:8px}.lg .li .sw{width:24px!important;height:24px!important;border-radius:8px!important;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:default}
 .ld{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s}.ld.gone{opacity:0;pointer-events:none}.ld .logo{font-size:44px}.lb{width:120px;height:3px;background:var(--ln);border-radius:2px;overflow:hidden}.lb i{display:block;height:100%;width:40%;background:var(--ac);animation:ldm 1.1s ease-in-out infinite}@keyframes ldm{from{transform:translateX(120%)}to{transform:translateX(-260%)}}
 nav.g{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;transition:transform .35s cubic-bezier(.3,.8,.3,1)}nav.g.hide{transform:translateX(-50%) translateY(120px)}
-nav.g .ind{position:absolute;top:6px;bottom:6px;right:6px;width:calc((100% - 12px)/4);border-radius:26px;background:var(--ac);transform:translateX(calc(var(--i,0)*-100%));transition:transform .45s cubic-bezier(.34,1.4,.64,1)}nav.g.none .ind{opacity:0}
+nav.g .ind{position:absolute;top:6px;bottom:6px;right:6px;width:calc((100% - 12px)/4);border-radius:26px;background:var(--ac);transform:translateX(calc(var(--i,0)*-100%));transition:transform .45s cubic-bezier(.34,1.4,.64,1),width .45s cubic-bezier(.34,1.4,.64,1)}nav.g.none .ind{opacity:0}
 /* during the drag-to-switch the indicator has its own compositing layer, so the nav and its glass are not repainted
    every frame while it moves; at rest nothing changes (scripts/checks/nav-identity.js) */
 nav.g.drag .ind{will-change:transform}
@@ -225,9 +226,9 @@ nav.g .t.nvm .nvh{animation:nv-hop .4s ease-out}nav.g .t.nvm .nvl{animation:nv-o
 .opt:active{transform:none!important}
 .ogi{display:inline-block;width:24px;height:16px;vertical-align:-2px}
 .so{position:relative;isolation:isolate}
-.so:before{content:"";position:absolute;inset:-2px;border-radius:50%;z-index:-1;opacity:0;transform:scale(.55);transition:.4s cubic-bezier(.3,1.4,.5,1);background:radial-gradient(circle,color-mix(in srgb,var(--ac) 55%,transparent),color-mix(in srgb,var(--ac) 18%,transparent) 65%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--ac) 45%,transparent)}
-.so:focus-visible:before,.so:active:before{opacity:1;transform:scale(1.05)}
-@media(hover:hover){.so:hover:before{opacity:1;transform:scale(1.05)}}
+.so:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;opacity:0;transform:scale(.8);transition:opacity .25s ease-out,transform .3s cubic-bezier(.2,.8,.3,1);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 22%,transparent),color-mix(in srgb,var(--ac) 10%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 26%,transparent)}
+.so:focus-visible:before,.so:active:before{opacity:1;transform:none}
+@media(hover:hover){.so:hover:before{opacity:1;transform:none}}
 /* B5: floating settings gear (above content, below open sheets) */
 #gear{position:fixed;top:max(14px,env(safe-area-inset-top));inset-inline-end:16px;z-index:8;transition:opacity .2s ease,visibility .2s ease}
 /* ===== Phase C ===== */
@@ -413,7 +414,7 @@ html.gq-inst-top .wrap{padding-top:calc(max(24px,env(safe-area-inset-top)) + 22p
 html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px + var(--ih,0px))}
 /* ===== The look: liquid glass, day and night ===== */
 :root{--g1:rgba(255,255,255,.14);--g2:rgba(255,255,255,.4);--gk:1;--gb:rgba(255,255,255,.5);--gbr:rgba(255,255,255,.85);--rim:#fff;--edge:rgba(30,70,55,.16);--sh:rgba(28,60,46,.3);--glow:inset 0 0 18px 1px rgba(255,255,255,.35);--hl:color-mix(in srgb,var(--ac) 14%,transparent);--hw:var(--ac);--k1:rgba(255,255,255,.95);--k2:rgba(255,255,255,.55);--kr:#fff;--top:8%;--logo:url(/logo-day.svg);--gut:20px}
-.dk{--g1:rgba(255,255,255,.055);--g2:rgba(255,255,255,.1);--gb:rgba(255,255,255,.1);--gbr:rgba(255,255,255,.16);--rim:rgba(255,255,255,.65);--edge:rgba(255,255,255,.07);--sh:rgba(0,0,0,.75);--glow:inset 0 0 20px rgba(255,255,255,.05);--hw:color-mix(in srgb,var(--ac) 36%,#fff);--k1:rgba(255,255,255,.26);--k2:rgba(255,255,255,.1);--kr:rgba(255,255,255,.55);--top:16%;--logo:url(/logo-night.svg)}
+.dk{--g1:rgba(255,255,255,.025);--g2:rgba(255,255,255,.05);--gb:rgba(255,255,255,.1);--gbr:rgba(255,255,255,.16);--rim:rgba(255,255,255,.65);--edge:rgba(255,255,255,.07);--sh:rgba(0,0,0,.75);--glow:inset 0 0 20px rgba(255,255,255,.05);--hw:color-mix(in srgb,var(--ac) 36%,#fff);--k1:rgba(255,255,255,.26);--k2:rgba(255,255,255,.1);--kr:rgba(255,255,255,.55);--top:16%;--logo:url(/logo-night.svg)}
 #bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 #bg i{position:absolute;filter:blur(58px)}
 #bg i:nth-child(1){width:360px;height:300px;left:-150px;top:-40px;background:var(--b1);opacity:.7}
@@ -627,7 +628,10 @@ header{position:fixed;z-index:6;top:22px;left:50%;transform:translateX(-50%);wid
 nav.g,nav.g.hide{top:22px;bottom:auto;width:var(--pw);height:72px;border-radius:36px;padding:0;display:flex;justify-content:center;gap:4px;transform:translateX(-50%);background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2)),color-mix(in srgb,var(--bg) 45%,transparent)}
 nav.g .ind,nav.g .t svg{display:none}
 nav.g .t{height:48px;padding:0 20px;border-radius:24px;font-size:16px;font-weight:600;color:var(--tx)}
-nav.g .t.on{background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:inset 0 1px 1px var(--kr),0 6px 14px -6px var(--sh)}
+nav.g .t.on,nav.g[data-ix] .ind{background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:inset 0 1px 1px var(--kr),0 6px 14px -6px var(--sh)}
+/* the app places the indicator on the active tab (navPlace); the static pages have no script for it, so there the tab itself is lit */
+nav.g[data-ix] .ind{display:block;top:12px;bottom:auto;left:0;right:auto;width:var(--iw);height:48px;border-radius:24px;transform:translateX(var(--ix))}
+nav.g[data-ix] .t.on{background:none;box-shadow:none}
 nav.g .dt{right:8px;top:8px}
 #gear{z-index:8;top:34px;width:48px;height:48px;inset-inline-end:calc((100vw - var(--pw))/2 + 12px);background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:inset 0 1px 1px var(--kr),0 8px 16px -8px var(--sh),0 0 0 .5px var(--edge)}#gear::before,#gear::after{display:none}
 .mini{display:none}.gq-play .wrap{padding-bottom:60px}
@@ -684,7 +688,7 @@ var GQ_THEME = (function () {
   };
   // DEFAULT: the palette of a first visit (no saved palette), "def" (the green palette) since 2026-11-11; it was neo.
   // A first-visit record carries sv, so migrate() never takes this "def" for the pre-2026-10-28 one.
-  var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "def", GLASS_DEFAULT = 50, SV = 2;
+  var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "def", GLASS_DEFAULT = 100, SV = 2;
   // Glass strength 0..100, piecewise-linear through five levels (0, 25, 50, 75, 100); 50 is the approved look, less is
   // more solid and more is clearer: [blur px, saturate %, fill alpha light (middle, edge), fill alpha dark (middle,
   // edge), refraction].
@@ -730,10 +734,10 @@ const GQT=GQ_THEME,PAL=Object.fromEntries(GQT.ORDER.map(k=>[k,[GQT.PAL[k].n,GQT.
 const rgba=(h,a)=>{h=h.replace('#','');if(h.length===3)h=h.replace(/./g,x=>x+x);const n=parseInt(h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`};
 // Glass strength is continuous, 0..100 (GQT.glass).
 // a record saved before the settings version is moved to it once and saved back (GQ_THEME.upgrade: the old default "def" becomes neo)
-// a first visit (no saved choice): glass, light (day) and the green palette (GQT.DEFAULT); a saved mode or palette always
+// a first visit (no saved choice): the clearest glass, night and the green palette (GQT.DEFAULT); a saved mode or palette always
 // wins. The defaults carry sv, so migrate() never takes the default "def" for the pre-2026-10-28 one; the saved record is
 // merged as upgraded (also when saving it back failed), so an old saved "def" still becomes neo.
-let set;{const up=GQT.upgrade(LS.get());if(up)LS.set(up);set=Object.assign({mode:'light',pal:GQT.DEFAULT,sv:GQT.SV,cm:false,snd:true,style:'glass'},up||LS.get())}
+let set;{const up=GQT.upgrade(LS.get());if(up)LS.set(up);set=Object.assign({mode:'dark',pal:GQT.DEFAULT,sv:GQT.SV,cm:false,snd:true,style:'glass'},up||LS.get())}
 if(LS.get().gl===undefined){set.gl=GQT.GLASS_DEFAULT;set.gv=3}
 // K3: on the FIRST visit (no saved choice) stop-motion defaults to the device's
 // prefers-reduced-motion; once the user toggles it, that saved choice always wins.
@@ -894,7 +898,7 @@ function sheet(){const p=document.querySelector('#sh .p'),prev=$('sh').classList
 // a toast with an undo action (about 5 seconds)
 function toastUndo(m,undo){document.querySelectorAll('.toast.tu').forEach(t=>t.remove());const t=document.createElement('div');t.className='g toast tu';t.setAttribute('role','status');t.innerHTML=esc(m)+' <button class="tub" type="button">تراجع</button>';document.body.appendChild(t);const tm=setTimeout(()=>t.remove(),5000);t.querySelector('.tub').addEventListener('click',()=>{clearTimeout(tm);t.remove();undo()})}
 // the site defaults (as for a first visit: stop-motion follows the device)
-const setDefaults=()=>({mode:'light',pal:GQT.DEFAULT,sv:GQT.SV,gl:GQT.GLASS_DEFAULT,gv:3,style:'glass',cm:matchMedia('(prefers-reduced-motion:reduce)').matches,snd:true});
+const setDefaults=()=>({mode:'dark',pal:GQT.DEFAULT,sv:GQT.SV,gl:GQT.GLASS_DEFAULT,gv:3,style:'glass',cm:matchMedia('(prefers-reduced-motion:reduce)').matches,snd:true});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-m],[data-p],[data-g],[data-c],#sh');if(!t)return;const d=t.dataset;if(d.a==='set'){sheet();openSh('الإعدادات',t);return}if(d.a==='close'||t.id==='sh'&&e.target===t){closeSh();return}if(d.a==='rnd'){drawWord();return}if(d.a==='next'){if(window.Deck)Deck.advance();return}if(d.a==='dkp'){Deck.pause(!Deck.paused());const f=document.activeElement===t;t.outerHTML=deckPause();if(f)document.querySelector('[data-a="dkp"]').focus();return}if(d.a==='reset'&&t.closest('#sh')){const prev=JSON.parse(JSON.stringify(set));Object.keys(set).forEach(k=>delete set[k]);Object.assign(set,setDefaults());LS.set(set);applySet();GQPlayer.reset();sheet();toastUndo('تمت استعادة الإعدادات الافتراضية',()=>{Object.keys(set).forEach(k=>delete set[k]);Object.assign(set,prev);LS.set(set);applySet();if($('sh').classList.contains('open')&&document.querySelector('#sh .psw'))sheet()});return}if(!t.closest('#sh'))return;if(d.m)set.mode=d.m;else if(d.p)set.pal=d.p;else if(d.c)set.cm=!set.cm;else return;LS.set(set);applySet();sheet()});
 // Glass strength. While a finger or pointer drags the slider, the glass variables are written at most once a frame; the
 // refraction (glass.js) and the saved setting follow on release (pointerup / touchend / change) or when the sheet closes
@@ -1148,8 +1152,15 @@ const TABS=WordView.TABS;
 const seenD=()=>{try{return +localStorage.getItem('gq-seen')||0}catch(e){return 0}};
 // The tabs are built once; every later render only moves the active state, so the active tab's icon motion (nvm)
 // and the indicator slide play only when the active tab actually changes (not when the tabs are first built).
-function navBuild(i){const nv=$('nv');nv.style.setProperty('--i',Math.max(0,i));const cn='g'+(nv.classList.contains('hide')?' hide':'')+(nv.classList.contains('drag')?' drag':'')+(i<0?' none':'');if(nv.className!==cn)nv.className=cn;let ts=nv.querySelectorAll('.t'),built=false;if(ts.length!==TABS.length){built=true;nv.innerHTML=WordView.tabs('#/');ts=nv.querySelectorAll('.t');['animationend','animationcancel'].forEach(k=>nv.addEventListener(k,e=>{const t=e.target.closest&&e.target.closest('.t');if(t)t.classList.remove('nvm')}))}
-ts.forEach((a,k)=>{const on=k===i;if(a.classList.contains('on')!==on){a.classList.toggle('on',on);a.classList.toggle('nvm',on&&!built&&!document.body.classList.contains('cm')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');const dot=!!(k===2&&CH.length&&released()>seenD()&&i!==2),b=a.querySelector('.dt');if(dot&&!b)a.insertAdjacentHTML('beforeend','<b class="dt"></b>');else if(!dot&&b)b.remove()})}
+function navBuild(i){const nv=$('nv');nv.style.setProperty('--i',Math.max(0,i));const cn='g'+(nv.classList.contains('hide')?' hide':'')+(nv.classList.contains('drag')?' drag':'')+(i<0?' none':'');if(nv.className!==cn)nv.className=cn;let ts=nv.querySelectorAll('.t'),built=false;if(ts.length!==TABS.length){built=true;nv.innerHTML=WordView.tabs('#/');ts=nv.querySelectorAll('.t');['animationend','animationcancel'].forEach(k=>nv.addEventListener(k,e=>{const t=e.target.closest&&e.target.closest('.t');if(t)t.classList.remove('nvm')}));if(navRO)[nv,...ts].forEach(x=>navRO.observe(x))}
+ts.forEach((a,k)=>{const on=k===i;if(a.classList.contains('on')!==on){a.classList.toggle('on',on);a.classList.toggle('nvm',on&&!built&&!document.body.classList.contains('cm')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');const dot=!!(k===2&&CH.length&&released()>seenD()&&i!==2),b=a.querySelector('.dt');if(dot&&!b)a.insertAdjacentHTML('beforeend','<b class="dt"></b>');else if(!dot&&b)b.remove()});navPlace(true)}
+// Desktop: the tabs differ in width, so the indicator takes the active tab's measured place. It glides there when the
+// tab changes, and jumps when it first appears or the layout changes (resize, late fonts).
+let navAt='';
+function navPlace(glide){const nv=$('nv'),ind=nv.querySelector('.ind'),t=nv.querySelector('.t.on');if(!ind||!matchMedia('(min-width:1024px)').matches)return;if(!t){navAt='';return}
+const at=t.offsetLeft+' '+t.offsetWidth;if(at===navAt)return;const jump=!glide||!navAt;navAt=at;if(jump)ind.style.transition='none';
+nv.dataset.ix='';nv.style.setProperty('--ix',t.offsetLeft+'px');nv.style.setProperty('--iw',t.offsetWidth+'px');if(jump){void ind.offsetWidth;ind.style.transition=''}}
+const navRO=window.ResizeObserver&&new ResizeObserver(()=>navPlace(false));
 const _view2=view;view=function(r){const p=r[0];if(['about','privacy','terms','rights'].includes(p))return legal(p)+foot();if(p==='fail')return failView()+foot();if(!['home','surahs','surah','word','challenge','day','quiz'].includes(p))return nf404()+foot();let h=_view2(r);if(h.includes('الصفحة غير موجودة.'))return nf404()+foot();if(p==='home')h=h.slice(0,-6)+strip()+'</div>';if(p==='word'){const w=byId(r[1]);if(w)h+=`<a class="m rpt" href="mailto:${MAIL}?subject=${encodeURIComponent('بلاغ عن خطأ: '+w.word)}">أبلغ عن خطأ في هذه الكلمة</a>`;if(w&&w.reel)h=h.replace('<div class="acts">','<a class="btn o" href="'+esc(w.reel)+'" target="_blank" rel="noopener">شاهد شرح الكلمة في مقطع قصير</a><div class="acts">')}return h+foot()};
 // M3: every route sets the tab title; word and surah titles match their static pages exactly.
 const dstr=x=>String(x).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'');

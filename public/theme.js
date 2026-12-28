@@ -14,7 +14,7 @@ var GQ_THEME = (function () {
   };
   // DEFAULT: the palette of a first visit (no saved palette), "def" (the green palette) since 2026-11-11; it was neo.
   // A first-visit record carries sv, so migrate() never takes this "def" for the pre-2026-10-28 one.
-  var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "def", GLASS_DEFAULT = 50, SV = 2;
+  var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "def", GLASS_DEFAULT = 100, SV = 2;
   // Glass strength 0..100, piecewise-linear through the old site's five levels (0, 25, 50, 75, 100 are exactly levels
   // 1..5): [blur px, saturate %, fill alpha light, fill alpha dark, rim alpha light, rim alpha dark].
   var GL = [[4, 140, 0.88, 0.26, 0.55, 0.10], [12, 160, 0.80, 0.22, 0.63, 0.13], [22, 180, 0.72, 0.18, 0.71, 0.16], [34, 200, 0.64, 0.15, 0.79, 0.19], [48, 220, 0.56, 0.12, 0.87, 0.22]];
@@ -56,7 +56,7 @@ var GQ_THEME = (function () {
 })();
 /* GQ_THEME:end */
 const GT=GQ_THEME,PAL=Object.fromEntries(GT.ORDER.map(k=>[k,{n:GT.PAL[k].n,l:GT.PAL[k].l,d:GT.PAL[k].d}]));
-// no saved choice: light (day) and the default palette, as on the site
+// no saved choice: light (day) and the default palette (the site itself opens in night)
 var ST={mode:"light",pal:GT.DEFAULT,gl:1,rm:false};try{Object.assign(ST,JSON.parse(localStorage.getItem("gq")||"{}"))}catch(e){}
 if(ST.pal==="min")ST.pal="def";if(!PAL[ST.pal])ST.pal=GT.DEFAULT;
 const isNight=()=>ST.mode==="dark"||(ST.mode==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);

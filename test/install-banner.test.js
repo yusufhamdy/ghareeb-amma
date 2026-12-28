@@ -419,7 +419,7 @@ test("static pages: the install additions are the only change, outside every SEO
     assert.ok(html.includes(ICONS + m.INSTALL_HEAD_LINK), p + ": the manifest link follows the icons");
     assert.ok(html.indexOf(m.INSTALL_SCRIPT) < html.indexOf("</head>"), p + ": install.js in the head");
     assert.ok(html.includes(RIGHTS + m.INSTALL_FOOTER_LINK), p + ": the footer link follows the rights link");
-    assert.ok(/<meta name="theme-color" content="#F4F2EC">/.test(html), p + ": theme colour");
+    assert.ok(/<meta name="theme-color" content="#0A0E1D">/.test(html), p + ": theme colour");
     const seo = [
       ...html.match(/<title>[^<]*<\/title>/g), ...html.match(/<meta (name|property)="[^"]*" content="[^"]*">/g),
       ...html.match(/<link rel="canonical"[^>]*>/g), ...html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g),
