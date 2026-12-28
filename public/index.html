@@ -580,6 +580,12 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .pickr>button:first-child{flex:1;height:100%;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;text-align:start;cursor:pointer;font-size:16.5px}.pickr b{font-weight:600}
 .pickr i{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--mu) 55%,transparent);color:transparent}.pickr [aria-checked="true"] i{background:var(--ac);color:var(--btf);box-shadow:none}.pickr [aria-checked="true"] b{font-weight:700}
 .pickr .ply{width:40px;height:40px;margin-left:2px}
+/* the panels' scrollbar: a slim rounded thumb on no track, kept clear of the rounded corners */
+#sh .p::-webkit-scrollbar,.pickl::-webkit-scrollbar{width:10px}
+#sh .p::-webkit-scrollbar-track,.pickl::-webkit-scrollbar-track{background:none}#sh .p::-webkit-scrollbar-track{margin:28px 0}
+#sh .p::-webkit-scrollbar-thumb,.pickl::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:5px;background:color-mix(in srgb,var(--mu) 45%,transparent) content-box}
+#sh .p::-webkit-scrollbar-thumb:hover,.pickl::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--mu) 80%,transparent)}
+@supports not selector(::-webkit-scrollbar){#sh .p,.pickl{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mu) 45%,transparent) transparent}}
 /* ===== Settings ===== */
 #sh .p{background:linear-gradient(180deg,#fff,#FAFBF8);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:36px}.dk #sh .p{background:linear-gradient(180deg,#222A4E,#141A34)}
 .seg.g{background:color-mix(in srgb,var(--tx) 8%,transparent);box-shadow:none}.seg.g::before,.seg.g::after,.gs.g::before,.gs.g::after,#sh .p::before,#sh .p::after{display:none}.gs.g{background:none;box-shadow:none;padding:0 4px;backdrop-filter:none;-webkit-backdrop-filter:none}
