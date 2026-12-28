@@ -105,16 +105,16 @@ test("K1: every static page links the shared stylesheet and the synchronous them
     ...surahFiles().map((f) => "surah/" + f),
     ...["about", "privacy", "terms", "rights"].map((s) => s + "/index.html"),
   ];
-  // Word and surah pages: the page-glyph layer (QCF V2), the word view, recitation, the drawings and the glass edge.
-  const SITE_JS = ["qcf-dom", "word-view", "player", "scene", "glass"].map((n) => '<script src="/' + n + '.js" defer></script>');
+  // Word and surah pages: the page-glyph layer (QCF V2), the word view, recitation, the drawings, the glass edge and the mouse pointer.
+  const SITE_JS = ["qcf-dom", "word-view", "player", "scene", "glass", "cursor"].map((n) => '<script src="/' + n + '.js" defer></script>');
   const WORD_GAP = '<script src="/word-gap.js" defer></script>', QCF_CSS = '<link rel="stylesheet" href="/qcf.css">';
-  const GLASS = SITE_JS[4]; // the only site script of the legal pages
+  const LEGAL_JS = SITE_JS.slice(4); // the glass edge and the pointer: the only site scripts of the legal pages
   for (const p of pages) {
     const full = read(p);
-    const deferred = (p.startsWith("word/") ? SITE_JS.concat(WORD_GAP) : p.startsWith("surah/") ? SITE_JS : [GLASS]);
+    const deferred = (p.startsWith("word/") ? SITE_JS.concat(WORD_GAP) : p.startsWith("surah/") ? SITE_JS : LEGAL_JS);
     for (const s of deferred) assert.strictEqual(full.split(s).length - 1, 1, p + " must load once, deferred: " + s);
     for (const s of SITE_JS.concat(WORD_GAP)) if (!deferred.includes(s)) assert.ok(!full.includes(s.match(/src="([^"]+)"/)[1]), p + " must not load: " + s);
-    if (deferred.length > 1) assert.ok(SITE_JS.every((s) => full.indexOf(s) < full.indexOf("</head>")) && full.split(QCF_CSS).length - 1 === 1, p + " loads its scripts and /qcf.css in <head>");
+    if (deferred.length > LEGAL_JS.length) assert.ok(SITE_JS.every((s) => full.indexOf(s) < full.indexOf("</head>")) && full.split(QCF_CSS).length - 1 === 1, p + " loads its scripts and /qcf.css in <head>");
     else assert.ok(!full.includes("/qcf.css"), p + " must not load the QCF layer");
     // Pages with Quran text (word and surah pages) also load the Quran-face guard once, synchronously in <head>
     // (KFGQPC, 2026-10-27); the legal pages show no Quran text and do not.

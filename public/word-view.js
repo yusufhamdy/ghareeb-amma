@@ -139,10 +139,10 @@
   }
   function meaning(o) {
     var c = Object.prototype.hasOwnProperty.call(CLIPS, o.slug) ? CLIPS[o.slug] : null;
-    if (!c) return '<div class="g mcard" data-gl="28">' + meaningText(o) + "</div>";
+    var card = '<div class="g mcard" data-gl="28">' + meaningText(o) + "</div>";
+    if (!c) return card;
     var src = "/clips/" + (c.f || o.slug);
-    return '<div class="sc' + (c.dark ? " sdk" : "") + '" data-clip="' + src + '.mp4"><div class="scn"><img src="' + src + '.webp" alt="" width="720" height="814" decoding="async"></div>' +
-      '<div class="g mg" data-gl="26,60,5">' + meaningText(o) + '<button type="button" class="rp" aria-label="' + T.REPLAY + '">' + ICON.replay + "</button></div></div>";
+    return card + '<div class="sc' + (c.dark ? " sdk" : "") + '" data-clip="' + src + '.mp4"><div class="scn"><img src="' + src + '.webp" alt="" width="720" height="814" decoding="async"></div><button type="button" class="rp" aria-label="' + T.REPLAY + '">' + ICON.replay + "</button></div>";
   }
 
   function word(o) {

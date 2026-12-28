@@ -44,10 +44,11 @@
  *       The headword alone, in the same page glyphs as its ayah: '<span class="qcf qh" ...>' with the same two layers and
  *       states as QCF.html; text is the official headword (QText.displayWord), used for copy, search and screen readers.
  *       special is public/headwords.json: for the words written with an attached waw the glyph is drawn as SVG text and
- *       the waw is masked, and two words are composed of whole letter shapes. A long headword is split into two lines.
- *       --n is the width of the longest line in em, so a surface fits the word to its card with font-size alone.
+ *       the waw is masked, and two words are composed of whole letter shapes. A long headword (q2)
+ *       has one place where it may break: the page keeps it on one line and breaks it only where it would get too small.
+ *       --n is the width of the longest line in em (--n1: all of it on one line), so a surface fits the word to its card with font-size alone.
  *       --a and --z (special.ink) are the empty space above and below its letters in em, at a line height of 1.5: a
- *       surface takes them off, so low and tall letters keep the same distance to what is around them.
+ *       surface takes them off (--a1 and --z1, special.line: the same on one line), so low and tall letters keep the same distance to what is around them.
  *       Without a match it is the escaped text (the Hafs rendering).
  *   QCF.layout(items, maxWidth, gap)  the canvas adapter: greedy right-to-left line breaking of measured items
  *       ({ w: width, ... }) -> [{ items, width }], each item given x: its distance from the line's right edge.
@@ -194,7 +195,7 @@
       'em"><path fill-rule="evenodd" fill="currentColor" d="' + p.d + '"/></svg>' };
   }
 
-  // the split of measured words into one line, or into the two most even lines when one line would be too long
+  // where measured words may break: nowhere when they are short, else into the two most even lines
   function split(ws) {
     var width = function (l) { return l.reduce(function (a, w) { return a + w.w; }, 0) + GAP * (l.length - 1); };
     if (width(ws) <= ONE_LINE || ws.length < 2) return [ws];
@@ -216,7 +217,7 @@
         if (w.hl) ws.push({ w: w.width, page: w.page, html: '<span class="w p' + w.page + '" style="--w:' + w.width + 'em">' + esc(w.code) + "</span>" });
       });
     });
-    var ink = sp.ink && sp.ink[slug];
+    var ink = sp.ink && sp.ink[slug], line = sp.line && sp.line[slug]; // space above and below the ink: as shown, and on one line
     var m = sp.masked && sp.masked[slug], c = sp.composed && sp.composed[slug];
     if (m) lines = [[Object.assign(masked(m, slug, sp.upem), { page: m.page })]];
     else if (c) {
@@ -229,12 +230,14 @@
       });
     } else lines = split(ws);
     if (!lines[0] || !lines[0].length) return esc(text);
-    var n = 0, html = lines.map(function (l) {
-      n = Math.max(n, l.reduce(function (a, w) { return a + w.w; }, 0) + GAP * (l.length - 1));
+    var n = 0, all = -GAP, html = lines.map(function (l) {
+      var width = l.reduce(function (a, w) { return a + w.w; }, 0) + GAP * (l.length - 1);
+      n = Math.max(n, width);
+      all += width + GAP;
       l.forEach(function (w) { if (w.page && pages.indexOf(w.page) < 0) pages.push(w.page); });
       return '<span class="ql">' + l.map(function (w) { return w.html; }).join(" ") + "</span>";
-    }).join("");
-    return '<span class="qcf qh' + (lines.length > 1 ? " q2" : "") + '" style="--n:' + num(n) + (ink ? ";--a:" + ink[0] + ";--z:" + ink[1] : "") + '" data-p="' + pages.join(" ") + '" data-qs="' + Number(surah) + '"><span class="qcf-t">' + esc(text) +
+    }).join(" ");
+    return '<span class="qcf qh' + (lines.length > 1 ? " q2" : "") + '" style="--n:' + num(n) + (lines.length > 1 ? ";--n1:" + num(all) : "") + (ink ? ";--a:" + ink[0] + ";--z:" + ink[1] : "") + (line ? ";--a1:" + line[0] + ";--z1:" + line[1] : "") + '" data-p="' + pages.join(" ") + '" data-qs="' + Number(surah) + '"><span class="qcf-t">' + esc(text) +
       '</span><span class="qcf-g" aria-hidden="true"><span class="w" data-t="' + esc(text) + '">' + html + "</span></span></span>";
   }
 

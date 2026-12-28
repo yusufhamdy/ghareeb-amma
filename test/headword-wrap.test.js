@@ -1,10 +1,10 @@
 "use strict";
 /*
- * headword-wrap.test.js - a headword that needs two lines is balanced, never one word left alone.
+ * headword-wrap.test.js - a headword stays on one line where it fits; on two lines it is balanced.
  *
  *   - the page: h1.wd carries text-wrap: balance in the app's style block and in the static pages' stylesheet;
- *     81-3 (three words) on the word page at 400 and 1440 splits two and one word, drawn in the page glyphs as
- *     two lines of close width (the shorter line is at least 40% of the longer);
+ *     81-3 (three words) on the word page is one line at 400 and 1440; on a screen too narrow for that (230) it is two
+ *     lines of close width, two words and one (the shorter line is at least 40% of the longer);
  *   - the save-image card: every two-line headword is split at the space that makes the two lines closest in width.
  *
  * ASCII only.
@@ -45,7 +45,7 @@ test("the page and the card balance two-line headwords", async (t) => {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = "http://127.0.0.1:" + server.address().port;
   try {
-    for (const w of [400, 1440]) {
+    for (const w of [230, 400, 1440]) {
       for (const url of ["/#/word/81-3", "/word/at-takwir-15.html"]) {
         const page = await br.newPage({ viewport: { width: w, height: 900 } });
         await page.addInitScript(() => { try { localStorage.setItem("gq-ld", "1"); localStorage.setItem("gq-set", JSON.stringify({ cm: true, snd: false })); } catch (e) {} });
@@ -58,6 +58,8 @@ test("the page and the card balance two-line headwords", async (t) => {
         }));
         assert.deepStrictEqual(lines.map((l) => l.n).sort(), [1, 2], url + " at " + w + ": two words and one");
         assert.ok(lines.every((l) => l.tops === 1), url + " at " + w + ": no line wraps again");
+        const rows = await page.evaluate(() => { const l = [...document.querySelectorAll("h1.wd .ql")], [a, b] = l.map((x) => x.getBoundingClientRect()); return b.top + b.bottom - a.top - a.bottom > parseFloat(getComputedStyle(l[0]).fontSize) ? 2 : 1; });
+        assert.strictEqual(rows, w < 300 ? 2 : 1, url + " at " + w + ": lines");
         assert.ok(Math.min(lines[0].w, lines[1].w) >= 0.4 * Math.max(lines[0].w, lines[1].w), url + " at " + w + ": balanced lines " + JSON.stringify(lines));
         await page.close();
       }

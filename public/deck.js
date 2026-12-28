@@ -67,7 +67,8 @@
   }
   // the least height the headword and the ayah can take at a scale k, from their sizes at full scale
   function estimate(c, ay) {
-    var wd = c.querySelector(".wd"), qh = wd.querySelector(".qh") || wd, now = px(qh, "fontSize"), full = qh.classList.contains("q2") ? now : px(wd, "fontSize");
+    var wd = c.querySelector(".wd"), qh = wd.querySelector(".qh") || wd, now = px(qh, "fontSize"), full = px(wd, "fontSize");
+    if (qh.classList.contains("q2") && qh.offsetHeight > 2 * now) full = now;
     var h = wd.offsetHeight, line = px(ay, "lineHeight"), w = ay.clientWidth, len = 0;
     ay.querySelectorAll(".w").forEach(function (x) { len += x.offsetWidth; });
     return function (k) { return h * Math.min(k * full, now) / now + Math.max(1, Math.ceil(len * k / w)) * line * k - 2; };

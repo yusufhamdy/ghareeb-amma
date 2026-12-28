@@ -1,6 +1,6 @@
 /*
- * scene.js - the drawing under a word's meaning (.sc, word-view.js). When it comes into view the drawing unfolds from
- * behind the meaning card, plays once and rests on its poster frame; the small button in the card replays it. The
+ * scene.js - the drawing under a word's meaning (.sc, word-view.js). When it comes into view the drawing slides
+ * out from under the meaning card, plays once and rests on its poster frame; the small button on it replays it. The
  * poster comes with the page, the video only when it is about to be seen. With data saver, reduced motion or the
  * site's own "stop motion" setting only the poster shows. ASCII-ONLY.
  */
@@ -41,24 +41,26 @@
     return loaded.then(function () { return document.fonts ? document.fonts.ready : null; });
   }
 
-  // from the meaning card's own box to the full drawing
+  // from behind the meaning card's lower edge down to its own place, which is kept free from the start
   function unfold(sc) {
-    var scn = sc.querySelector(".scn"), m = sc.querySelector(".mg");
+    var scn = sc.querySelector(".scn");
     if (!scn.animate) return Promise.resolve();
-    var bottom = Math.max(0, scn.offsetHeight - m.offsetTop - m.offsetHeight), side = m.offsetLeft, r = getComputedStyle(scn).borderTopLeftRadius;
+    var r = getComputedStyle(scn).borderTopLeftRadius, h = scn.offsetHeight;
     return scn.animate([
-      { clipPath: "inset(" + m.offsetTop + "px " + side + "px " + bottom + "px " + side + "px round 26px)", transform: "translateY(-14px)" },
-      { clipPath: "inset(0 0 0 0 round " + r + ")", transform: "none" }
-    ], { duration: 900, easing: EASE }).finished.catch(function () {});
+      { clipPath: "inset(" + h * 0.75 + "px 6% 0 6% round " + r + ")", transform: "translateY(" + -h * 0.8 + "px)", opacity: 0 },
+      { opacity: 1, offset: 0.35 },
+      { clipPath: "inset(0 0 0 0 round " + r + ")", transform: "none", opacity: 1 }
+    ], { duration: 1000, easing: EASE }).finished.catch(function () {});
   }
 
   function show(sc) {
     var img = sc.querySelector("img");
     var ready = img.decode ? img.decode().catch(function () {}) : Promise.resolve();
     ready.then(function () {
+      sc.classList.add("opening");
       sc.classList.remove("wait");
       return unfold(sc);
-    }).then(textReady).then(function () { if (sc.isConnected) play(sc); });
+    }).then(function () { sc.classList.remove("opening"); }).then(textReady).then(function () { if (sc.isConnected) play(sc); });
   }
 
   var seen = window.IntersectionObserver ? new IntersectionObserver(function (es) {

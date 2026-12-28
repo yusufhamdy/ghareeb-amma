@@ -1,6 +1,6 @@
 "use strict";
 /*
- * cursor.test.js - the site's mouse pointer (public/cursor.js): with a mouse, a dot image and a following halo; text
+ * cursor.test.js - the site's mouse pointer (public/cursor.js): with a mouse, an arrow image, a following halo and an inverted arrow over links; text
  * fields keep the text cursor, reduced motion hides the halo, and a touch screen gets none of it. ASCII only. Skips
  * cleanly when Chromium is unavailable.
  */
@@ -36,18 +36,26 @@ test("the pointer and its halo: mouse, text field, reduced motion, touch", async
     assert.match(await cursor(page, "body"), /^url\("data:image\/svg.*auto$/);
     assert.match(await cursor(page, "#nv a"), /^url\("data:image\/svg.*pointer$/);
     assert.ok(!(await cursor(page, "#q")).includes("url("), "a text field keeps the text cursor");
-    const before = await cursor(page, "body");
+    const before = await cursor(page, "#nv a");
     await page.mouse.move(300, 300);
     await page.mouse.move(640, 400, { steps: 3 });
     await page.waitForSelector(".halo.on", { state: "attached" });
     assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector(".halo")).pointerEvents), "none", "the halo never takes a click");
+    await page.hover("#nv a");
+    await page.waitForSelector(".inverted .inv", { state: "attached" });
+    assert.strictEqual(await cursor(page, "#nv a"), "none", "over a link the inverted arrow takes the place of the image");
+    await page.mouse.move(5, 400);
+    await page.waitForSelector("body:not(.inverted)");
+    assert.strictEqual(await cursor(page, "#nv a"), before, "and the image comes back");
     await page.evaluate(() => document.documentElement.style.setProperty("--ac", "#123456"));
-    await page.waitForFunction((b) => getComputedStyle(document.body).cursor !== b, before);
+    await page.waitForFunction((b) => getComputedStyle(document.querySelector("#nv a")).cursor !== b, before);
 
     const still = await open({ reducedMotion: "reduce" });
     await still.mouse.move(300, 300);
     await still.mouse.move(640, 400, { steps: 3 });
     assert.strictEqual(await still.locator(".halo.on").count(), 0, "no halo with reduced motion");
+    await still.hover("#nv a");
+    assert.match(await cursor(still, "#nv a"), /^url/, "and the normal pointer stays");
 
     const touch = await open({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
     assert.strictEqual(await touch.locator(".halo").count(), 0, "nothing on a touch screen");

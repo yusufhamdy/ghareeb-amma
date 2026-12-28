@@ -144,9 +144,10 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   strength setting writes `--g1 --g2 --gk --sat --bl`. The old "shade" style is gone: a saved one shows glass.
 - **Word page parts.** `public/word-view.js` builds the word page and the tabs for both the app and the static pages.
   Headwords are drawn in the QCF V2 glyphs of their ayah by `QCF.headword`; `public/headwords.json` holds the words with
-  an attached waw to mask, the composed ones, and the empty space above and below each word's letters (`ink`), so every
+  an attached waw to mask, the composed ones, and the empty space above and below each word's letters (`ink`; `line`: the same on one line; a long headword breaks into two lines only where one line would get too small, `--fmin` in index.html), so every
   word keeps the same distance to its ayah. A new word works without an entry.
-- **Drawings.** `public/clips/<slug>.mp4` and `.webp` (silent H.264, 720 px wide, under 500 KB). `CLIPS` in
+- **Drawings.** The drawing is its own card under the meaning (owner decision; it used to lie behind it), cropped from the
+  top to 10:9. `public/clips/<slug>.mp4` and `.webp` (silent H.264, 720 px wide, under 500 KB). `CLIPS` in
   `word-view.js` lists the words that have one, `VIDEO_ONLY` the words that show the watch-the-video card instead.
   `public/scene.js` plays a clip once when it is on screen; the poster only with data saver, reduced motion or
   "stop motion".
