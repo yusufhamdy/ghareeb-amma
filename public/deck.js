@@ -25,6 +25,8 @@
     el.style.transform = "translate(" + x.toFixed(2) + "px," + (PEEK * depth).toFixed(2) + "px) scale(" + s.toFixed(5) + ")";
     el.style.opacity = (fade === undefined ? lerp(FADE[i], FADE[i + 1], depth - i) : fade).toFixed(3);
   }
+  // a card that a finger pulls fades with the distance, the same going away and coming back
+  function fadeAt(x) { return Math.max(0, 1 - Math.abs(x) / (D.el.offsetWidth * 0.85)); }
   // hide the part of a card that the card above it covers (cards scale from the middle of their bottom edge)
   function clip(el, above) {
     var w = el.offsetWidth, h = el.offsetHeight, a = above.__box, b = el.__box, k = a.s / b.s, r = D.radius * k;
@@ -112,7 +114,8 @@
     (function frame(t) {
       if (D !== d || !top.isConnected) return;
       var p = Math.min(1, Math.max(0, (t - t0) / MOVE)), e = ease(p);
-      pose(top, 0, lerp(x0, far, from0 ? 1 - Math.pow(1 - p, 3) : e), 1 - Math.max(0, p - 0.7) / 0.3);
+      var x = lerp(x0, far, from0 ? 1 - Math.pow(1 - p, 3) : e);
+      pose(top, 0, x, from0 ? fadeAt(x) : 1 - Math.max(0, p - 0.7) / 0.3);
       pose(d.cards[1], 1 - e, 0);
       pose(d.cards[2], 2 - e, 0);
       clip(d.cards[1], top);
@@ -150,7 +153,7 @@
         D.cards[1].classList.remove("cdbehind");
         try { el.setPointerCapture(g.id); } catch (err) {}
       }
-      pose(D.cards[0], 0, g.dx);
+      pose(D.cards[0], 0, g.dx, fadeAt(g.dx));
       clip(D.cards[1], D.cards[0]);
     });
     var end = function (e) {
@@ -162,8 +165,9 @@
       D.swiped = performance.now();
       var fast = Math.abs(g.dx) / Math.max(1, e.timeStamp - g.t) > 0.5;
       if (e.type === "pointerup" && (Math.abs(g.dx) > 70 || fast)) { advance(g.dx, g.dx < 0 ? -1 : 1); return; }
+      var from = { transform: "translateX(" + g.dx + "px)", opacity: fadeAt(g.dx) };
       settle();
-      if (!D.still()) D.cards[0].animate([{ transform: "translateX(" + g.dx + "px)" }, { transform: "none" }], { duration: 220, easing: "ease-out" });
+      if (!D.still()) D.cards[0].animate([from, { transform: "none", opacity: 1 }], { duration: 220, easing: "ease-out" });
     };
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);

@@ -210,15 +210,18 @@ nav.g .t.nvm .nvh{animation:nv-hop .4s ease-out}nav.g .t.nvm .nvl{animation:nv-o
 /* B2: search results and surah word rows are individual cards */
 .list.rs{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;border-radius:0;gap:12px;overflow:visible}.list.rs::before,.list.rs::after{display:none}
 .list.rs:after{display:none}
-.list.rs .row{margin:0;padding:14px 18px;border-radius:22px;min-height:76px;position:relative;transition:transform .3s,box-shadow .3s,border-color .3s;border:1px solid color-mix(in srgb,var(--gbr) 60%,transparent);background:linear-gradient(145deg,var(--gb),color-mix(in srgb,var(--gb) 40%,transparent) 50%,var(--gb));backdrop-filter:blur(var(--bl)) saturate(200%) brightness(1.08);-webkit-backdrop-filter:blur(var(--bl)) saturate(200%) brightness(1.08);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.2),0 14px 34px rgba(0,0,0,.22)}
+.list.rs .row{margin:0;padding:14px 18px;border-radius:22px;min-height:76px;position:relative;transition:--lift .25s ease-out,transform .25s ease-out;border:1px solid color-mix(in srgb,var(--gbr) 60%,transparent);background:linear-gradient(145deg,var(--gb),color-mix(in srgb,var(--gb) 40%,transparent) 50%,var(--gb));backdrop-filter:blur(var(--bl)) saturate(200%) brightness(1.08);-webkit-backdrop-filter:blur(var(--bl)) saturate(200%) brightness(1.08);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.2),0 calc(14px + 5px*var(--lift,0)) calc(34px + 6px*var(--lift,0)) -14px var(--sh)}
 #res .list.rs{grid-template-columns:1fr;max-width:720px;width:100%;margin-inline:auto}
 @media(hover:hover){.list.rs a.row:hover{background-color:transparent;transform:translateY(-1.5px)}}
 .list:not(.sl):not(.rs) .row{padding-inline:12px;margin-inline:-12px;border-radius:16px;transition:background .25s}
 @media(hover:hover){.list:not(.sl):not(.rs) a.row:hover{background:color-mix(in srgb,var(--ac) 10%,transparent);transform:none;box-shadow:none;border-color:var(--ln)}}
 /* B4: per-theme interaction (hover / press / focus) */
 .btn{gap:8px}.btn svg{flex:none}
-.btn,.opt,.pnb,.chip,a.g,button.g{transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .3s}
-@media(hover:hover){:is(a.g,button.g,.btn.o,.opt,.pnb,.chip):not(:disabled):where(:not([aria-disabled="true"])):hover{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),0 10px 26px color-mix(in srgb,var(--ac) 18%,transparent)}}
+/* One height for every card and button: --lift goes from 0 (resting) to 1 (hovered or focused), and each surface's own
+   shadow is written with it. The shadow keeps its shape and grows or shrinks smoothly, it is never swapped. */
+@property --lift{syntax:"<number>";inherits:false;initial-value:0}
+.btn,.opt,.pnb,.chip,.ply,.dcard,a.g,button.g{transition:--lift .25s ease-out,transform .2s ease-out}
+@media(hover:hover){:is(a.g,button.g,.btn,.opt,.pnb,.chip,.ply,.dcard,.list.rs a.row):not(:disabled):where(:not([aria-disabled="true"])):hover{--lift:1}}
 :is(a.g,button.g,.btn,.opt,.pnb,.chip):where(:not([aria-disabled="true"])):active{transform:scale(.96)}
 /* E2: quiz options never move on press, and every option reserves the ok/bad glyph slot from the start */
 .opt:active{transform:none!important}
@@ -272,10 +275,7 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
    shadow; press is the B4 scale. Rows and cards keep their B2-B4 / D3 hovers and get a light opacity press (nothing
    moves). Small text links and pills shift toward the accent. Logos get no effect.
    Every :hover lives inside @media(hover:hover) so nothing sticks on touch. */
-@media(hover:hover){
-:is(.btn:not(.o),.btn[data-a="done"]):not(:disabled):hover{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),0 8px 24px color-mix(in srgb,var(--ac) 30%,transparent)}
-}
-:is(.btn:not(.o),.btn[data-a="done"]):focus-visible,a.card:focus-visible>.btn:not(.o){box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),0 8px 24px color-mix(in srgb,var(--ac) 30%,transparent)}
+:is(.btn,.btn[data-a="done"]):focus-visible,a.card:focus-visible>.btn:not(.o){--lift:1}
 /* the !important beats the settings sheet's inline accent text on its outlined "done" button */
 .list.sl a.row{position:relative;isolation:isolate}
 .list.sl a.row:before{content:"";position:absolute;inset:0 -8px;z-index:-1;border-radius:16px;background:color-mix(in srgb,var(--ac) 10%,transparent);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -345,7 +345,7 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 .dbtn[data-ds="r"] [data-l="r"],.dbtn[data-ds="d"] [data-l="d"],.dbtn[data-ds="u"] [data-l="u"]{opacity:1}
 .dprog{display:flex;flex-direction:column;gap:10px}
 .dcount{font-size:15px}
-.dcard{width:100%;display:flex;flex-direction:column;gap:0;border-radius:22px;padding:14px 16px;min-height:64px;text-align:start;cursor:pointer;font:inherit;color:var(--tx);background:var(--gb);border:1px solid var(--gbr);backdrop-filter:blur(var(--bl));-webkit-backdrop-filter:blur(var(--bl));transition:box-shadow .3s,border-color .3s}
+.dcard{width:100%;display:flex;flex-direction:column;gap:0;border-radius:22px;padding:14px 16px;min-height:64px;text-align:start;cursor:pointer;font:inherit;color:var(--tx);background:var(--gb);border:1px solid var(--gbr);backdrop-filter:blur(var(--bl));-webkit-backdrop-filter:blur(var(--bl));box-shadow:0 calc(8px + 6px*var(--lift,0)) calc(20px + 8px*var(--lift,0)) -14px var(--sh);transition:--lift .25s ease-out}
 .dcard .dhead{display:flex;align-items:center;gap:12px}
 .dcard .bdg{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid color-mix(in srgb,var(--ac) 26%,transparent)}
 .dcard .chev{width:36px;height:36px;border-radius:50%;display:inline-flex;flex:none;align-items:center;justify-content:center;color:var(--mu);border:1px solid color-mix(in srgb,var(--mu) 30%,transparent);transition:transform .3s}
@@ -356,8 +356,6 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 .dw [data-a="done"]{min-width:140px}
 @keyframes rise{from{transform:translateY(16px)}to{transform:none}}
 .dw .dcard{animation:rise .5s cubic-bezier(.3,1.2,.5,1) both;animation-delay:var(--d,0ms)}
-@media(hover:hover){.dcard:hover{box-shadow:0 6px 16px rgba(0,0,0,.12)}}
-@media(hover:hover){.dcard:hover{box-shadow:0 6px 16px rgba(0,0,0,.12)}}
 /* K4: measurement showed the small repeated controls were the bulk of the
    per-route blurred layers (up to 37 visible on /challenge: 34 day dots, 4 quiz
    options, 3 word rows). Blur is kept on the large surfaces - the cards, the
@@ -465,7 +463,7 @@ html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px
    refraction in Chromium; elsewhere this blur stays (older Safari knows only
    the -webkit- property and ignores variables in it), and html.gsolid (a weak device) or no support gets a solid fill */
 :where(.g){position:relative}
-.g{border:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2));-webkit-backdrop-filter:blur(17px) saturate(160%);backdrop-filter:blur(var(--bl)) saturate(var(--sat,160%));box-shadow:0 22px 40px -22px var(--sh),0 3px 10px -4px var(--sh),var(--glow)}
+.g{border:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2));-webkit-backdrop-filter:blur(17px) saturate(160%);backdrop-filter:blur(var(--bl)) saturate(var(--sat,160%));box-shadow:0 calc(22px + 6px*var(--lift,0)) calc(40px + 8px*var(--lift,0)) calc(-22px + 4px*var(--lift,0)) var(--sh),0 calc(3px + 3px*var(--lift,0)) calc(10px + 6px*var(--lift,0)) -4px var(--sh),var(--glow)}
 .g::before,.g::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .g::before{padding:1.5px;background:linear-gradient(135deg,var(--rim),rgba(255,255,255,.25) 28%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.3) 74%,var(--rim));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .g::after{border:.5px solid var(--edge)}
@@ -474,10 +472,10 @@ html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px
 @media(prefers-reduced-transparency:reduce){.g{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 82%,#fff)}.dk .g{background:color-mix(in srgb,var(--bg) 88%,#fff)}}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the one filled button of a page, and the round play and icon buttons */
-.btn{height:50px;border-radius:25px;font-size:16px;font-weight:700;background:linear-gradient(180deg,color-mix(in srgb,#fff var(--top),var(--ac)),color-mix(in srgb,#000 8%,var(--ac)));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),inset 0 -8px 14px -8px rgba(255,255,255,.35),0 10px 18px -10px color-mix(in srgb,var(--ac) 70%,#000)}
-.btn.o{font-weight:600;border:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2)),var(--g1);box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 10px 18px -14px var(--sh)}
+.btn{height:50px;border-radius:25px;font-size:16px;font-weight:700;background:linear-gradient(180deg,color-mix(in srgb,#fff var(--top),var(--ac)),color-mix(in srgb,#000 8%,var(--ac)));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),inset 0 -8px 14px -8px rgba(255,255,255,.35),0 calc(10px + 4px*var(--lift,0)) calc(18px + 6px*var(--lift,0)) calc(-10px + 2px*var(--lift,0)) color-mix(in srgb,var(--ac) 70%,#000)}
+.btn.o{font-weight:600;border:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2)),var(--g1);box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 calc(10px + 4px*var(--lift,0)) calc(18px + 4px*var(--lift,0)) calc(-14px + 5px*var(--lift,0)) var(--sh)}
 .btn.o svg{color:var(--ac)}
-.ply{width:52px;height:52px;flex:none;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ac);background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:inset 0 1px 1px var(--kr),0 8px 16px -8px var(--sh),0 0 0 .5px var(--edge)}
+.ply{width:52px;height:52px;flex:none;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ac);background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:inset 0 1px 1px var(--kr),0 calc(8px + 3px*var(--lift,0)) calc(16px + 4px*var(--lift,0)) calc(-8px + 2px*var(--lift,0)) var(--sh),0 0 0 .5px var(--edge)}
 .i-pause,.playing .i-play{visibility:hidden}.playing .i-pause{visibility:visible}
 .ib{width:46px;height:46px;color:var(--tx)}
 .rc{display:inline-flex;gap:6px;align-items:center;height:36px;border:0;border-radius:18px;padding:0 11px 0 9px;font-size:14px;font-weight:600;color:var(--tx);cursor:pointer;white-space:nowrap;position:relative}
@@ -522,6 +520,9 @@ nav.g .t svg{width:23px;height:23px}
 .dkc{display:inline-flex;gap:12px;align-items:center}
 .dkn{display:inline-flex;gap:6px;align-items:center;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;color:color-mix(in srgb,var(--ac) 88%,var(--tx));font-weight:600;font-size:14px;cursor:pointer}
 .sm{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ac);cursor:pointer}.sm>span{position:absolute;inset:-4px}
+/* a card that leaves the pile goes past the edge of the screen: the page must not scroll after it */
+html{overflow-x:clip}
+@media(hover:hover){.cd{cursor:grab}.cd:active{cursor:grabbing}}
 .deck{position:relative;height:344px;margin-bottom:18px;touch-action:pan-y pinch-zoom}
 .cd{position:absolute;inset:0;border-radius:34px;padding:18px 20px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;user-select:none;-webkit-user-select:none;will-change:transform}
 .cd{contain:layout style}.cd.cdbehind,.g.sm,.vcard.g{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -564,7 +565,7 @@ nav.g .t svg{width:23px;height:23px}
 .dk :is(.mcard .msr,.hch small){color:color-mix(in srgb,var(--mu) 70%,var(--tx))}
 .cw.wnv{grid-template-areas:"p n";margin-top:4px}
 .rel{display:flex;flex-direction:column;gap:16px;align-items:center}.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.chip{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:2px 18px;border-radius:26px;font-size:27px;box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge)}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:2px 18px;border-radius:26px;font-size:27px;box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 calc(6px + 6px*var(--lift,0)) calc(12px + 6px*var(--lift,0)) -10px var(--sh)}
 .rpt{text-align:center;padding:10px}
 /* ===== The small player and the reciter picker ===== */
 .mini{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 76px);width:min(440px,calc(100% - 40px));height:62px;border-radius:31px;display:flex;align-items:center;gap:12px;padding:0 9px 0 7px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.56))}
@@ -780,7 +781,7 @@ if(p==='surahs')return `${head()}<div><h1>السور</h1><div class="sub">${S.le
 if(p==='surah'){const s=S.find(x=>x.num==a);if(!s)return nf();const si=S.indexOf(s),sp=si>0?S[si-1]:null,sn=si<S.length-1?S[si+1]:null;const sbtn=(o,dir)=>{const label=dir==='pv'?'السورة السابقة':'السورة التالية';return pnBtn(o?{label,href:'/surah/'+o.slug+'.html',r:'#/surah/'+o.num,sur:o.name,aria:label+'، '+o.name}:{label,dis:true},dir)};return `${head()}<div class="shd"><h1 class="q">${esc(s.name)}</h1><div class="sub">${wc(s.w.length)} في هذه السورة.</div><div class="cw snav"><div class="list g rs">${s.w.map(wrow).join('')}</div>${sbtn(sp,'pv')}${sbtn(sn,'nx')}</div></div><div class="acts v3"><div class="pr pf"><a class="btn o g mib" href="#/surahs">${BI.bk}كل السور</a><button class="btn o" data-a="share" data-u="/surah/${s.slug}.html">${BI.sr}مشاركة</button></div></div>`;}
 if(p==='word'){const w=byId(a);if(!w)return nf();return `${head()}${wordPage(w)}<div class="acts v3"><button class="btn o" data-a="rnd">${BI.sh}اسحب كلمة أخرى</button><div class="pr"><button class="btn o" data-a="card" data-id="${w.id}">${BI.dl}حفظ كصورة</button><button class="btn o" data-a="share" data-u="/word/${esc(w.slug)}.html">${BI.sr}مشاركة</button></div></div>`;}
 if(p==='challenge'||p==='quiz')return `${head()}<div class="g card"><h1>${p==='quiz'?'اختبر نفسك':'تحدي غريب عمّ'}</h1><div class="sub" style="margin-top:8px">قيد الإعداد.</div></div>`;
-return `${head()}<div class="hm"><div class="hmt"><h1>كلمات القرآن، <br class="hbr">بمعناها</h1><div class="sub">${W.length} كلمة في ${S.length} سورة، بآياتها ومصادرها.</div><label class="g sb" data-gl="28">${ICO.s}<input id="q" type="search" enterkeyhint="search" placeholder="اكتب كلمة، بالتشكيل أو بدونه" autocomplete="off" aria-label="بحث"></label></div><div id="res"></div><section class="hmd"><h2>كلمة من جزء عمّ<span class="dkc"><button type="button" class="dkn" data-a="next">${SHUF}كلمة أخرى</button>${deckPause()}</span></h2><div class="deck" id="deck"></div></section>${chBox()}</div>`;
+return `${head()}<div class="hm"><div class="hmt"><h1>كلمات القرآن، <br class="hbr">بمعناها</h1><div class="sub">${W.length} كلمة في ${S.length} سورة، بآياتها ومصادرها.</div><label class="g sb" data-gl="28">${ICO.s}<input id="q" type="search" enterkeyhint="search" placeholder="ابحث عن كلمة..." autocomplete="off" aria-label="بحث"></label></div><div id="res"></div><section class="hmd"><h2>كلمة من جزء عمّ<span class="dkc"><button type="button" class="dkn" data-a="next">${SHUF}كلمة أخرى</button>${deckPause()}</span></h2><div class="deck" id="deck"></div></section>${chBox()}</div>`;
 function nf(){return `${head()}<div class="g card">الصفحة غير موجودة. <a href="#/" style="color:var(--ac)">العودة إلى الرئيسية</a></div>`}}
 const SHUF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>';
 // the home deck (deck.js): random words, each on a card with its ayah
