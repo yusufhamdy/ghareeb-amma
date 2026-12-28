@@ -283,7 +283,9 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 @media(hover:hover){:is(a.pill,.fl a,a.m,.card>a:not([class]),.lg2 a):hover{color:color-mix(in srgb,var(--ac) 70%,var(--tx))}}
 :is(a.pill,.fl a,a.m,.card>a:not([class]),.lg2 a):active{opacity:.7}
 /* one focus ring for the search field container (its input drops its own outline) */
-.sb:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+/* one edge while typing: the glass rim itself takes the accent, with a soft glow (the clear outline shows in high-contrast mode) */
+.sb:focus-within{outline:2px solid transparent}.sb::before,.sb::after{transition:opacity .2s,box-shadow .2s,border-color .2s}.sb:focus-within::before{opacity:0}
+.sb.g:focus-within::after{border-color:transparent;box-shadow:inset 0 0 0 1.5px var(--ac),0 0 0 5px color-mix(in srgb,var(--ac) 16%,transparent)}
 
 /* H4: surah heading - the name block over the count block, then the words row */
 .shd{display:flex;flex-direction:column}
@@ -574,7 +576,9 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .dmain{gap:14px}.dmain>.vcard+.acts{margin-top:4px}.dmain .dbtn{flex:1}
 .qzc{padding:20px 22px 24px;border-radius:32px}.qzc .m{font-size:16px;font-weight:500}.qzc .ay{font-size:26px;line-height:1.95;text-align:center;margin-top:10px}
 .opt{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 22px;border-radius:32px;font-size:17px;font-weight:600}.opt .ogi{order:2;margin-inline-start:auto;display:flex}.opt .ogi svg{margin:0!important;width:20px;height:20px}
-.opt.ok{background:linear-gradient(180deg,color-mix(in srgb,#fff var(--top),var(--ac)),color-mix(in srgb,#000 8%,var(--ac)))}.opt.bad{box-shadow:inset 0 0 0 1.6px var(--bad)}
+.opt.ok{background:linear-gradient(180deg,color-mix(in srgb,#fff var(--top),var(--ac)),color-mix(in srgb,#000 8%,var(--ac)))}
+/* a marked answer has one even edge: the glass rim over it would eat into the colour at both ends */
+.opt:is(.ok,.bad)::before{display:none}.opt.bad::after{border:1.6px solid var(--bad)}.opt.ok{box-shadow:0 14px 26px -14px var(--sh)}.opt.ok::after{border:0;box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
 .qza{display:flex;gap:12px}.qza .btn:first-child{flex:1.35}.qza .btn{flex:1}
 .setr{display:flex;align-items:center;gap:10px;min-height:58px;padding-block:0;padding-inline:8px 18px;border-radius:29px;box-shadow:inset 0 0 0 1px var(--ln)}.setr>button:first-child{flex:1;display:flex;align-items:center;gap:12px;min-height:58px;padding:0;border:0;background:none;color:var(--tx);font-size:16.5px;font-weight:600;text-align:start;cursor:pointer}.setr>button:first-child svg{color:var(--ac);flex:none}.setr .ply{width:42px;height:42px}
 /* ===== The small player and the reciter picker ===== */
@@ -696,7 +700,7 @@ header>.lng:last-child{margin-inline-end:0}#app header>.lng{margin-inline-end:58
 [dir=ltr] :is(.row .w,.dword){text-align:left}
 [dir=ltr] :is(.dkn,.pickr b,.setr .rcn){white-space:nowrap}
 @media(max-width:480px){[dir=ltr] .hm h1{font-size:33px}[dir=ltr] :is(.pickr b,.setr .rcn){font-size:15px}[dir=ltr] .hmd h2{font-size:19px}}
-@media(min-width:1024px){[dir=ltr] .hch h2{max-width:165px;line-height:1.3}[dir=ltr] .snav>.list.rs{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1024px){[dir=ltr] .hm h1{font-size:clamp(38px,3.9vw,56px)}[dir=ltr] .hch h2{max-width:165px;line-height:1.3}[dir=ltr] .snav>.list.rs{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1024px) and (max-width:1199px){.snav>.list.rs{grid-template-columns:repeat(3,1fr)}[dir=ltr] .snav>.list.rs{grid-template-columns:repeat(2,1fr)}}
 /* a meaning that has no English yet is shown in Arabic, in its own direction */
 [dir=ltr] :is(.mn,.dmn,.opt,.row .t>div){unicode-bidi:plaintext}
@@ -857,7 +861,7 @@ if(p==='surahs')return `${head()}<div><h1>السور</h1><div class="sub">${S.le
 if(p==='surah'){const s=S.find(x=>x.num==a);if(!s)return nf();const si=S.indexOf(s),sp=si>0?S[si-1]:null,sn=si<S.length-1?S[si+1]:null;const sbtn=(o,dir)=>{const label=dir==='pv'?'السورة السابقة':'السورة التالية';return pnBtn(o?{label:o.name,href:BASE+'/surah/'+o.slug+'.html',r:'#/surah/'+o.num,aria:label+'، '+o.name}:{label,dis:true},dir)};return `${head()}<div class="shd"><div class="sht2">${numRos(s.num,2)}<div><h1>${esc(s.name)}</h1><div class="sub">${wc(s.w.length)} في هذه السورة.</div></div></div><div class="cw snav"><div class="list g rs">${s.w.map(srow).join('')}</div>${sbtn(sp,'pv')}${sbtn(sn,'nx')}</div></div><div class="acts v3"><div class="pr pf"><a class="btn o g mib" href="#/surahs">${BI.bk}كل السور</a><button class="btn o" data-a="share" data-u="${BASE}/surah/${s.slug}.html">${BI.sr}مشاركة</button></div></div>`;}
 if(p==='word'){const w=byId(a);if(!w)return nf();return `${head()}${wordPage(w)}<div class="acts v3"><button class="btn o" data-a="rnd">${BI.sh}اسحب كلمة أخرى</button><div class="pr"><button class="btn o" data-a="card" data-id="${w.id}">${BI.dl}حفظ كصورة</button><button class="btn o" data-a="share" data-u="${BASE}/word/${esc(w.slug)}.html">${BI.sr}مشاركة</button></div></div>`;}
 if(p==='challenge'||p==='quiz')return `${head()}<div class="g card"><h1>${p==='quiz'?'اختبر نفسك':'تحدي غريب عمّ'}</h1><div class="sub" style="margin-top:8px">قيد الإعداد.</div></div>`;
-return `${head()}<div class="hm"><div class="hmt"><h1>كلمات القرآن، <br class="hbr">بمعناها</h1><div class="sub">${W.length} كلمة في ${S.length} سورة، بآياتها ومصادرها.</div><label class="g sb" data-gl="28">${ICO.s}<input id="q" type="search" enterkeyhint="search" placeholder="ابحث عن كلمة..." autocomplete="off" aria-label="بحث"></label></div><div id="res"></div><section class="hmd"><h2>كلمة من جزء عمّ<span class="dkc"><button type="button" class="dkn" data-a="next">${SHUF}كلمة أخرى</button>${deckPause()}</span></h2><div class="deck" id="deck"></div></section>${chBox()}</div>`;
+return `${head()}<div class="hm"><div class="hmt"><h1>معاني كلمات <br class="hbr">القرآن الكريم</h1><div class="sub">${W.length} كلمة من جزء عمّ، بآياتها ومصادرها.</div><label class="g sb" data-gl="28">${ICO.s}<input id="q" type="search" enterkeyhint="search" placeholder="ابحث عن كلمة..." autocomplete="off" aria-label="بحث"></label></div><div id="res"></div><section class="hmd"><h2>كلمة من جزء عمّ<span class="dkc"><button type="button" class="dkn" data-a="next">${SHUF}كلمة أخرى</button>${deckPause()}</span></h2><div class="deck" id="deck"></div></section>${chBox()}</div>`;
 function nf(){return `${head()}<div class="g card">الصفحة غير موجودة. <a href="#/" style="color:var(--ac)">العودة إلى الرئيسية</a></div>`}}
 const SHUF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>';
 // the home deck (deck.js): random words, each on a card with its ayah
