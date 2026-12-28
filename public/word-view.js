@@ -48,8 +48,6 @@
     "al-fajr-19": {},
     "al-fajr-19-2": { f: "al-fajr-19" },
     "al-ghashiyah-6": {},
-    "al-ghashiyah-15": {},
-    "al-ghashiyah-16": {},
     "al-ala-5": {},
     "at-tariq-2": { dark: true },
     "at-tariq-7": {},
@@ -70,7 +68,7 @@
   };
   // words that are never drawn (the religious rule in the handbook): their page points to the video instead
   var VIDEO_ONLY = ["al-ikhlas-2", "al-humazah-4", "al-qariah-9", "al-layl-14", "al-layl-11", "al-mutaffifin-7", "al-mutaffifin-19",
-    "al-mutaffifin-27", "al-alaq-18", "ad-duha-3", "at-takwir-24", "al-inshiqaq-11", "al-inshiqaq-14"];
+    "al-mutaffifin-27", "al-ghashiyah-15", "al-ghashiyah-16", "al-alaq-18", "ad-duha-3", "at-takwir-24", "al-inshiqaq-11", "al-inshiqaq-14"];
 
   var svg = function (size, width, body, attrs) {
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + width +
