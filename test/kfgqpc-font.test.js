@@ -150,7 +150,9 @@ test("fonts.css, preloads, the guard and the service worker", () => {
     .concat(fs.readdirSync(path.join(PUBLIC, "surah")).filter((f) => f.endsWith(".html")).map((f) => "surah/" + f));
   for (const p of pages) {
     const html = fs.readFileSync(path.join(PUBLIC, p), "utf8");
-    assert.ok(html.includes(preload), p + " preloads the Quran face");
+    // a word page shows its ayah in its Mushaf page fonts, so it preloads those and Hafs, the fallback, loads after them
+    if (p.startsWith("word/")) assert.ok(/<link rel="preload" href="\/fonts\/qcf-v2\/QCF2\d{3}\.ttf"/.test(html) && !html.includes(preload), p + " preloads its Mushaf page font only");
+    else assert.ok(html.includes(preload), p + " preloads the Quran face");
     const iFonts = html.indexOf('href="/fonts/fonts.css"'), iGuard = html.indexOf('<script src="/qfont.js"></script>');
     assert.ok(iGuard > iFonts && iFonts > 0, p + " loads /qfont.js after fonts.css");
   }

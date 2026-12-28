@@ -11,9 +11,7 @@ button,input{font:inherit;color:inherit}
 .wrap{position:relative;max-width:720px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 150px;display:flex;flex-direction:column;gap:18px}.wrap>main,.wrap>.hm{display:flex;flex-direction:column;gap:18px;margin:0;padding:0;min-width:0}
 header{display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:28px;color:var(--ac);display:inline-flex;align-items:center;gap:.33em}
-/* challenge completed: a glass card with an accent pill and the thank-you line (challenge page, day 30, home card) */
 .cmpl{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.cpill{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;background:var(--ac);color:var(--btf);font-weight:600;font-size:16px;line-height:1.5}.cmsg{margin:0;line-height:1.9}.cmh{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-/* the brand icon before the title (public/favicon.svg): 1.15x the title, the favicon's corners, a very light shadow */
 .lgi{width:1.15em;height:1.15em;flex:none;display:block;border-radius:22.83%;box-shadow:0 1px 3px rgba(20,40,30,.14)}
 .ib{width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;color:var(--ac);cursor:pointer}
 h1{margin:0;font-size:clamp(26px,5vw,34px);font-weight:600;line-height:1.3}
@@ -24,9 +22,7 @@ h1{margin:0;font-size:clamp(26px,5vw,34px);font-weight:600;line-height:1.3}
 .sb input::placeholder{color:color-mix(in srgb,var(--mu) 55%,var(--tx));opacity:1}
 .btn{height:46px;padding:0 22px;border:0;border-radius:23px;background:var(--ac);color:var(--btf);font-size:15px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .btn.o{background:var(--gb);border:1px solid var(--gbr);color:var(--tx);cursor:pointer}
-/* Q1: an outlined button that also carries .g must not pick up the glass card drop shadow at rest */
 .btn.o.g{box-shadow:none}
-/* Q2: disabled buttons and answered quiz options show no pointer and (below) no hover */
 .btn:disabled{cursor:not-allowed;opacity:.6}.opt:disabled{cursor:default}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .list{border-radius:24px;padding:6px 16px;display:flex;flex-direction:column}
@@ -40,16 +36,9 @@ h1{margin:0;font-size:clamp(26px,5vw,34px);font-weight:600;line-height:1.3}
 h1.wd{font-weight:400;text-wrap:balance}
 .ay{font-size:clamp(22px,4vw,28px);line-height:2.1}
 mark{display:inline-block;line-height:1.6;padding:.08em .32em .14em;border-radius:10px;background:none;color:inherit;text-decoration:none;position:relative;isolation:isolate}
-/* an ornate parenthesis stays on the line of its first/last word or mark (qtext.js ayahHtml); a long mark still wraps inside */
 .nb{white-space:nowrap}.nb mark{white-space:normal}
-/* Madinah Mushaf page fonts V2 (qcf.css): the page glyphs are drawn about 0.86 as wide and 0.96 as tall as the Hafs
-   letters at the same size, so 1.1em shows them at the size of the Hafs text they replace; line-height 1 keeps each
-   glyph word inside the line's strut, so the lines are spaced as before */
 .qcf-g{--qcf-size:1.1em}
-/* the glyph layer: the highlight takes no width of its own (its background is the ::before box word-gap.js sizes to the words ink), so the gap on both sides of a highlighted word is the same space as between any two words */
 .qcf-g mark{padding-left:0;padding-right:0}.qcf-g .w{line-height:1}
-/* the highlight is the mark's ::before: word-gap.js sizes it to the text's real ink plus an equal 0.12em on every side;
-   without that measurement it covers the mark's padding box */
 mark::before{content:"";position:absolute;z-index:-1;top:var(--hl-t,0);left:var(--hl-l,0);width:var(--hl-w,100%);height:var(--hl-h,100%);border-radius:10px;background:color-mix(in srgb,var(--ac) 20%,transparent)}
 .cols{display:grid;gap:16px}
 @media(min-width:800px){.cols{grid-template-columns:1fr 1fr}.wrap{max-width:900px}}
@@ -58,20 +47,16 @@ nav a{min-height:44px;padding:0 14px;display:flex;align-items:center;border-radi
 nav a.on{background:var(--ac);color:var(--btf);font-weight:500}
 #sh{position:fixed;inset:0;z-index:10;display:none;background:rgba(0,0,0,.25)}
 #sh.open{display:block}
-/* settings: no dark overlay (the page stays visible and its colours true); an outside tap still closes the sheet */
 #sh:has(.psw){background:rgba(20,40,32,.22)}
 #sh .p:has(.psw){gap:12px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 16px 48px rgba(0,0,0,.28),0 0 0 1px var(--ln)}
 @media(max-width:600px){#sh .p:has(.psw){left:8px;right:8px;bottom:8px;border-radius:26px;gap:10px;padding-top:12px}#sh .grp .m{margin-bottom:5px}#sh .shn{margin-top:3px}}
 #sh .sht{display:flex;justify-content:space-between;align-items:center}#sh .sht b{font-size:18px}#sh .sht .btn{height:44px;min-width:0;padding:0 8px;background:none;box-shadow:none;color:var(--ac);font-weight:700}
 #sh .grp .m{margin-bottom:6px}
 #sh .p:has(.psw) .seg button{height:44px}
-/* palettes: all five in one row from 320px; the circle is the palette's gradient (the same in light and dark); the selected one gets a ring in the accent, 3px off the circle */
 .psw{display:flex;gap:6px}
 .psw button{flex:1 1 0;min-width:0;min-height:44px;padding:5px 0 2px;border:0;border-radius:14px;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font-family:inherit;font-size:12px;color:var(--mu)}
 .psw i{width:48px;height:48px;border-radius:50%;display:block;flex:none}
 .psw .on i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ac)}.psw .on span{color:var(--tx);font-weight:600}
-/* segmented controls: one selected background that slides between options (the bottom nav's duration, a smooth ease-out
-   without overshoot, so it never runs past the option it lands on); its own class, its geometry from its own padding/gap */
 .seg.segi{position:relative;display:flex;--sp:4px;--sgp:4px;padding:var(--sp);gap:var(--sgp)}
 .seg.segi .si{position:absolute;top:var(--sp);bottom:var(--sp);right:var(--sp);width:calc((100% - 2 * var(--sp) - (var(--n) - 1) * var(--sgp)) / var(--n));border-radius:18px;background:var(--ac);transform:translateX(calc(var(--k,0) * (-100% - var(--sgp))));transition:transform .45s cubic-bezier(.22,1,.36,1);pointer-events:none}
 .seg.segi button{position:relative;z-index:1}.seg.segi button.on{background:none}
@@ -79,18 +64,12 @@ nav a.on{background:var(--ac);color:var(--btf);font-weight:500}
 #sh .shn{font-size:12px;margin-top:4px}
 #sh .shd{border:0;height:1px;background:var(--ln);margin:2px 0}
 #sh .rst{align-self:center;min-height:44px;padding:0 10px;border:0;background:none;color:var(--mu);font-family:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-/* with the settings sheet open, toasts show at the top so they never cover its controls */
 body:has(#sh.open .psw) .toast{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto}
 .toast .tub{min-height:36px;padding:0 6px;border:0;background:none;color:var(--ac);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 #sh .tgs{display:flex;justify-content:space-between;gap:8px}#sh .tgs .tg{width:auto;justify-content:flex-start;gap:10px;white-space:nowrap}
-/* S1/L5: the bottom nav covers max(20px, safe area) + 64px of the viewport: focused or scrolled-to elements stop above it,
-   and the page always ends with the footer clear of it. Desktop (>=1025px) puts the nav at the top. */
 @media(max-width:1023px){.gq{scroll-padding-bottom:calc(max(20px,env(safe-area-inset-bottom)) + 64px)}#app{padding-bottom:max(150px,calc(max(20px,env(safe-area-inset-bottom)) + 112px))}}
-/* S11: short landscape phone screens: the bottom nav turns compact (icons only, names stay for screen readers) */
 @media(max-height:500px) and (orientation:landscape) and (max-width:1023px){nav.g{height:40px;bottom:max(6px,env(safe-area-inset-bottom))}nav.g .ind{top:4px;bottom:4px}nav.g .t svg{width:20px;height:20px}nav.g .t span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.gq{scroll-padding-bottom:calc(max(6px,env(safe-area-inset-bottom)) + 40px)}}
-/* S2/S3: programmatic focus targets (page heading, sheet panel) never paint a ring */
 h1[tabindex="-1"]:focus,#sh .p:focus{outline:none}
-/* M2: two equal buttons share one row in the word/surah action rows */
 .acts.v3 .pr{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 0 auto}.acts.v3 .pr .btn{min-width:0}.acts.v3 .pr.pf{flex:1 1 100%}@media(max-width:600px){.acts.v3 .pr{flex:1 1 100%}}
 #sh .p{position:absolute;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;border-radius:32px;padding:20px 22px;display:flex;flex-direction:column;gap:18px;max-height:calc(100% - 24px);overflow:auto;background:var(--bg)}
 .seg{display:flex;border-radius:22px;padding:4px;gap:4px}
@@ -116,7 +95,6 @@ h1[tabindex="-1"]:focus,#sh .p:focus{outline:none}
 .gs input[type=range]::-moz-range-track{height:7px;border-radius:4px;background:linear-gradient(to left,var(--ac) calc(var(--v)*1%),color-mix(in srgb,var(--tx) 13%,transparent) 0)}
 .gs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 3px 8px -1px rgba(20,40,32,.35),0 0 0 .5px rgba(20,40,32,.12);margin-top:-10.5px}
 .gs input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 3px 8px -1px rgba(20,40,32,.35)}
-/* keyboard focus: the site's ring (2px accent, 2px off) around the thumb only; the thumb's own 2px border is the gap */
 .gs input[type=range]:focus-visible{outline:none}
 .gs input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--ac)}
 .gs input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 2px var(--ac)}
@@ -141,11 +119,9 @@ h1[tabindex="-1"]:focus,#sh .p:focus{outline:none}
 .ld{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s}.ld.gone{opacity:0;pointer-events:none}.ld .logo{font-size:44px}.lb{width:120px;height:3px;background:var(--ln);border-radius:2px;overflow:hidden}.lb i{display:block;height:100%;width:40%;background:var(--ac);animation:ldm 1.1s ease-in-out infinite}@keyframes ldm{from{transform:translateX(120%)}to{transform:translateX(-260%)}}
 nav.g{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;transition:transform .35s cubic-bezier(.3,.8,.3,1)}nav.g.hide{transform:translateX(-50%) translateY(120px)}
 nav.g .ind{position:absolute;top:6px;bottom:6px;right:6px;width:calc((100% - 12px)/4);border-radius:26px;background:var(--ac);transform:translateX(calc(var(--i,0)*-100%));transition:transform .45s cubic-bezier(.34,1.4,.64,1)}nav.g.none .ind{opacity:0}
-/* during the drag-to-switch the indicator has its own compositing layer, so the nav and its glass are not repainted
-   every frame while it moves; at rest nothing changes (scripts/checks/nav-identity.js) */
 nav.g.drag .ind{will-change:transform}
 nav.g{touch-action:pan-y pinch-zoom}nav.g.drag .ind{transition:none;opacity:1}nav.g.drag .t:active{transform:none}nav.g.drag .t.on:not(.pv){color:inherit}nav.g.drag .t.pv{color:var(--btf)}
-nav.g .t{position:relative;z-index:1;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:0;min-height:0;font-size:11px;border-radius:26px;transition:transform .15s,color .25s}nav.g .t.on{background:none;color:var(--btf)}nav.g .t:active{transform:scale(.9)}nav.g .t.on svg{stroke-width:2.3;fill:rgba(255,255,255,.18)}/* nav icon motions, once when the tab becomes active; only the named part moves (transform only) */
+nav.g .t{position:relative;z-index:1;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:0;min-height:0;font-size:11px;border-radius:26px;transition:transform .15s,color .25s}nav.g .t.on{background:none;color:var(--btf)}nav.g .t:active{transform:scale(.9)}nav.g .t.on svg{stroke-width:2.3;fill:rgba(255,255,255,.18)}
 nav.g .t svg :is(.nvh,.nvl,.nvr,.nvo,.nvq){transform-box:view-box}nav.g .t .nvl{transform-origin:11px 19px}nav.g .t .nvr{transform-origin:13px 19px}nav.g .t .nvo{transform-origin:12px 12px}nav.g .t .nvq{transform-origin:12px 13px}
 @keyframes nv-hop{35%{transform:translateY(-3px)}70%{transform:translateY(.4px)}}@keyframes nv-open-l{50%{transform:rotate(-8deg)}}@keyframes nv-open-r{50%{transform:rotate(8deg)}}@keyframes nv-orbit{to{transform:rotate(360deg)}}@keyframes nv-wig{20%{transform:rotate(-10deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-4deg)}}
 nav.g .t.nvm .nvh{animation:nv-hop .4s ease-out}nav.g .t.nvm .nvl{animation:nv-open-l .45s ease-in-out}nav.g .t.nvm .nvr{animation:nv-open-r .45s ease-in-out}nav.g .t.nvm .nvo{animation:nv-orbit .5s ease-in-out}nav.g .t.nvm .nvq{animation:nv-wig .4s ease-in-out}
@@ -172,11 +148,6 @@ nav.g .t.nvm .nvh{animation:nv-hop .4s ease-out}nav.g .t.nvm .nvl{animation:nv-o
 @media(max-width:600px){.acts.v3 .btn{flex:1 1 100%}}
 @media(min-width:801px){.cw{grid-template-columns:auto 1fr auto;grid-template-areas:"p c n";align-items:center}.pnb{flex-direction:column;width:104px;min-height:112px;padding:14px 8px;text-align:center;justify-content:center}}
 .cw.snav>.list{grid-area:c}
-/* N2: the name's descenders (KFGQPC with Amiri Quran's metrics: ascent 1.815em, descent 0.634em) reach
-   (1.815 + 0.634 - 1.5) / 2 of its size below its line box. The count moves down by that much in every tile, without
-   moving anything else (relative offset), so the name keeps its place and every tile looks the same. */
-/* ===== Phase B ===== */
-/* B2: search results and surah word rows are individual cards */
 .list.rs{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;border-radius:0;gap:12px;overflow:visible}.list.rs::before,.list.rs::after{display:none}
 .list.rs:after{display:none}
 .list.rs .row{margin:0;padding:14px 18px;border-radius:22px;min-height:76px;position:relative;transition:--lift .25s ease-out,transform .25s ease-out;border:1px solid color-mix(in srgb,var(--gbr) 60%,transparent);background:linear-gradient(145deg,var(--gb),color-mix(in srgb,var(--gb) 40%,transparent) 50%,var(--gb));backdrop-filter:blur(var(--bl)) saturate(200%) brightness(1.08);-webkit-backdrop-filter:blur(var(--bl)) saturate(200%) brightness(1.08);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.2),0 calc(14px + 5px*var(--lift,0)) calc(34px + 6px*var(--lift,0)) -14px var(--sh)}
@@ -184,29 +155,19 @@ nav.g .t.nvm .nvh{animation:nv-hop .4s ease-out}nav.g .t.nvm .nvl{animation:nv-o
 @media(hover:hover){.list.rs a.row:hover{background-color:transparent;transform:translateY(-1.5px)}}
 .list:not(.sl):not(.rs) .row{padding-inline:12px;margin-inline:-12px;border-radius:16px;transition:background .25s}
 @media(hover:hover){.list:not(.sl):not(.rs) a.row:hover{background:color-mix(in srgb,var(--ac) 10%,transparent);transform:none;box-shadow:none;border-color:var(--ln)}}
-/* B4: per-theme interaction (hover / press / focus) */
 .btn{gap:8px}.btn svg{flex:none}
-/* One height for every card and button: --lift goes from 0 (resting) to 1 (hovered or focused), and each surface's own
-   shadow is written with it. The shadow keeps its shape and grows or shrinks smoothly, it is never swapped. */
 @property --lift{syntax:"<number>";inherits:false;initial-value:0}
 .btn,.opt,.pnb,.chip,.ply,.dcard,a.g,button.g{transition:--lift .25s ease-out,transform .2s ease-out}
 @media(hover:hover){:is(a.g,button.g,.btn,.opt,.pnb,.chip,.ply,.dcard,.list.rs a.row):not(:disabled):where(:not([aria-disabled="true"])):hover{--lift:1}}
 :is(a.g,button.g,.btn,.opt,.pnb,.chip):where(:not([aria-disabled="true"])):active{transform:scale(.96)}
-/* E2: quiz options never move on press, and every option reserves the ok/bad glyph slot from the start */
 .opt:active{transform:none!important}
 .ogi{display:inline-block;width:24px;height:16px;vertical-align:-2px}
 .so{position:relative;isolation:isolate}
 .so:before{content:"";position:absolute;inset:-2px;border-radius:50%;z-index:-1;opacity:0;transform:scale(.55);transition:.4s cubic-bezier(.3,1.4,.5,1);background:radial-gradient(circle,color-mix(in srgb,var(--ac) 55%,transparent),color-mix(in srgb,var(--ac) 18%,transparent) 65%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--ac) 45%,transparent)}
 .so:focus-visible:before,.so:active:before{opacity:1;transform:scale(1.05)}
 @media(hover:hover){.so:hover:before{opacity:1;transform:scale(1.05)}}
-/* B5: floating settings gear (above content, below open sheets) */
 #gear{position:fixed;top:max(14px,env(safe-area-inset-top));inset-inline-end:16px;z-index:8;transition:opacity .2s ease,visibility .2s ease}
-/* ===== Phase C ===== */
-/* F2: prev/next identical structure - icon above text on desktop, same height */
 @media(min-width:801px){.cw .nx{flex-direction:column-reverse}.cw .pnb{height:116px}}
-/* word page prev/next: pills on every width - chevron beside the text, the surah line under the label when crossing
-   surahs (always, on the surah page). Fixed 58px height so the row never jumps; both share the row. One rule set for the
-   word page and the surah page (.snav, where the words list keeps the width it had between the old 104px tiles). */
 .pnb .ps{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;line-height:1.3;color:var(--ac);white-space:nowrap}.pnb .ps svg{width:13px;height:13px;flex:none}
 .cw .pnb{display:grid;grid-template-columns:auto auto;column-gap:12px;align-content:center;align-items:center;justify-content:start;justify-items:start;justify-self:stretch;width:auto;height:58px;min-height:0;padding:0;padding-inline:20px 16px;border-radius:999px;font-size:16px;font-weight:500;line-height:1.35;text-align:start;white-space:nowrap}
 .cw .nx{justify-content:end;justify-items:end;padding-inline:16px 20px}.cw .pnb>svg{width:20px;height:20px}
@@ -215,63 +176,29 @@ nav.g .t.nvm .nvh{animation:nv-hop .4s ease-out}nav.g .t.nvm .nvl{animation:nv-o
 @media(max-width:360px){.cw .pnb{font-size:15px;padding-inline:12px;column-gap:8px}.cw .nx{padding-inline:12px}.pnb .ps{font-size:11.7px}.pnb .ps svg{width:12px;height:12px}}
 @media(max-width:340px){.cw .pnb .pl{font-size:0}}
 @media(min-width:801px){.cw{grid-template-columns:1fr 1fr;grid-template-areas:"c c" "p n";align-items:stretch}.cw .pnb{width:230px}.cw .pv{justify-self:end}.cw .nx{justify-self:start}}
-/* chevron nudge: ~3px in its own direction on hover, focus-visible and press, back in 200ms; links only (disabled pills are spans) */
-/* S12: meaningful icon motion, tied to the icon itself: any enabled link or button that contains a motion icon runs
-   that icon's motion, whatever its label. Only the named part moves and the icon at rest is unchanged: the shuffle
-   strands redraw (stroke-dashoffset over pathLength 1) as the arrowheads fade in, the download/share arrow leaves and
-   returns, the book halves open about the spine's foot, a platform icon lifts 2px, the external-link icon moves 2px up and outward. Hover (hover-capable pointers),
-   focus-visible and press each run it once; press (.imp, set by JS) uses a twin keyframe so it replays even while
-   hovered. Disabled controls and motion-off never move. At rest the icon is its original single path (.w); the split
-   parts (.pt) only show while the motion runs, so the icon at rest is pixel-identical to before. */
 svg.im *{transform-box:view-box}svg.im .pt{opacity:0}.i-sh .s{stroke-dasharray:1 2}.i-bk :is(.bl,.br){transform-origin:12px 21px}
 @media(hover:hover){:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-sh .w{animation:i-hide .45s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-sh .s{animation:i-draw .45s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-sh .h{animation:i-head .45s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-dl .w{animation:i-hide .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-dl .st{animation:i-show .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-dl .ar{animation:i-drop .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-sr .w{animation:i-hide .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-sr .st{animation:i-show .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-sr .ar{animation:i-rise .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-bk .w{animation:i-hide .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-bk .bl{animation:i-bl .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-bk .br{animation:i-br .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-pf{animation:i-lift .35s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-ex{animation:i-out .35s ease-out}}
 :is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-sh .w{animation:i-hide .45s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-sh .s{animation:i-draw .45s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-sh .h{animation:i-head .45s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-dl .w{animation:i-hide .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-dl .st{animation:i-show .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-dl .ar{animation:i-drop .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-sr .w{animation:i-hide .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-sr .st{animation:i-show .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-sr .ar{animation:i-rise .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-bk .w{animation:i-hide .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-bk .bl{animation:i-bl .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-bk .br{animation:i-br .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-pf{animation:i-lift .35s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]):focus-visible svg.i-ex{animation:i-out .35s ease-out}
 :is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-sh .w{animation:i-hide-p .45s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-sh .s{animation:i-draw-p .45s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-sh .h{animation:i-head-p .45s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-dl .w{animation:i-hide-p .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-dl .st{animation:i-show-p .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-dl .ar{animation:i-drop-p .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-sr .w{animation:i-hide-p .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-sr .st{animation:i-show-p .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-sr .ar{animation:i-rise-p .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-bk .w{animation:i-hide-p .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-bk .bl{animation:i-bl-p .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-bk .br{animation:i-br-p .5s ease-in-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-pf{animation:i-lift-p .35s ease-out}:is(a,button):not(:disabled):not([aria-disabled="true"]).imp svg.i-ex{animation:i-out-p .35s ease-out}
 @keyframes i-hide{from,to{opacity:0}}@keyframes i-hide-p{from,to{opacity:0}}@keyframes i-show{from,to{opacity:1}}@keyframes i-show-p{from,to{opacity:1}}@keyframes i-draw{from{opacity:1;stroke-dashoffset:1}to{opacity:1;stroke-dashoffset:0}}@keyframes i-draw-p{from{opacity:1;stroke-dashoffset:1}to{opacity:1;stroke-dashoffset:0}}@keyframes i-head{0%,55%{opacity:0;transform:translateX(-3px)}to{opacity:1;transform:none}}@keyframes i-head-p{0%,55%{opacity:0;transform:translateX(-3px)}to{opacity:1;transform:none}}@keyframes i-drop{0%{transform:none;opacity:1}45%{transform:translateY(6px);opacity:0}46%{transform:translateY(-7px);opacity:0}to{transform:none;opacity:1}}@keyframes i-drop-p{0%{transform:none;opacity:1}45%{transform:translateY(6px);opacity:0}46%{transform:translateY(-7px);opacity:0}to{transform:none;opacity:1}}@keyframes i-rise{0%{transform:none;opacity:1}45%{transform:translateY(-7px);opacity:0}46%{transform:translateY(5px);opacity:0}to{transform:none;opacity:1}}@keyframes i-rise-p{0%{transform:none;opacity:1}45%{transform:translateY(-7px);opacity:0}46%{transform:translateY(5px);opacity:0}to{transform:none;opacity:1}}@keyframes i-bl{from,to{opacity:1}50%{opacity:1;transform:rotate(-9deg)}}@keyframes i-bl-p{from,to{opacity:1}50%{opacity:1;transform:rotate(-9deg)}}@keyframes i-br{from,to{opacity:1}50%{opacity:1;transform:rotate(9deg)}}@keyframes i-br-p{from,to{opacity:1}50%{opacity:1;transform:rotate(9deg)}}@keyframes i-lift{50%{transform:translateY(-2px)}}@keyframes i-lift-p{50%{transform:translateY(-2px)}}@keyframes i-out{50%{transform:translate(2px,-2px)}}@keyframes i-out-p{50%{transform:translate(2px,-2px)}}
-/* chevrons and forward arrows (.i-cv) nudge 3px the way they point while hovered, focused or pressed; list rows and the
-   day cards' expand chevron are not tagged */
 svg.i-cv{transition:transform .2s ease}
 @media(hover:hover){:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-cr{transform:translateX(3px)}:is(a,button):not(:disabled):not([aria-disabled="true"]):hover svg.i-cl{transform:translateX(-3px)}}
 :is(a,button):not(:disabled):not([aria-disabled="true"]):is(:focus-visible,:active) svg.i-cr{transform:translateX(3px)}:is(a,button):not(:disabled):not([aria-disabled="true"]):is(:focus-visible,:active) svg.i-cl{transform:translateX(-3px)}
-/* locks (.i-lk: the locked next-day pill, the locked day dots) shake once per tap (JS restarts .shk); never on hover.
-   Quiz marks, once when the answer is revealed (.rv): the correct mark draws like the done check, the wrong one shakes */
 button.pnb{font-family:inherit;margin:0}
 svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-dasharray:1;animation:i-draw .4s ease-out}@keyframes i-shake{20%{transform:translateX(-2px)}40%{transform:translateX(2px)}60%{transform:translateX(-1.5px)}80%{transform:translateX(1px)}}
-/* Tier 2 (outlined buttons): the shared hover shadow and press scale, no opacity press */
 .cw a.pnb:active{opacity:1}
-/* P1: one interaction rule, independent of where an element sits. Buttons never change colour: a filled .btn (and the
-   day "done" button in its undo .o state too) gains a rim and an accent glow, an outlined .btn.o the generic B4 hover
-   shadow; press is the B4 scale. Rows and cards keep their B2-B4 / D3 hovers and get a light opacity press (nothing
-   moves). Small text links and pills shift toward the accent. Logos get no effect.
-   Every :hover lives inside @media(hover:hover) so nothing sticks on touch. */
 :is(.btn,.btn[data-a="done"]):focus-visible,a.card:focus-visible>.btn:not(.o){--lift:1}
-/* the !important beats the settings sheet's inline accent text on its outlined "done" button */
 :is(a.row,a.pnb,a.dy,button.dy,.dcard,a.card):active{opacity:.8}
-
 :is(a.pill,.fl a,a.m,.card>a:not([class]),.lg2 a){transition:color .2s,opacity .15s}
 @media(hover:hover){:is(a.pill,.fl a,a.m,.card>a:not([class]),.lg2 a):hover{color:color-mix(in srgb,var(--ac) 70%,var(--tx))}}
 :is(a.pill,.fl a,a.m,.card>a:not([class]),.lg2 a):active{opacity:.7}
-/* one focus ring for the search field container (its input drops its own outline) */
 .sb:focus-within{outline:2px solid var(--ac);outline-offset:2px}
-
-/* H4: surah heading - the name block over the count block, then the words row */
 .shd{display:flex;flex-direction:column}
-/* N2: room for heading descenders. Amiri Quran (and KFGQPC, which takes Amiri Quran's metrics in fonts.css) draws
-   descenders down to its descent, 0.634em below the baseline (ascent 1.815em); a line box of line-height L keeps only
-   (L - 1.815em + 0.634em) / 2 of that below the baseline, so the rest, (1.815em + 0.634em - L) / 2, is padding under
-   the heading and the descenders never reach the text below. The word headword (.wd) has its own fit (word-gap.js).
-   Glass headings are IBM Plex Sans Arabic (ascent 1.085em, descent 0.415em) at line-height 1.3: the same rule, with
-   no specificity (:where), so the surah-heading and Amiri (.aq) rules always override it. */
 :where(h1:not(.wd):not(.q):not(.aq)){padding-bottom:calc((1.085em + .415em - 1.3em) / 2)}
 .shd>.cw.snav{margin-top:16px}
-/* shadowed rows above a translucent button: the gap covers the full shadow reach (y + blur), so it ends before the button.
-   surah rows 14+34=48, cards, prev/next and the search box 10+30=40; the page gap is 18px */
 .shd+.btn,.shd+.acts{margin-top:30px}.cw+.acts.v3{margin-top:22px}
-/* Shadow rule: wherever a drop shadow sits above a button or pill, the gap is at least the shadow's reach (offset-y + blur).
-   Cards 0 10px 30px -> 40px, list rows -> 48px, day cards -> 22px. Spacing only; the shadows are unchanged. */
 :is(#app,main) .cw{row-gap:40px}:is(#app,main) .cw.snav{row-gap:20px}:is(#app,main) .cw.dnav{row-gap:22px}
 #app .cw.dnav+.dw,#app .opts+.acts{margin-top:22px}.sb+.hacts{margin-top:22px}
-/* C1: shared roulette overlay */
 .rou{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s}
 .rou.in{opacity:1}
 .roucard{width:100%;max-width:340px;border-radius:28px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
@@ -283,16 +210,11 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 .reelrow.pick{box-shadow:0 0 0 2px var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
 .rouacts{display:flex;justify-content:center;width:100%;margin-top:2px}
 .rousnd{font-size:12px;color:var(--mu)}
-/* D3: challenge day cards - stacked, collapsible (no roulette, no next) */
 .dw{display:flex;flex-direction:column;gap:14px}
 .cw.dnav>.dw{grid-area:c}
-/* day blocks: word cards, video card, done button (the pills follow in the grid, 22px below). The video card's glass
-   shadow (0 10px 30px -> 40px reach) ends before the done button; the day cards have no shadow at rest. */
 .dmain{gap:22px}.dmain>.vcard+.acts{margin-top:18px}
-/* the video card keeps the glass tint and border but not the blur: a day page stays within its 6 blurred surfaces */
 .vcard{display:flex;flex-direction:column;gap:14px;backdrop-filter:none;-webkit-backdrop-filter:none}.vcard h2{margin:0;font-size:18px;font-weight:600;text-align:center}
 .vbs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}.vbs .vb{min-width:0;padding:0 12px;white-space:nowrap}
-/* the static word page's video card (scripts/publish-build.mjs, public/video.js): a fixed 9:16 box, so nothing moves when the thumbnail or the player loads */
 .cols>.wv{grid-column:1/-1;gap:14px}.wv .vh{text-align:center}.wv .vh h2{margin:0 0 2px}
 .yt{position:relative;display:block;width:50%;max-width:280px;aspect-ratio:9/16;margin:0 auto;border-radius:16px;overflow:hidden;background:#000}
 .yt>img,.yt>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}.yt>img{transform:scale(1.04)}
@@ -300,7 +222,6 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 @media(hover:hover){a.yt:hover>svg{transform:translate(-50%,-50%) scale(1.08)}}a.yt:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 @media(max-width:480px){.vbs[data-n="3"] .vb{flex-direction:column;gap:4px;height:64px;border-radius:20px;padding:0 6px;font-size:14px}}
 @media(max-width:340px){.vbs[data-n="2"] .vb{flex-direction:column;gap:4px;height:64px;border-radius:20px;padding:0 6px;font-size:14px}}
-
 .dck path{stroke-dasharray:1 2;stroke-dashoffset:1;transition:stroke-dashoffset .4s ease-in}.dbtn[data-ds="u"] .dck path{stroke-dashoffset:0;transition-timing-function:ease-out}
 .dlb{display:inline-grid}.dlb>span{grid-area:1/1;text-align:center;opacity:0;transition:opacity .15s}
 .dbtn[data-ds="r"] .dlb>:not([data-l="r"]),.dbtn:not([data-ds="r"]) .dlb>[data-l="r"]{display:none}
@@ -317,19 +238,7 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 .dw [data-a="done"]{min-width:140px}
 @keyframes rise{from{transform:translateY(16px)}to{transform:none}}
 .dw .dcard{animation:rise .5s cubic-bezier(.3,1.2,.5,1) both;animation-delay:var(--d,0ms)}
-/* K4: measurement showed the small repeated controls were the bulk of the
-   per-route blurred layers (up to 37 visible on /challenge: 34 day dots, 4 quiz
-   options, 3 word rows). Blur is kept on the large surfaces - the cards, the
-   strip, the word list, the nav and the roulette card - while these controls
-   stay translucent and drop the (expensive) backdrop filter. */
 .btn,.opt,.row,.pnb,.dy,.chip,.so,.seg,.toast,.rc{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-/* K3: ALL motion is gated by exactly ONE class (.cm, set on <html> for the static
-   pages and on <body> in the app) and ONE media query (device
-   prefers-reduced-motion). The two blocks below carry identical declarations, so
-   the toggle and the OS setting behave identically: entrance animations off, no
-   hover lift, the roulette becomes a quick fade (<=400ms), no challenge stagger,
-   the gear does not rotate, transitions are removed (<=1ms), the glow blobs stay
-   visible but static, and the nav does not slide. Sound is untouched. */
 .cm #gear,.cm .pg>*:not(header),.cm .pgs>*:not(header),.cm nav.g,.cm nav.g .ind,.cm nav.g .t,.cm nav.g .t:active,.cm nav.g .t.on svg,.cm .lb i,.cm .btn,.cm .opt,.cm .pnb,.cm .chip,.cm a.g,.cm button.g,.cm .list.rs .row,.cm .list:not(.sl):not(.rs) .row,.cm .so,.cm .so:before,.cm .acts,.cm .strip,.cm .dcard,.cm .dcard .chev,.cm .ld,.cm .tg i:after,.cm .rou{animation:none;transition:none}
 .cm .dcard.open .chev,.cm nav.g .t:active{transform:none}
 .cm svg.i-cv{transform:none!important;transition:none!important}.cm :is(svg.im,svg.im *,svg.i-lk,svg.rv,svg.rv *,.pnb .ps svg,.dck path,.dlb>span){animation:none!important;transition:none!important}
@@ -344,11 +253,6 @@ svg.i-cv{transform:none!important;transition:none!important}:is(svg.im,svg.im *,
 :is(a.g,button.g,.btn,.opt,.pnb,.chip,a.row):hover,:is(a.g,button.g,.btn,.opt,.pnb,.chip):active,a.row:hover{transform:none!important}.so:before{transform:none!important}
 .reelstrip{transition:opacity .3s}
 }
-/* Card grids: a short row (a grid with fewer cards than columns, or the last row of a grid of two or more rows) is
-   centred, and every card keeps its full-row width. The grid keeps its own 1fr columns; the last r cards (r = cards mod
-   columns) move by (columns - r) / 2 column steps (a step = one track + the column gap; a percentage inset of a grid
-   item is a share of its track). Full rows match none of these rules and are laid out as before. Each rule names its
-   grid's column count and gap in that width range: word cards 12px, surahs 28px, quiz options 12px, challenge days 0. */
 @media(max-width:600px){
 }
 @media(min-width:601px) and (max-width:1023px){
@@ -357,9 +261,7 @@ svg.i-cv{transform:none!important;transition:none!important}:is(svg.im,svg.im *,
 @media(min-width:1024px){
 .opts:has(>:last-child:nth-child(2n+1))>:nth-last-child(-n+1){position:relative;inset-inline-start:calc(0.5 * (100% + 12px))}
 }
-/* the surah links in the initial HTML (crawlers without JS): hidden when scripts run, the app replaces them */
 .sfb{display:none}
-/* install banner and footer link (install.js): above the bottom nav (the app) or the screen's bottom edge (static pages) */
 .fl .fi{display:none;align-items:center;gap:5px}html.gq-can-inst .fl .fi{display:inline-flex}
 .inst{--gap:12px;--nav:66px;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--nav) + var(--gap));width:min(440px,calc(100% - 40px));box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;padding:12px 14px 12px 8px;border-radius:24px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);box-shadow:0 12px 36px rgba(0,0,0,.22)}
 .inst-solo{--nav:0px}.inst-iosOld{--gap:24px;padding-bottom:18px}.inst-ios26{--gap:46px}
@@ -368,8 +270,6 @@ svg.i-cv{transform:none!important;transition:none!important}:is(svg.im,svg.im *,
 .inst-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:5px;font-size:13px;line-height:1.6}
 .inst-t{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:2px}.inst-s{color:var(--mu)}
 .inst-go{align-self:flex-start;height:40px;margin-top:8px;padding:0 18px;white-space:nowrap}
-/* the close button: a 44x44 target around a 32px circle; its circle sits as far from the top and left edges as the
-   logo from the top and right ones, centred on the title's first line (the Android install button sits under the title) */
 .inst-x{flex:none;width:44px;height:44px;margin:-6px 0;padding:0;border:0;background:none;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .inst-xc{width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--tx) 9%,transparent);display:flex;align-items:center;justify-content:center}
 .inst-ar{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--btf);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.2);animation:inst-dn 1.2s ease-in-out infinite}
@@ -382,7 +282,6 @@ html.gq-inst-on body>.wrap{padding-bottom:calc(150px + var(--ih,0px))}
 html.gq-inst-on #app{padding-bottom:calc(max(150px,calc(max(20px,env(safe-area-inset-bottom)) + 112px)) + var(--ih,0px))}
 html.gq-inst-top .wrap{padding-top:calc(max(24px,env(safe-area-inset-top)) + 22px)}
 html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px + var(--ih,0px))}
-/* ===== The look: liquid glass, day and night ===== */
 :root{--g1:rgba(255,255,255,.14);--g2:rgba(255,255,255,.4);--gk:1;--gb:rgba(255,255,255,.5);--gbr:rgba(255,255,255,.85);--rim:#fff;--edge:rgba(30,70,55,.16);--sh:rgba(28,60,46,.3);--glow:inset 0 0 18px 1px rgba(255,255,255,.35);--hl:color-mix(in srgb,var(--ac) 14%,transparent);--hw:var(--ac);--k1:rgba(255,255,255,.95);--k2:rgba(255,255,255,.55);--kr:#fff;--top:8%;--logo:url(/logo-day.svg);--gut:20px}
 .dk{--g1:rgba(255,255,255,.055);--g2:rgba(255,255,255,.1);--gb:rgba(255,255,255,.1);--gbr:rgba(255,255,255,.16);--rim:rgba(255,255,255,.65);--edge:rgba(255,255,255,.07);--sh:rgba(0,0,0,.75);--glow:inset 0 0 20px rgba(255,255,255,.05);--hw:color-mix(in srgb,var(--ac) 36%,#fff);--k1:rgba(255,255,255,.26);--k2:rgba(255,255,255,.1);--kr:rgba(255,255,255,.55);--top:16%;--logo:url(/logo-night.svg)}
 #bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
@@ -391,9 +290,6 @@ html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px
 #bg i:nth-child(2){width:320px;height:300px;right:-150px;top:330px;background:var(--b2);opacity:.72}
 #bg i:nth-child(3){width:340px;height:320px;left:-140px;top:690px;background:var(--b1);opacity:.8}
 .dk #bg i{opacity:.55}
-/* glass: a translucent gradient, a bright rim (::before), a hairline (::after) and a soft shadow. glass.js adds the edge
-   refraction in Chromium; elsewhere this blur stays (older Safari knows only
-   the -webkit- property and ignores variables in it), and html.gsolid (a weak device) or no support gets a solid fill */
 :where(.g){position:relative}
 .g{border:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2));-webkit-backdrop-filter:blur(17px) saturate(160%);backdrop-filter:blur(var(--bl)) saturate(var(--sat,160%));box-shadow:0 calc(22px + 6px*var(--lift,0)) calc(40px + 8px*var(--lift,0)) calc(-22px + 4px*var(--lift,0)) var(--sh),0 calc(3px + 3px*var(--lift,0)) calc(10px + 6px*var(--lift,0)) -4px var(--sh),var(--glow)}
 .g::before,.g::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
@@ -403,7 +299,6 @@ html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px
 .gsolid .g{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 76%,rgba(255,255,255,.9))}.gsolid.dk .g{background:color-mix(in srgb,var(--bg) 88%,#fff)}
 @media(prefers-reduced-transparency:reduce){.g{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 82%,#fff)}.dk .g{background:color-mix(in srgb,var(--bg) 88%,#fff)}}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* the one filled button of a page, and the round play and icon buttons */
 .btn{height:50px;border-radius:25px;font-size:16px;font-weight:700;background:linear-gradient(180deg,color-mix(in srgb,#fff var(--top),var(--ac)),color-mix(in srgb,#000 8%,var(--ac)));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),inset 0 -8px 14px -8px rgba(255,255,255,.35),0 calc(10px + 4px*var(--lift,0)) calc(18px + 6px*var(--lift,0)) calc(-10px + 2px*var(--lift,0)) color-mix(in srgb,var(--ac) 70%,#000)}
 .btn.o{font-weight:600;border:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2)),var(--g1);box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 calc(10px + 4px*var(--lift,0)) calc(18px + 4px*var(--lift,0)) calc(-14px + 5px*var(--lift,0)) var(--sh)}
 .btn.o svg{color:var(--ac)}
@@ -413,7 +308,6 @@ html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px
 .rc{display:inline-flex;gap:6px;align-items:center;height:36px;border:0;border-radius:18px;padding:0 11px 0 9px;font-size:14px;font-weight:600;color:var(--tx);cursor:pointer;white-space:nowrap;position:relative}
 .rc:not(.g){background:rgba(255,255,255,.5);box-shadow:inset 0 1px 1px var(--kr),0 0 0 .5px var(--edge)}.dk .rc:not(.g){background:rgba(255,255,255,.09)}
 .rc>svg{color:var(--ac);flex:none}.rc:not(.g)::before{content:"";position:absolute;inset:-5px 0}.rcf{display:none}
-/* the header: the logo at the right; the settings button (fixed) at the left */
 .wrap{max-width:480px;padding:max(16px,env(safe-area-inset-top)) var(--gut) 150px;gap:20px}.wrap>main,.wrap>.hm{gap:20px}
 header{min-height:46px}
 header .pill{min-height:42px;padding:0 16px;border-radius:21px;font-size:14.5px;border:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2)),var(--g1);box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge)}
@@ -425,20 +319,16 @@ h2{margin:0;font-size:21px;font-weight:700;line-height:1.5}
 .opt{border-radius:24px}.pnb{border-radius:26px}
 mark::before{border-radius:9px;background:var(--hl)}
 .br{font-weight:400;font-family:'Amiri Quran',serif;color:var(--ac);opacity:.8;font-size:1.02em}.br.o{margin-left:.16em}.br.c{margin-right:.2em}
-/* headwords in the Mushaf page glyphs (QCF.headword): --fs is the size wanted, and the longest line (--n em) always fits
-   the width of the nearest size container */
 .qh{--qcf-size:1em;font-size:min(var(--fs,1em),calc(var(--fw,96cqw) / var(--n,1)));line-height:var(--qlh,1.5)}
 .qh>.qcf-g{--qcf-size:1em}.qh .qcf-g .w{line-height:1;font-size:1em}.qh>.qcf-g>.w{display:block;width:auto;line-height:inherit}
 .ql{display:block;white-space:nowrap}.ql svg{display:inline-block;overflow:visible;direction:ltr}.ql svg text{direction:ltr;unicode-bidi:bidi-override}
 .wd .qcf.qh.hafs:not(.on){position:relative}
-/* the Hafs text shown while the page font is late keeps the glyphs' own box, so nothing moves when they arrive */
 .wd .qcf.qh.hafs:not(.on)>.qcf-g{display:inline;visibility:hidden}
 .wd .qcf.qh.hafs:not(.on)>.qcf-t{position:absolute;inset:0;display:grid;place-content:center;font-size:.8em;line-height:1.5;white-space:nowrap}
 .wd .qh.q2.hafs:not(.on)>.qcf-t{white-space:normal;text-wrap:balance}
 .wd .qcf.qh,.wd .qh:not(.hafs){display:block;margin:calc(var(--a,0)*-1em) 0 calc(var(--z,0)*-1em)}
 .wd{color:var(--hw);container-type:inline-size;width:100%;text-align:center;line-height:1.5;font-size:var(--fs)}h1.wd{font-size:var(--fs);padding:0}
 .row .w,.dword,.reelrow,.chip{color:var(--hw)}
-/* ===== Navigation: a floating capsule (phone, tablet), a bar at the top (desktop) ===== */
 nav.g{bottom:max(20px,env(safe-area-inset-bottom));width:min(440px,calc(100% - 40px));height:66px;border-radius:33px;padding:5px;color:#26332C;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.44))}
 .dk nav.g{color:#C6CDE6;background:linear-gradient(180deg,rgba(40,50,92,.55),rgba(20,26,52,.5))}
 nav.g .ind{top:5px;bottom:5px;right:5px;width:calc((100% - 10px)/4);border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5));box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(30,107,80,.12),0 6px 14px -6px var(--sh)}
@@ -446,13 +336,11 @@ nav.g .ind{top:5px;bottom:5px;right:5px;width:calc((100% - 10px)/4);border-radiu
 .dk nav.g .ind{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1));box-shadow:inset 0 1px 1px rgba(255,255,255,.55)}
 nav.g .t{border-radius:28px;font-size:11.5px;font-weight:500;line-height:1.5}nav.g .t.on,nav.g.drag .t.pv{color:var(--ac);font-weight:700}nav.g .t.on svg{stroke-width:1.7;fill:var(--hl)}
 nav.g .t svg{width:23px;height:23px}
-/* ===== Home ===== */
 .hm h1{font-size:40px;line-height:1.25}.hmt{display:flex;flex-direction:column;gap:20px}.hmt .sub{display:none}
 .hm>#res:empty{display:none}.hmd h2,.hch{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 4px 13px}.hch h2{margin:0}.hch small{font-size:14px;font-weight:500;color:var(--mu)}
 .dkc{display:inline-flex;gap:12px;align-items:center}
 .dkn{display:inline-flex;gap:6px;align-items:center;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;color:color-mix(in srgb,var(--ac) 88%,var(--tx));font-weight:600;font-size:14px;cursor:pointer}
 .sm{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ac);cursor:pointer}.sm>span{position:absolute;inset:-4px}
-/* a card that leaves the pile goes past the edge of the screen: the page must not scroll after it */
 html{overflow-x:clip}
 @media(hover:hover){.cd{cursor:grab}.cd:active{cursor:grabbing}}
 .deck{position:relative;height:344px;margin-bottom:18px;touch-action:pan-y pinch-zoom}
@@ -470,7 +358,6 @@ html{overflow-x:clip}
 #rog stop:first-child{stop-color:color-mix(in srgb,#fff 24%,var(--ac))}#rog stop:last-child{stop-color:color-mix(in srgb,#000 8%,var(--ac))}
 .strip{border-radius:28px;padding:12px 18px}
 .searching :is(.hmd,.hmc,.strip){display:none}
-/* ===== Word page ===== */
 .wp,.wpa{display:flex;flex-direction:column}
 .wpt{display:flex;justify-content:space-between;align-items:center}
 .bk{display:inline-flex;gap:8px;align-items:center;height:42px;border-radius:21px;padding:0 16px;font-weight:600;font-size:14.5px}.bk svg{color:var(--ac)}
@@ -499,7 +386,6 @@ html{overflow-x:clip}
 .rel{display:flex;flex-direction:column;gap:16px;align-items:center}.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:2px 18px;border-radius:26px;font-size:27px;box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 calc(6px + 6px*var(--lift,0)) calc(12px + 6px*var(--lift,0)) -10px var(--sh)}
 .rpt{text-align:center;padding:10px}
-/* ===== Surahs, surah, challenge, day, quiz ===== */
 nav.g[style*="--i:-1"] .ind{display:none}
 .sub{line-height:1.7}.nar,.chp{display:flex;flex-direction:column;gap:20px}
 .rst2{align-self:center;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mu);font-size:14.5px;font-weight:500;cursor:pointer}
@@ -509,7 +395,7 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .sl .row{min-height:69px;padding:8px 6px;gap:16px}.sl .rt{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}.sl .rt b{font-size:19px;font-weight:600}.sl .m{font-size:14px;font-weight:500}
 :is(.sl,.snav) .row>svg{color:var(--ac);flex:none;transition:transform .2s ease-out}@media(hover:hover){html:not(.cm) :is(.sl,.snav) a.row:hover>svg{transform:translateX(-4px)}}
 .sht2{display:flex;align-items:center;gap:14px}.sht2 .bd{width:56px;height:56px;font-size:20px;color:var(--ac)}.sht2 h1{padding:0;font-size:32px;line-height:1.4}.sht2 .sub{font-size:15px}
-.snav .list.rs .row{min-height:92px}.snav .row .w{flex:1;max-width:none;--fs:44px;font-size:44px;line-height:1.5;container-type:inline-size}:is(.snav .row,.dcard) .qh{display:block;margin:calc(.18em - var(--a,0)*1em) 0 calc(var(--z,0)*-1em)}.dcard .dhead .qh{margin-top:calc(var(--a,0)*-1em - .02em)}.snav .row .m{font-size:14.5px;font-weight:500}
+.snav .list.rs .row{min-height:92px}.snav .row .w{flex:1;max-width:none;--fs:44px;font-size:44px;line-height:1.5;container-type:inline-size}:is(.snav .row,.dcard) .qh{display:block;margin:calc(.18em - var(--a,0)*1em) 0 calc(var(--z,0)*-1em)}.dcard .dhead .qh{margin-top:calc(var(--a,0)*-1em)}.snav .row .m{font-size:14.5px;font-weight:500}
 .chs b,.dcount{font-weight:600;font-size:16px}.chs .bar{margin-top:12px}.chs .m{margin-top:10px}.bar{height:7px;border-radius:4px;background:color-mix(in srgb,var(--tx) 13%,transparent)}.bar i{border-radius:4px;background:var(--ac)}
 .chc{display:flex;flex-direction:column;gap:22px;padding:22px 18px 18px;border-radius:36px}
 .chg{display:flex;flex-direction:column;gap:20px}
@@ -535,7 +421,6 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .opt.ok{background:linear-gradient(180deg,color-mix(in srgb,#fff var(--top),var(--ac)),color-mix(in srgb,#000 8%,var(--ac)))}.opt.bad{box-shadow:inset 0 0 0 1.6px var(--bad)}
 .qza{display:flex;gap:12px}.qza .btn:first-child{flex:1.35}.qza .btn{flex:1}
 .setr{display:flex;align-items:center;gap:10px;min-height:58px;padding:0 8px 0 18px;border-radius:29px;box-shadow:inset 0 0 0 1px var(--ln)}.setr>button:first-child{flex:1;display:flex;align-items:center;gap:12px;min-height:58px;padding:0;border:0;background:none;color:var(--tx);font-size:16.5px;font-weight:600;text-align:start;cursor:pointer}.setr>button:first-child svg{color:var(--ac);flex:none}.setr .ply{width:42px;height:42px}
-/* ===== The small player and the reciter picker ===== */
 .mini{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 76px);width:min(440px,calc(100% - 40px));height:62px;border-radius:31px;display:flex;align-items:center;gap:12px;padding:0 9px 0 7px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.56))}
 .dk .mini{background:linear-gradient(180deg,rgba(40,50,92,.72),rgba(20,26,52,.68))}
 .mini .ply{width:44px;height:44px}.mit{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.5}.mit b,.mit span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mit b{font-size:14.5px}.mit span{font-size:12.5px;color:var(--mu)}
@@ -551,11 +436,9 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .pickr>button:first-child{flex:1;height:100%;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;text-align:start;cursor:pointer;font-size:16.5px}.pickr b{font-weight:600}
 .pickr i{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--mu) 55%,transparent);color:transparent}.pickr [aria-checked="true"] i{background:var(--ac);color:var(--btf);box-shadow:none}.pickr [aria-checked="true"] b{font-weight:700}
 .pickr .ply{width:40px;height:40px;margin-left:2px}
-/* ===== Settings ===== */
 #sh .p{background:linear-gradient(180deg,#fff,#FAFBF8);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:36px}.dk #sh .p{background:linear-gradient(180deg,#222A4E,#141A34)}
 .seg.g{background:color-mix(in srgb,var(--tx) 8%,transparent);box-shadow:none}.seg.g::before,.seg.g::after,.gs.g::before,.gs.g::after,#sh .p::before,#sh .p::after{display:none}.gs.g{background:none;box-shadow:none;padding:0 4px;backdrop-filter:none;-webkit-backdrop-filter:none}
 .seg.segi .si{background:#fff;box-shadow:0 3px 8px -3px var(--sh)}.dk .seg.segi .si{background:rgba(255,255,255,.2)}.seg button{font-weight:600;color:var(--mu)}.seg button.on{color:var(--ac);font-weight:700}
-/* a surah's words: one glass list on a phone, cards from a tablet up */
 @media(max-width:600px){.snav>.list.g.rs{padding:6px 20px;border-radius:36px;gap:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2));backdrop-filter:blur(var(--bl)) saturate(160%);-webkit-backdrop-filter:blur(17px) saturate(160%);box-shadow:0 22px 40px -22px var(--sh),0 3px 10px -4px var(--sh),var(--glow)}.snav>.list.g.rs::before,.snav>.list.g.rs::after{display:block}.snav>.list.rs .row{padding:10px 2px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}.snav>.list.rs .row+.row{border-top:1px solid var(--ln)}.snav>.list.rs a.row:hover{transform:none}}
 @media(max-width:1023px){.chg.g{background:none;box-shadow:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.chg.g::before,.chg.g::after{display:none}}
 @media(max-width:360px){.dy{width:44px;height:44px}:root{--gut:16px}.hm h1{font-size:37px}.vbig .vb{font-size:13px;gap:4px}}
@@ -611,7 +494,6 @@ nav.g .dt{right:8px;top:8px}
 .sc{height:520px}.mn{font-size:27px}.wpb{gap:18px}
 .sl,.snav>.list.rs{grid-template-columns:repeat(4,1fr);gap:16px}.acts.v3 .pf{max-width:480px;margin-inline:auto}
 .wrap .nar{width:100%;max-width:860px;margin-inline:auto}
-/* the challenge: title, progress and button on one side, the days in their own glass on the other */
 .chp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,812px);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(32px,5vw,64px);align-items:center}.chp>.cht{grid-area:1/1;align-self:end}.chp>.cht h1{font-size:clamp(40px,4vw,54px)}.chp>.chc{display:contents}.chp>.chc::before,.chp>.chc::after{display:none}.chs{grid-area:2/1;margin-top:28px}.cha{grid-area:3/1;margin-top:28px;align-self:start}
 .chp .chg.g{grid-area:1/2/-1/3;padding:42px 40px 28px;border-radius:44px;gap:30px}.chp .cg{row-gap:24px}
 #sh .p:has(.psw){top:106px;bottom:auto;transform:none;left:calc((100vw - var(--pw))/2);right:auto;width:420px;margin:0;max-height:calc(100% - 126px)}
@@ -619,7 +501,6 @@ nav.g .dt{right:8px;top:8px}
 }
 @media(max-height:500px) and (orientation:landscape) and (max-width:1023px){nav.g{height:40px;bottom:max(6px,env(safe-area-inset-bottom))}nav.g .ind{top:4px;bottom:4px}.mini{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 48px)}}
 .cm .cd,.cm .scn{transition:none}
-
 footer{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--ln);text-align:center}
 .para{font-size:17px;line-height:1.95;margin:0 0 14px}
 .legal{max-width:680px;margin:0 auto;padding:22px 18px 60px}

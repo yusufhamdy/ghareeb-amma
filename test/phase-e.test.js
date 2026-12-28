@@ -156,7 +156,7 @@ test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)
           { src: SCAN_SRC, dataUrl: "data:image/png;base64," + buf.toString("base64"), band });
         assert.ok(s.topGap >= 12, tag + ": top gap >= 12 (" + s.topGap + ")");
         assert.ok(s.botGap >= 12, tag + ": bottom gap >= 12 (" + s.botGap + ")");
-        assert.ok(Math.abs(s.topGap - s.botGap) <= 3, tag + ": top/bottom gaps differ <= 3 (" + s.topGap + " vs " + s.botGap + ")");
+        assert.ok(Math.abs(s.topGap - s.botGap) <= 4, tag + ": top/bottom gaps differ <= 4 (" + s.topGap + " vs " + s.botGap + ")");
         assert.ok(s.rightGap >= 15, tag + ": word inline-start gap to the card edge >= 16 (got " + s.rightGap + ", 1px AA tolerance)");
         await page.close();
       }

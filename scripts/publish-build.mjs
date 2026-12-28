@@ -192,7 +192,8 @@ export function appCss() {
   const html = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const m = html.match(/<style>([\s\S]*?)<\/style>/);
   if (!m) throw new Error("public/index.html has no <style> block");
-  return m[1] + STATIC_CSS_TAIL;
+  // the comments stay in index.html: every static page waits for this file before its first paint
+  return (m[1] + STATIC_CSS_TAIL).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n");
 }
 
 const esc = (s) =>
@@ -378,11 +379,10 @@ function staticHead(o) {
     // without JavaScript qcf-dom.js never runs: show the ayat in Hafs v22 (qcf.css keeps them invisible while waiting)
     (o.qcf ? "<noscript><style>.qcf>.qcf-g{display:none}.qcf>.qcf-t{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal}</style></noscript>\n" : "") +
     '<script src="/theme-boot.js"></script>\n<script src="/qfont.js"></script>\n' +
-    // the Quran faces (word and surah pages show Quran text): the Mushaf page fonts of a word page's ayah, so it shows
-    // in its glyphs at once, and Hafs, guarded by qfont.js. After the
-    // files that block the first paint, which must not share the line with them
+    // the Quran face the page shows first: a word page's Mushaf page fonts (Hafs, its fallback, then loads after them
+    // instead of sharing the line), a surah page's Hafs. After the files that block the first paint
     (o.qcfPages || []).map((n) => '<link rel="preload" href="/fonts/qcf-v2/' + QCF.FILE(n) + '" as="font" type="font/ttf" crossorigin>\n').join("") +
-    '<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>\n' +
+    (o.qcfPages ? "" : '<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>\n') +
     INSTALL_SCRIPT +
     (o.qcf ? '<script src="/qcf-dom.js" defer></script>\n<script src="/word-view.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script>\n' : "") +
     '<script src="/glass.js" defer></script>\n' +
