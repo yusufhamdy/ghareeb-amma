@@ -108,12 +108,13 @@ test("K1: every static page links the shared stylesheet and the synchronous them
   // Word and surah pages: the page-glyph layer (QCF V2), the word view, recitation, the drawings and the glass edge.
   const SITE_JS = ["qcf-dom", "word-view", "player", "scene", "glass"].map((n) => '<script src="/' + n + '.js" defer></script>');
   const WORD_GAP = '<script src="/word-gap.js" defer></script>', QCF_CSS = '<link rel="stylesheet" href="/qcf.css">';
+  const GLASS = SITE_JS[4]; // the only site script of the legal pages
   for (const p of pages) {
     const full = read(p);
-    const deferred = (p.startsWith("word/") ? SITE_JS.concat(WORD_GAP) : p.startsWith("surah/") ? SITE_JS : []);
+    const deferred = (p.startsWith("word/") ? SITE_JS.concat(WORD_GAP) : p.startsWith("surah/") ? SITE_JS : [GLASS]);
     for (const s of deferred) assert.strictEqual(full.split(s).length - 1, 1, p + " must load once, deferred: " + s);
     for (const s of SITE_JS.concat(WORD_GAP)) if (!deferred.includes(s)) assert.ok(!full.includes(s.match(/src="([^"]+)"/)[1]), p + " must not load: " + s);
-    if (deferred.length) assert.ok(SITE_JS.every((s) => full.indexOf(s) < full.indexOf("</head>")) && full.split(QCF_CSS).length - 1 === 1, p + " loads its scripts and /qcf.css in <head>");
+    if (deferred.length > 1) assert.ok(SITE_JS.every((s) => full.indexOf(s) < full.indexOf("</head>")) && full.split(QCF_CSS).length - 1 === 1, p + " loads its scripts and /qcf.css in <head>");
     else assert.ok(!full.includes("/qcf.css"), p + " must not load the QCF layer");
     // Pages with Quran text (word and surah pages) also load the Quran-face guard once, synchronously in <head>
     // (KFGQPC, 2026-10-27); the legal pages show no Quran text and do not.

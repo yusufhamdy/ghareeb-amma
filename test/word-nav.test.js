@@ -97,8 +97,7 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
       return location.hash === "#/surahs" && r && r.getAttribute("data-r").indexOf("#/surah/") === 0;
     });
     const surahs = await page.$$eval("#app .list .row", (rows) => rows.map((r) => {
-      const sp = r.querySelectorAll("span");
-      return { num: +r.getAttribute("data-r").split("/").pop(), name: sp[1] ? sp[1].textContent.trim() : "" };
+      return { num: +r.getAttribute("data-r").split("/").pop(), name: r.querySelector(".rt b").textContent.trim() };
     }));
     assert.equal(surahs.length, entries.length, "surah count matches words.json entries");
     assert.ok(surahs.every((s, i) => i === 0 || s.num > surahs[i - 1].num), "surahs are in ascending data order");
@@ -115,8 +114,8 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
       bySurah[s.num] = await page.$$eval("#app .list .row", (rows) => rows.map((r) => ({
         id: r.getAttribute("data-r").split("/").pop(),
         word: r.querySelector(".w .qcf-t").textContent.trim(),
-        meaning: r.querySelector(".t div").textContent.trim(),
-        pill: r.querySelector(".t .m").textContent.trim(),
+        meaning: byId(r.getAttribute("data-r").split("/").pop()).mean.trim(),
+        pill: byId(r.getAttribute("data-r").split("/").pop()).s.name + " \u00b7 " + r.querySelector(".m").textContent.trim(),
       })));
     }
     const allCounts = surahs.map((s) => bySurah[s.num].length).sort((a, b) => a - b);

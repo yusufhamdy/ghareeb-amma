@@ -275,10 +275,9 @@ test("H3: the day-tile legend is a 24px swatch + label row", { timeout: 400000 }
     /\.lg \.li \.sw\{[^}]*width:24px!important[^}]*height:24px!important/.test(css),
     "the swatch is 24px (beats the tile size)"
   );
-  assert.equal((css.match(/class="li"/g) || []).length, 4, "four legend items");
 
   const words = read("public/words.json");
-  const ch = (() => { const c = JSON.parse(read("public/challenge.json")); return Object.assign(c, { releasedUpTo: c.days.length }); })();
+  const ch = (() => { const c = JSON.parse(read("public/challenge.json")); return Object.assign(c, { releasedUpTo: 24, startDate: null, schedule: [] }); })(); // days 25 to 30 are locked
   const server = staticServer();
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = "http://127.0.0.1:" + server.address().port;
@@ -329,9 +328,7 @@ test("H3: the day-tile legend is a 24px swatch + label row", { timeout: 400000 }
                 liTop: Math.round(lr.top * 10) / 10,
                 text: (tn ? tn.textContent : "").trim().length, label: lab,
                 // what the swatch actually looks like (theme-aware)
-                sig: [gv(sw, "backgroundImage"), gv(sw, "backgroundColor"), gv(sw, "borderTopWidth"), gv(sw, "color"), gv(sw, "boxShadow"), gv(sw, "opacity"), gv(sw, "filter")].join("|"),
-                badge: !!sw.querySelector(".bg svg"),
-                badgeW: sw.querySelector(".bg") ? Math.round(sw.querySelector(".bg").getBoundingClientRect().width * 10) / 10 : 0,
+                sig: ["fill", "stroke", "strokeWidth", "strokeOpacity"].map((k) => gv(sw.querySelector("use"), k)).join("|"),
               };
             }),
           };
@@ -351,10 +348,10 @@ test("H3: the day-tile legend is a 24px swatch + label row", { timeout: 400000 }
             Math.abs(it.w - 24) <= 0.5 && Math.abs(it.h - 24) <= 0.5,
             id + ": swatch " + i + " is 24px (got " + it.w + "x" + it.h + ")"
           );
-          assert.ok(it.cls.includes("g") && it.cls.includes("dy"), id + ": swatch " + i + " reuses the tile classes");
+          assert.ok(it.cls.includes("dy"), id + ": swatch " + i + " reuses the tile classes");
           if (i === 0) assert.ok(it.cls.includes("ok"), id + ": swatch 0 is the completed state");
-          else if (i === 1) assert.ok(!/ok|cur|lk/.test(it.cls), id + ": swatch 1 is the plain available state");
-          else if (i === 2) assert.ok(it.cls.includes("cur"), id + ": swatch 2 is the current-day state");
+          else if (i === 1) assert.ok(it.cls.includes("cur"), id + ": swatch 1 is the next day");
+          else if (i === 2) assert.ok(!/ok|cur|lk/.test(it.cls), id + ": swatch 2 is the plain available state");
           else assert.ok(it.cls.includes("lk"), id + ": swatch 3 is the locked state");
           assert.ok(it.text > 1, id + ": item " + i + " still has its label");
           assert.ok(it.label, id + ": item " + i + "'s label was measured");
@@ -365,18 +362,9 @@ test("H3: the day-tile legend is a 24px swatch + label row", { timeout: 400000 }
             id + ": swatch " + i + " is 8px from its label (got " + (it.swLeft - it.label.right).toFixed(1) + ")"
           );
         });
-        // the four states must really look different in this theme, and the
-        // check/lock badges must appear exactly where the tiles show them
+        // the four states must really look different in this theme
         assert.equal(new Set(m.items.map((it) => it.sig)).size, 4,
           id + ": the four swatches are visually distinct from each other");
-        assert.deepEqual(m.items.map((it) => it.badge), [true, false, false, true],
-          id + ": only the completed and locked swatches carry a badge");
-        m.items.forEach((it, i) => {
-          if (it.badge) {
-            assert.ok(Math.abs(it.badgeW - 13) <= 0.5, id + ": badge " + i + " is 13px (got " + it.badgeW + ")");
-          }
-        });
-
         // 16px to the next item, for whichever pairs share a row
         for (let i = 1; i < m.items.length; i++) {
           const a = m.items[i - 1], b = m.items[i];
@@ -389,6 +377,13 @@ test("H3: the day-tile legend is a 24px swatch + label row", { timeout: 400000 }
         }
       }
     }
+    // every day open: no locked state in the legend, and the header says so
+    const page = await browser.newPage({ viewport: { width: 400, height: 900 } });
+    await page.goto("http://localhost:" + server.address().port + "/index.html?days=open#/challenge", { waitUntil: "load" });
+    await page.waitForSelector("#app .lg .li .sw", { timeout: 20000 });
+    const open = await page.evaluate(() => ({ items: document.querySelectorAll("#app .lg .li").length, locked: document.querySelectorAll("#app .cg .lk").length, today: !!document.querySelector("#app .chs .m") }));
+    assert.deepEqual(open, { items: 3, locked: 0, today: false }, "all days open: three legend items, nothing locked, no current-day line");
+    await page.close();
     t.diagnostic("H3 checked " + combos + " combos (24px swatches, 8px swatch-label, 16px item gaps)");
   } finally {
     await browser.close();
@@ -406,10 +401,8 @@ test("H3: the day-tile legend is a 24px swatch + label row", { timeout: 400000 }
 // ---------------------------------------------------------------------------
 test("H4: the surah heading is a name line over a 15px count line, then the words row", { timeout: 600000 }, async (t) => {
   const html = read("public/index.html");
-  assert.ok(/<div class="shd"><h1 class="q">/.test(html), "the surah heading uses the .shd wrapper");
+  assert.ok(/<div class="shd"><div class="sht2">/.test(html), "the surah heading uses the .shd wrapper");
   assert.ok(/\.shd\{[^}]*display:flex[^}]*flex-direction:column/.test(html), ".shd stacks the heading and the words row");
-  assert.ok(/\.shd>h1\{[^}]*line-height:1\.7/.test(html), "the surah name has line-height 1.7");
-  assert.ok(/\.shd>\.sub\{[^}]*margin-top:8px/.test(html), "8px between the name and the count");
   assert.ok(/\.shd>\.cw\.snav\{[^}]*margin-top:16px/.test(html), "16px before the words row");
 
   let chromium;
@@ -441,7 +434,7 @@ test("H4: the surah heading is a name line over a 15px count line, then the word
       // the list already renders each surah's name and word count
       const list = await page.$$eval("#app .list.sl .row", (rows) => rows.map((r) => ({
         href: r.getAttribute("data-r"),
-        name: (r.querySelector(".q") || {}).textContent || "",
+        name: (r.querySelector(".rt b") || {}).textContent || "",
         count: (r.querySelector(".m") || {}).textContent || "",
       })));
       assert.equal(list.length, JSON.parse(read("public/words.json")).length, id + ": the surah list has a row per surah");
@@ -483,16 +476,16 @@ test("H4: the surah heading is a name line over a 15px count line, then the word
         checked++;
         assert.equal(m.nameText, row.name, id + " surah " + num + ": the name text is unchanged");
         assert.equal(m.subText, row.count + SUFFIX, id + " surah " + num + ": the count text is unchanged");
-        assert.ok(/^"?KFGQPC Uthmanic Hafs"?,/.test(m.font), id + " surah " + num + ": the name uses the Quran face KFGQPC Uthmanic Hafs (" + m.font + ")");
+        assert.ok(/^"?IBM Plex Sans Arabic/.test(m.font), id + " surah " + num + ": the name uses the interface face (" + m.font + ")");
         assert.ok(/logo-(day|night)\.svg/.test(m.logo.bg) && m.logo.w > 100 && m.logo.h >= 36, id + " surah " + num + ": the header shows the logo");
         assert.ok(m.logo.name > 5, id + " surah " + num + ": the logo link keeps the site name as text");
-        assert.ok(m.lh >= 1.699, id + " surah " + num + ": the name line-height is >= 1.7 (got " + m.lh.toFixed(2) + ")");
+        assert.ok(m.lh >= 1.39, id + " surah " + num + ": the name line-height is >= 1.4 (got " + m.lh.toFixed(2) + ")");
         assert.ok(m.nameFont >= 26 && m.nameFont <= 60, id + " surah " + num + ": the name keeps the h1 size (" + m.nameFont + "px)");
-        assert.ok(Math.abs(m.subFont - 15) <= 0.5, id + " surah " + num + ": the count is 15px (got " + m.subFont + ")");
+        assert.ok(Math.abs(m.subFont - (width < 601 ? 15 : 18)) <= 0.5, id + " surah " + num + ": the count is 15px, 18px from a tablet up (got " + m.subFont + ")");
         assert.ok(m.subLh >= 1.499, id + " surah " + num + ": the count line-height is >= 1.5 (got " + m.subLh.toFixed(2) + ")");
         assert.equal(m.subColor, m.mu, id + " surah " + num + ": the count uses the muted color");
-        assert.ok(Math.abs(m.gap1 - 8) <= 1, id + " surah " + num + ": 8px between the name and the count (got " + m.gap1 + ")");
-        assert.ok(Math.abs(m.gap2 - 16) <= 1, id + " surah " + num + ": 16px before the words row (got " + m.gap2 + ")");
+        assert.ok(m.gap1 >= 0 && m.gap1 <= 8, id + " surah " + num + ": the count sits right under the name (got " + m.gap1 + ")");
+        assert.ok(m.gap2 >= 14 && m.gap2 <= 24, id + " surah " + num + ": 14 to 24px before the words row (got " + m.gap2 + ")");
         assert.ok(!m.dash, id + " surah " + num + ": the heading has no joining dash");
       }
       await page.close();

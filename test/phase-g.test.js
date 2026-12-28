@@ -38,7 +38,7 @@ function staticServer(root) {
 const LINES = [
   { name: "home challenge line", sel: "#app .hmc .hch small", hash: "" },
   { name: "surah row count", sel: "#app .list.sl .row .m", hash: "#/surahs" },
-  { name: "challenge progress line", sel: "#app .g.card .m", hash: "#/challenge" },
+  { name: "challenge progress line", sel: "#app .chs b", hash: "#/challenge" },
 ];
 
 test("G1: the challenge and count lines keep the UI font and normal spacing, and overlap nothing", { timeout: 300000 }, async (t) => {

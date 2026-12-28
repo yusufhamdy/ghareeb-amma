@@ -128,6 +128,7 @@ test("D2: buttons keep transform none on hover; a result card still lifts", { ti
       assert.equal((await hovered(FILLED))[1], "none", mode + ": filled .btn does not move on hover");
       await nav(page, "#/word/78-0");
       assert.equal((await hovered("#app .acts .btn.o"))[1], "none", mode + ": .btn.o does not move on hover");
+      await page.setViewportSize({ width: 900, height: 900 }); // on a phone the words are one list, cards start at 601px
       await nav(page, "#/surah/78");
       const [rest, lifted] = await hovered("#app .list.rs a.row");
       assert.notEqual(lifted, rest, mode + ": a result card still changes transform on hover");

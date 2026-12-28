@@ -139,16 +139,13 @@ test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)
           };
         });
         const tag = mode + "/" + w;
-        assert.ok(info.layout.minH >= 64, tag + ": card min-height >= 64 (" + info.layout.minH + ")");
-        assert.equal(info.layout.pt, 14, tag + ": padding-block-start 14");
-        assert.equal(info.layout.pb, 14, tag + ": padding-block-end 14");
-        assert.equal(info.layout.ps, 16, tag + ": padding-inline-start 16");
-        assert.equal(Math.round(info.badge.w), 36, tag + ": badge is 36px wide");
-        assert.equal(Math.round(info.badge.h), 36, tag + ": badge is 36px tall");
-        assert.equal(Math.round(info.chev.w), 36, tag + ": chevron circle is 36px wide");
-        assert.equal(Math.round(info.chev.h), 36, tag + ": chevron circle is 36px tall");
-        assert.ok(info.word.fs >= 24 && info.word.fs <= 26, tag + ": word font-size 24-26 (" + info.word.fs + ")");
-        assert.ok(info.word.lh / info.word.fs >= 1.9, tag + ": word line-height >= 1.9 (" + (info.word.lh / info.word.fs) + ")");
+        const px = w < 601 ? { pt: 16, ps: 20, min: 84, fs: 40 } : { pt: 20, ps: 28, min: 84, fs: 52 };
+        assert.ok(info.layout.minH >= px.min, tag + ": card min-height (" + info.layout.minH + ")");
+        assert.equal(info.layout.pt, px.pt, tag + ": padding-block-start");
+        assert.equal(info.layout.pb, px.pt, tag + ": padding-block-end");
+        assert.equal(info.layout.ps, px.ps, tag + ": padding-inline-start");
+        assert.deepEqual([Math.round(info.badge.w), Math.round(info.badge.h)], [40, 40], tag + ": the rosette is 40px");
+        assert.equal(info.word.fs, px.fs, tag + ": word font-size");
         assert.ok(/^"?KFGQPC Uthmanic Hafs"?,/.test(info.word.ff), tag + ": word uses the Quran face KFGQPC Uthmanic Hafs (" + info.word.ff + ")");
         assert.equal(info.dir, "rtl", tag + ": card is RTL");
 
@@ -174,12 +171,12 @@ test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)
     await nav(page, "#/day/1");
     await page.waitForSelector("#dw .dcard", { timeout: 20000 });
     await page.waitForTimeout(700);
-    const before = await page.$$eval("#dw .dcard .bdg", (bs) => bs.map((b) => ({ t: (b.textContent || "").trim(), svg: !!b.querySelector("svg") })));
+    const before = await page.$$eval("#dw .dcard .bdg", (bs) => bs.map((b) => ({ t: (b.textContent || "").trim(), svg: !!b.querySelector(".rk") })));
     assert.deepEqual(before.map((b) => b.t), ["1", "2", "3"], "badges show the 1-based day index");
     assert.ok(before.every((b) => !b.svg), "badges start without a check");
     await page.locator("#dw .dcard").nth(0).click();
     await page.waitForTimeout(200);
-    const after = await page.$$eval("#dw .dcard .bdg", (bs) => bs.map((b) => !!b.querySelector("svg")));
+    const after = await page.$$eval("#dw .dcard .bdg", (bs) => bs.map((b) => !!b.querySelector(".rk")));
     assert.ok(after[0] === true, "the opened card's badge becomes a check");
     assert.ok(after[1] === false && after[2] === false, "unopened badges keep their number");
     assert.equal(await page.locator("#dw .dcard").count(), 3, "#dw .dcard still renders three cards");

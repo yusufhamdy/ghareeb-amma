@@ -285,8 +285,6 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 
 /* H4: surah heading - the name block over the count block, then the words row */
 .shd{display:flex;flex-direction:column}
-.shd>h1{line-height:1.7}
-.shd>.sub{margin-top:8px}
 /* N2: room for heading descenders. Amiri Quran (and KFGQPC, which takes Amiri Quran's metrics in fonts.css) draws
    descenders down to its descent, 0.634em below the baseline (ascent 1.815em); a line box of line-height L keeps only
    (L - 1.815em + 0.634em) / 2 of that below the baseline, so the rest, (1.815em + 0.634em - L) / 2, is padding under
@@ -294,7 +292,6 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
    Glass headings are IBM Plex Sans Arabic (ascent 1.085em, descent 0.415em) at line-height 1.3: the same rule, with
    no specificity (:where), so the surah-heading and Amiri (.aq) rules always override it. */
 :where(h1:not(.wd):not(.q):not(.aq)){padding-bottom:calc((1.085em + .415em - 1.3em) / 2)}
-.shd>h1{padding-bottom:calc((1.815em + .634em - 1.7em) / 2)}
 .shd>.cw.snav{margin-top:16px}
 /* shadowed rows above a translucent button: the gap covers the full shadow reach (y + blur), so it ends before the button.
    surah rows 14+34=48, cards, prev/next and the search box 10+30=40; the page gap is 18px */
@@ -526,7 +523,7 @@ html{overflow-x:clip}
 .vplay svg{width:34px;height:34px}.vplay::before,.vplay::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--ac)}.vplay::before{transform:scale(1.24);opacity:.35}.vplay::after{transform:scale(1.48);opacity:.16}
 .vbig .vbs{width:100%;margin-top:18px;gap:8px}.vbig .vb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 6px;border-radius:23px;font-size:14px;font-weight:600;background:rgba(255,255,255,.6);box-shadow:inset 0 1px 1px var(--kr),0 0 0 .5px var(--edge)}.dk .vbig .vb{background:rgba(255,255,255,.1)}.vbig .vb svg{color:var(--ac)}
 .pnb{color:var(--tx)}.pnb svg{color:var(--ac)}.pnb .pl{color:var(--tx)}
-.dk :is(.mcard .msr,.hch small){color:color-mix(in srgb,var(--mu) 70%,var(--tx))}
+.dk :is(.mcard .msr,.hch small,.sl .m,.snav .m,.dbody .m){color:color-mix(in srgb,var(--mu) 70%,var(--tx))}
 .cw.wnv{grid-template-areas:"p n";margin-top:4px}
 .rel{display:flex;flex-direction:column;gap:16px;align-items:center}.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:2px 18px;border-radius:26px;font-size:27px;box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 calc(6px + 6px*var(--lift,0)) calc(12px + 6px*var(--lift,0)) -10px var(--sh)}
@@ -539,9 +536,9 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .bd>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.bd>b{position:relative;font-weight:inherit}
 .bd .r2{fill:var(--rof);stroke:url(#rog) var(--ac);stroke-width:2.6}.bd .r3{fill:var(--rof);stroke:var(--ac);stroke-opacity:.6;stroke-width:1.3}
 .sl .row{min-height:69px;padding:8px 6px;gap:16px}.sl .rt{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}.sl .rt b{font-size:19px;font-weight:600}.sl .m{font-size:14px;font-weight:500}
-:is(.sl,.snav) .row>svg{color:var(--ac);flex:none}
-.shd{gap:0}.sht2{display:flex;align-items:center;gap:14px}.sht2 .bd{width:56px;height:56px;font-size:20px;color:var(--ac)}.sht2 h1{padding:0;font-size:32px;line-height:1.4}.sht2 .sub{font-size:15px}
-.snav .list.rs .row{min-height:92px}.snav .row .w{flex:1;max-width:none;--fs:44px;font-size:44px;line-height:1.5;container-type:inline-size}:is(.snav .row,.dcard) .qh{display:block;margin:calc(var(--a,0)*-.5em) 0 calc(var(--z,0)*-.5em)}.snav .row .m{font-size:14.5px;font-weight:500}
+:is(.sl,.snav) .row>svg{color:var(--ac);flex:none;transition:transform .2s ease-out}@media(hover:hover){html:not(.cm) :is(.sl,.snav) a.row:hover>svg{transform:translateX(-4px)}}
+.sht2{display:flex;align-items:center;gap:14px}.sht2 .bd{width:56px;height:56px;font-size:20px;color:var(--ac)}.sht2 h1{padding:0;font-size:32px;line-height:1.4}.sht2 .sub{font-size:15px}
+.snav .list.rs .row{min-height:92px}.snav .row .w{flex:1;max-width:none;--fs:44px;font-size:44px;line-height:1.5;container-type:inline-size}:is(.snav .row,.dcard) .qh{display:block;margin:calc(.18em - var(--a,0)*1em) 0 calc(var(--z,0)*-1em)}.dcard .dhead .qh{margin-top:calc(var(--a,0)*-1em - .02em)}.snav .row .m{font-size:14.5px;font-weight:500}
 .chs b,.dcount{font-weight:600;font-size:16px}.chs .bar{margin-top:12px}.chs .m{margin-top:10px}.bar{height:7px;border-radius:4px;background:color-mix(in srgb,var(--tx) 13%,transparent)}.bar i{border-radius:4px;background:var(--ac)}
 .chc{display:flex;flex-direction:column;gap:22px;padding:22px 18px 18px;border-radius:36px}
 .chg{display:flex;flex-direction:column;gap:20px}
@@ -555,7 +552,7 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .lg{justify-content:center;font-size:13.5px;color:var(--mu)}.lg .dy .i-lk{display:none}
 .cha{display:flex;flex-direction:column;gap:6px}.rsf{display:flex;flex-direction:column;gap:12px;text-align:center}.rsf>div:last-child{display:flex;gap:10px}.rsf .btn{flex:1;padding:0 12px}
 .dtop{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px 12px}.dtop h1{padding:0;line-height:1.5}.dtop h1 .m{font-size:16px;font-weight:500;margin-inline-start:6px}.dtop .bar{grid-column:1/-1}.dtop :is(.dcount,.qn){font-size:15px;font-weight:500;color:var(--mu)}
-.dcw{position:relative}.dcard{border-radius:30px;padding:16px 20px;min-height:84px;border:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2)),var(--g1);box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 calc(12px + 5px*var(--lift,0)) calc(24px + 6px*var(--lift,0)) calc(-14px + 4px*var(--lift,0)) var(--sh)}.dcard .dword{font-size:40px;--fs:40px;line-height:1.5;transform:none;color:var(--hw);container-type:inline-size;min-width:0}
+.dcw{position:relative}.dbtn:disabled{opacity:.78}.dcard{justify-content:center;border-radius:30px;padding:16px 20px;min-height:84px;border:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2)),var(--g1);box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 calc(12px + 5px*var(--lift,0)) calc(24px + 6px*var(--lift,0)) calc(-14px + 4px*var(--lift,0)) var(--sh)}.dcard .dword{font-size:40px;--fs:40px;line-height:1.5;transform:none;color:var(--hw);container-type:inline-size;min-width:0}
 .dcard .bdg{position:relative;width:40px;height:40px;border:0;border-radius:0;background:none;font-size:15px;font-weight:700}.dcard .bdg>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.dcard .bdg>b{position:relative}
 .bdg .r1{fill:url(#rog)}.bdg .r2{fill:var(--rof);stroke:url(#rog);stroke-width:2.6}.bdg .rk{fill:none;stroke:var(--btf);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .dcard .chev{border:0;width:28px}.dcard.open .chev{visibility:hidden}.dcard:not(.open)+.ply{display:none}.dcw>.ply{position:absolute;left:18px;top:20px;width:48px;height:48px}

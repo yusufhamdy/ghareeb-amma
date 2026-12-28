@@ -96,7 +96,7 @@ test("F1: every surah links to its neighbours and the boundaries are disabled", 
     const data = await page.evaluate((labels) => {
       const info = (el) => el ? {
         tag: el.tagName, href: el.getAttribute("data-r"), dis: el.getAttribute("aria-disabled"),
-        op: el.style.opacity, pe: el.style.pointerEvents, text: (el.textContent || "").trim(), svg: !!el.querySelector("svg"),
+        op: el.style.opacity, pe: el.style.pointerEvents, text: (el.getAttribute("aria-label") || el.textContent || "").trim(), svg: !!el.querySelector("svg"),
       } : null;
       const out = [];
       for (let i = 0; i < S.length; i++) {
