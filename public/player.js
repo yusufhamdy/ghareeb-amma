@@ -19,8 +19,13 @@
     ["mustafa-ismail", "Mustafa Ismail", "Mustafa Ismail"],
     ["tablawi", "Muhammad Al-Tablawi", "Al-Tablawi"],
     ["jibreel", "Muhammad Jibreel", "Muhammad Jibreel"],
+    ["dosari", "Yasser Al-Dosari", "Al-Dosari"],
+    ["shuraim", "Saud Al-Shuraim", "Al-Shuraim"],
     ["ayyub", "Muhammad Ayyub", "Muhammad Ayyub"],
-    ["hudhaify", "Ali Al-Hudhaify", "Al-Hudhaify"]
+    ["hudhaify", "Ali Al-Hudhaify", "Al-Hudhaify"],
+    ["shatri", "Abu Bakr Al-Shatri", "Al-Shatri"],
+    ["rifai", "Hani Al-Rifai", "Al-Rifai"],
+    ["hameed", "Ahmad bin Talib bin Humaid", "Bin Humaid"]
   ] : [
     ["minshawi", "\u0645\u062d\u0645\u062f \u0635\u062f\u064a\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a", "\u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a"],
     ["husary", "\u0645\u062d\u0645\u0648\u062f \u062e\u0644\u064a\u0644 \u0627\u0644\u062d\u0635\u0631\u064a", "\u0627\u0644\u062d\u0635\u0631\u064a"],
@@ -29,12 +34,25 @@
     ["mustafa-ismail", "\u0645\u0635\u0637\u0641\u0649 \u0625\u0633\u0645\u0627\u0639\u064a\u0644", "\u0645\u0635\u0637\u0641\u0649 \u0625\u0633\u0645\u0627\u0639\u064a\u0644"],
     ["tablawi", "\u0645\u062d\u0645\u062f \u0645\u062d\u0645\u0648\u062f \u0627\u0644\u0637\u0628\u0644\u0627\u0648\u064a", "\u0627\u0644\u0637\u0628\u0644\u0627\u0648\u064a"],
     ["jibreel", "\u0645\u062d\u0645\u062f \u062c\u0628\u0631\u064a\u0644", "\u0645\u062d\u0645\u062f \u062c\u0628\u0631\u064a\u0644"],
+    ["dosari", "\u064a\u0627\u0633\u0631 \u0627\u0644\u062f\u0648\u0633\u0631\u064a", "\u0627\u0644\u062f\u0648\u0633\u0631\u064a"],
+    ["shuraim", "\u0633\u0639\u0648\u062f \u0627\u0644\u0634\u0631\u064a\u0645", "\u0627\u0644\u0634\u0631\u064a\u0645"],
     ["ayyub", "\u0645\u062d\u0645\u062f \u0623\u064a\u0648\u0628", "\u0645\u062d\u0645\u062f \u0623\u064a\u0648\u0628"],
-    ["hudhaify", "\u0639\u0644\u064a \u0627\u0644\u062d\u0630\u064a\u0641\u064a", "\u0627\u0644\u062d\u0630\u064a\u0641\u064a"]
+    ["hudhaify", "\u0639\u0644\u064a \u0627\u0644\u062d\u0630\u064a\u0641\u064a", "\u0627\u0644\u062d\u0630\u064a\u0641\u064a"],
+    ["shatri", "\u0623\u0628\u0648 \u0628\u0643\u0631 \u0627\u0644\u0634\u0627\u0637\u0631\u064a", "\u0627\u0644\u0634\u0627\u0637\u0631\u064a"],
+    ["rifai", "\u0647\u0627\u0646\u064a \u0627\u0644\u0631\u0641\u0627\u0639\u064a", "\u0627\u0644\u0631\u0641\u0627\u0639\u064a"],
+    ["hameed", "\u0623\u062d\u0645\u062f \u0628\u0646 \u0637\u0627\u0644\u0628 \u0628\u0646 \u062d\u0645\u064a\u062f", "\u0627\u0628\u0646 \u062d\u0645\u064a\u062f"]
   ];
+  // Ayat the reciter joins to the next or the one before: the file runs from pause to pause, and the player names the range.
+  var JOINED = {
+    dosari: { "088015": [15, 16], "088016": [15, 16], "089019": [19, 20], "092014": [14, 15], "107007": [6, 7] },
+    shuraim: { "086002": [1, 3], "086003": [1, 3], "086007": [6, 7], "100001": [1, 2], "100002": [1, 2], "107007": [6, 7] },
+    shatri: { "107007": [6, 7] },
+    rifai: { "080028": [27, 28], "088015": [15, 16], "088016": [15, 16], "093002": [1, 2], "100004": [4, 5], "107007": [6, 7] },
+    hameed: { "088015": [15, 16], "088016": [15, 16] }
+  };
   var KEY = "gq-rec", SITE = EN ? "Ghareeb Al Quran" : "\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646";
-  var T = EN ? { LISTEN: "Listen to the ayah", PAUSE: "Pause", CLOSE: "Close", PICK: "Choose a reciter", EVERYWHERE: "Used across the whole site", SAMPLE: "Listen to ",
-    OFFLINE: "Check your internet connection, then try again." } : { LISTEN: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0622\u064a\u0629", PAUSE: "\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a", CLOSE: "\u0625\u063a\u0644\u0627\u0642", PICK: "\u0627\u062e\u062a\u0631 \u0627\u0644\u0642\u0627\u0631\u0626", EVERYWHERE: "\u064a\u064f\u0633\u062a\u062e\u062f\u0645 \u0641\u064a \u0627\u0644\u0645\u0648\u0642\u0639 \u0643\u0644\u0647", SAMPLE: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 ",
+  var T = EN ? { LISTEN: "Listen to the ayah", PAUSE: "Pause", CLOSE: "Close", PICK: "Choose a reciter", EVERYWHERE: "Used across the whole site", SAMPLE: "Listen to ", PAIR: "Ayat ", AND: " and ", AYAT: "Ayat ", TO: " to ",
+    OFFLINE: "Check your internet connection, then try again." } : { LISTEN: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0622\u064a\u0629", PAUSE: "\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a", CLOSE: "\u0625\u063a\u0644\u0627\u0642", PICK: "\u0627\u062e\u062a\u0631 \u0627\u0644\u0642\u0627\u0631\u0626", EVERYWHERE: "\u064a\u064f\u0633\u062a\u062e\u062f\u0645 \u0641\u064a \u0627\u0644\u0645\u0648\u0642\u0639 \u0643\u0644\u0647", SAMPLE: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 ", PAIR: "\u0627\u0644\u0622\u064a\u062a\u0627\u0646 ", AND: " \u0648", AYAT: "\u0627\u0644\u0622\u064a\u0627\u062a ", TO: " \u0625\u0644\u0649 ",
     OFFLINE: "\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u062a\u0635\u0627\u0644\u0643 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a \u062b\u0645 \u0623\u0639\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629." };
   var ICON = window.WordView.ICON;
   var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>';
@@ -98,9 +116,14 @@
     if (p && p.catch) p.catch(function (e) { if (e && e.name !== "AbortError") fail(); });
     session();
   }
+  // "Surah X \u00b7 Ayah 7", or the range the reciter joins
+  function heading(ids, title, rec) {
+    var j = (JOINED[rec[0]] || {})[ids[0]], dot = title.lastIndexOf(" \u00b7 ");
+    return j && dot > 0 ? title.slice(0, dot + 3) + (j[1] - j[0] === 1 ? T.PAIR + j[0] + T.AND : T.AYAT + j[0] + T.TO) + j[1] : title;
+  }
   function start(ids, title, rec, sample) {
     if (!audio) create();
-    now = { ids: ids, i: 0, title: title, rec: rec, sample: sample };
+    now = { ids: ids, i: 0, title: heading(ids, title, rec), rec: rec, sample: sample };
     load(true);
   }
   function stop() {

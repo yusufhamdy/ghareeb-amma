@@ -153,6 +153,8 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   "stop motion".
 - **Recitations.** `public/audio/<reciter>/<surah><ayah>.mp3` (three digits each, mono). `public/player.js` holds the
   list of reciters, the picker and the small player; the choice is kept on the device (`gq-rec`).
+  When a reciter joins an ayah to the one before or after it, its file holds the whole passage from pause to pause, and
+  `JOINED` in `player.js` gives the range the small player shows (owner decision: no ayah is cut in the middle of a breath).
 - **Home deck.** `public/deck.js`: word cards that change every 7 s, on a swipe or with a button. It waits while an ayah
   plays, while it is touched or focused, and when it is not seen.
 - **Card grids: a short row is centred.** In the grids of cards (a surah's words in the app and on the static surah

@@ -46,7 +46,8 @@ the handbook describe what is deployed now.
     light), the Companions, angels, Satan or the unseen (Paradise, Hell, sijjin, illiyyun...). No shape that reads as a
     cross. Such words use the watch-the-video card.
 12. Reciters, permanent rule: Never add السديس, العفاسي or العجمي. A reciter is shown only when every needed ayah exists
-    and has been checked (`shamsan` stays hidden until then). Recitations are served from this site only, never
+    and has been checked (`shamsan` stays hidden until then). An ayah the reciter joins to its neighbour is never cut: its
+    file holds the whole passage, from pause to pause (`JOINED` in `public/player.js`). Recitations are served from this site only, never
     hot-linked.
 
 13. English version (`/en/`): ayat and headwords stay in Arabic. Its texts are in `shared/english.js`; an English meaning
