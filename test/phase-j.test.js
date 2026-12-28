@@ -132,9 +132,12 @@ test("K4: every route blurs at most six surfaces, and the large cards still blur
       assert.ok(r.total <= 6, name + " has " + r.total + " blurred surfaces (max 6)");
       assert.ok(r.visible <= 6, name + " has " + r.visible + " visible blurred surfaces (max 6)");
     }
-    await goHash(page, "#/word/78-0", "#app .acts");
-    const card = await page.$eval("#app .wpb .g", (el) => getComputedStyle(el).backdropFilter);
-    assert.ok(card && card !== "none", "the meaning card still blurs");
+    await goHash(page, "#/quiz", "#app .card");
+    const card = await page.$eval("#app .card", (el) => getComputedStyle(el).backdropFilter);
+    assert.ok(card && card !== "none", "the quiz card still blurs");
+    await goHash(page, "#/word/87-0", "#app .sc");
+    const beside = await page.$$eval("#app .wpb .g", (els) => els.map((el) => getComputedStyle(el).backdropFilter));
+    assert.ok(beside.length && beside.every((f) => f === "none"), "no backdrop filter next to a playing drawing (it leaves streaks in Chromium)");
     const nav = await page.$eval("nav.g", (el) => getComputedStyle(el).backdropFilter);
     assert.ok(nav && nav !== "none", "the nav still blurs");
     await page.close();

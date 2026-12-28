@@ -41,13 +41,14 @@
     return loaded.then(function () { return document.fonts ? document.fonts.ready : null; });
   }
 
-  // from behind the meaning card's lower edge down to its own place, which is kept free from the start
+  // out from under the meaning card's lower edge down to its own place, which is kept free from the start; no part of it
+  // is ever drawn behind the card
   function unfold(sc) {
     var scn = sc.querySelector(".scn");
     if (!scn.animate) return Promise.resolve();
     var r = getComputedStyle(scn).borderTopLeftRadius, h = scn.offsetHeight;
     return scn.animate([
-      { clipPath: "inset(" + h * 0.75 + "px 6% 0 6% round " + r + ")", transform: "translateY(" + -h * 0.8 + "px)", opacity: 0 },
+      { clipPath: "inset(" + h * 0.8 + "px 6% 0 6% round " + r + ")", transform: "translateY(" + -(h * 0.8 + 10) + "px)", opacity: 0 },
       { opacity: 1, offset: 0.35 },
       { clipPath: "inset(0 0 0 0 round " + r + ")", transform: "none", opacity: 1 }
     ], { duration: 1000, easing: EASE }).finished.catch(function () {});

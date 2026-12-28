@@ -521,6 +521,10 @@ html{overflow-x:clip}
 .scn{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#E3EAE0}.sdk .scn{background:#0D1430}.scn>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 .scn video{opacity:0}.sc.on video{opacity:1}.sc.wait .scn{visibility:hidden}.sc .rp{transition:opacity .3s ease}.sc:is(.wait,.opening) .rp{opacity:0;pointer-events:none}
 .mlb{font-size:13.5px;font-weight:700;color:var(--ac)}.mn{font-size:20px;font-weight:600;line-height:1.6;margin-top:3px}.msr{font-size:13.5px;font-weight:500;color:var(--mu);margin-top:4px}
+/* next to a playing drawing Chromium can redraw a backdrop filter only in part and leave streaks in it. Behind these cards
+   is only the plain background, so they need none; the bar, which the drawing passes under, keeps the plain blur */
+.wpb .g{backdrop-filter:none;-webkit-backdrop-filter:none}
+body:has(.sc) nav.g{backdrop-filter:blur(var(--bl)) saturate(var(--sat,160%))!important}
 .mcard{position:relative;z-index:1;border-radius:var(--r,30px);padding:15px 20px 17px}
 .rp{position:absolute;inset-inline-end:12px;bottom:12px;width:36px;height:36px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#17513D;background:rgba(255,255,255,.72);box-shadow:inset 0 1px 1px #fff,0 4px 10px -4px rgba(0,0,0,.35)}.rp::before{content:"";position:absolute;inset:-4px}.still .rp{display:none}
 .vrow{display:flex;justify-content:space-between;align-items:center;border-radius:var(--r,28px);padding:9px 20px;font-size:16px}.vrow>span{display:flex;margin-inline-end:-12px}.vri{width:44px;height:44px;display:grid;place-items:center;color:var(--ac)}

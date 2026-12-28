@@ -126,12 +126,12 @@
   }
   function videoRow(links) {
     if (!links.length) return "";
-    return '<div class="g vrow" data-gl="26"><b>' + T.WATCH + "</b><span>" + links.map(function (l) { return link(l, "vri"); }).join("") + "</span></div>";
+    return '<div class="g vrow"><b>' + T.WATCH + "</b><span>" + links.map(function (l) { return link(l, "vri"); }).join("") + "</span></div>";
   }
   function videoCard(links) {
     if (!links.length) return "";
     var first = links.filter(function (l) { return l.k === "yt"; })[0] || links[0];
-    return '<div class="g vbig" data-gl="30,80"><a class="vplay" href="' + esc(first.url) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + ICON.play +
+    return '<div class="g vbig"><a class="vplay" href="' + esc(first.url) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + ICON.play +
       "</a><b>" + T.WATCH_CARD + '</b><div class="vbs" data-n="' + links.length + '">' + links.map(function (l) { return link(l, "vb", true); }).join("") + "</div></div>";
   }
   function meaningText(o) {
@@ -139,7 +139,7 @@
   }
   function meaning(o) {
     var c = Object.prototype.hasOwnProperty.call(CLIPS, o.slug) ? CLIPS[o.slug] : null;
-    var card = '<div class="g mcard" data-gl="28">' + meaningText(o) + "</div>";
+    var card = '<div class="g mcard">' + meaningText(o) + "</div>";
     if (!c) return card;
     var src = "/clips/" + (c.f || o.slug);
     return card + '<div class="sc' + (c.dark ? " sdk" : "") + '" data-clip="' + src + '.mp4"><div class="scn"><img src="' + src + '.webp" alt="" width="720" height="814" decoding="async"></div><button type="button" class="rp" aria-label="' + T.REPLAY + '">' + ICON.replay + "</button></div>";
