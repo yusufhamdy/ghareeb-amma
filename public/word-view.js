@@ -205,7 +205,7 @@
     // what differs from place to place is in the page once for each: show() switches between them
     var each = function (html) { return list.map(function (p, i) { return html(p, list.length < 2 ? "" : ' data-at="' + p.key + '"' + (i ? " hidden" : "")); }).join(""); };
     return '<div class="wp"><div class="wpa"><div class="wpt">' + each(function (p, at) {
-      return '<a class="bk g" data-gl="16" ' + p.surahAttr + at + ">" + ICON.back + esc(p.surah) + T.DOT + T.AYAH + esc(p.label) + "</a>";
+      return '<a class="bk g" data-gl="16" ' + (o.back ? o.back.attr : p.surahAttr) + at + ">" + ICON.back + (o.back ? "<span><b>" + esc(o.back.label) + "</b><span>" + T.DOT : "") + esc(p.surah) + T.DOT + T.AYAH + esc(p.label) + (o.back ? "</span></span>" : "") + "</a>";
     }) + reciter(false, "rcs") + '</div><h1 class="wd q">' + o.title + '</h1><div class="wpy">' + each(function (p, at) { return '<div class="ay q"' + at + ">" + p.ayah + "</div>"; }) + play(o) + "</div>" +
       (recited(o) ? '<div class="wpl"><button type="button" class="btn"' + playData(o) + ">" + ICON.play + T.LISTEN + "</button>" + reciter(true, "g") + "</div>" : "") + "</div>" +
       '<div class="wpb">' + meaning(o) + (drawn ? videoRow(links) : videoCard(links)) + "</div></div>";

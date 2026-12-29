@@ -175,6 +175,16 @@ test("D3: day cards - one-word open, three collapsed, tap opens, counter, comple
     assert.equal(await isOpen(page, 1), true, "card 1 open too (two open together)");
     assert.equal(await kOf(page), "2", "counter counts distinct opened cards");
 
+    // The explanation button of an open card opens the word page; its back button returns to the day as it was.
+    const link = page.locator("#dw .dwl");
+    assert.deepEqual([await link.nth(0).isVisible(), await link.nth(2).isVisible()], [true, false], "only an open card shows the explanation button");
+    await link.nth(1).click();
+    await page.waitForSelector(".wp .bk[data-back]", { timeout: 20000 });
+    await page.locator(".wp .bk[data-back]:not([hidden])").click();
+    await page.waitForSelector("#dw .dcard", { timeout: 20000 });
+    assert.equal(await page.evaluate(() => location.hash), "#/day/1", "back to the same day");
+    assert.deepEqual([await isOpen(page, 0), await isOpen(page, 1), await isOpen(page, 2)], [true, true, false], "the open cards are still open");
+
     // Closing keeps the count (a word counts once opened).
     await page.locator("#dw .dcard").nth(0).click();
     assert.equal(await isOpen(page, 0), false, "tapping again closes the card");
