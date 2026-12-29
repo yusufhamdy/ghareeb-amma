@@ -120,6 +120,25 @@ test("choosing a reciter closes the list; the arrow keys only move the choice", 
   assert.notEqual(await page.evaluate(() => localStorage.getItem("gq-rec")), "husary");
 });
 
+test("a card held far away stays near the pile, and the one under it is whole", async (t) => {
+  const open = await setup(t);
+  if (!open) return;
+  const page = await open(), at = await page.locator(TOP).boundingBox(), y = at.y + 90;
+  await page.mouse.move(at.x + 20, y);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 200, y, { steps: 4 });
+  await page.mouse.move(at.x + 1500, y, { steps: 4 });
+  const held = await page.evaluate(() => {
+    const [top, next] = document.querySelectorAll(".cd"), r = next.getBoundingClientRect(), way = new DOMMatrix(top.style.transform).e / top.offsetWidth;
+    next.inert = false;
+    const shows = (x, y) => next.contains(document.elementFromPoint(x, y));
+    return { way, corners: [shows(r.left + 40, r.top + 20), shows(r.left + 40, r.bottom - 20), shows(r.left + 8, r.top + r.height / 2)] };
+  });
+  await page.mouse.up();
+  assert.ok(held.way > 0.6 && held.way < 0.85, "it resists after half its width: " + held.way);
+  assert.deepEqual(held.corners, [true, true, true]);
+});
+
 test("a card goes round without a stop, and nothing slow happens on the way", async (t) => {
   const open = await setup(t);
   if (!open) return;
@@ -139,14 +158,14 @@ test("a card goes round without a stop, and nothing slow happens on the way", as
       run.forEach((f) => f(now));
       out.push(Math.abs(new DOMMatrix(top.style.transform).e) / top.offsetWidth);
       if (top.innerHTML !== word) changed++;
-      document.querySelectorAll(".cdw,.cd").forEach((x) => cuts.add(getComputedStyle(x).clipPath.split("(")[0]));
+      document.querySelectorAll(".cdw,.cd").forEach((x) => cuts.add(getComputedStyle(x).clipPath));
     }
-    return { out, changed, cuts: [...cuts].sort(), glass: [...document.querySelectorAll(".cd")].map((x) => getComputedStyle(x).backdropFilter) };
+    return { out, changed, cuts: [...cuts].filter((x) => x.startsWith("path")).length, glass: [...document.querySelectorAll(".cd")].map((x) => getComputedStyle(x).backdropFilter) };
   });
   const far = Math.max(...seen.out);
   assert.ok(far > 1, "clear of the pile before it passes behind it");
   assert.ok(seen.out.filter((x) => x > 0.97 * far).length < 13, "it does not stop at the far end");
-  assert.deepEqual(seen.cuts, ["inset", "none"], "any other outline is drawn again on every frame");
+  assert.equal(seen.cuts, 1, "an outline that changes is drawn again on every frame");
   assert.equal(seen.changed, 0, "the new word waits until the card has landed");
   assert.deepEqual(seen.glass, ["none", "none", "none"], "the glass under the pile stays still");
 });
