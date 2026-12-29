@@ -174,6 +174,8 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   rules sit at the end of the `<style>` block in `public/index.html`, one width range each (to 600px, 601-1023px, from
   1024px), and name each grid's column count and gap: change them together with those grids. Search results are a
   single column, so they are always full rows.
+- **Challenge card on home**: `dayCell()` draws a day for it and for the challenge page: an open day is a link, a locked one
+  shows its opening time. The title and the rest of the card (`.hco`) open the challenge page; `test/home-challenge.test.js`.
 - **Settings panel**: `sheet()` draws it on opening; after that `sheetSync()` updates the controls in place so they animate.
   `liquidDrag()` is the one drag behind the bottom nav and the appearance row. The glass slider is a transparent native
   range over a drawn one (`gsShow()`).

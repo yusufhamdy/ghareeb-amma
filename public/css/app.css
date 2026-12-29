@@ -343,7 +343,11 @@ html,body{overflow-x:clip}
 .cd .wd{--fs:calc(86px*var(--k,1));--fw:78cqw}.cd .q2{--fs2:calc(52px*var(--k,1));--fmin:34px}.cd .ay{--ay:26px;font-size:calc(var(--ay)*var(--k,1));line-height:1.8;text-align:center}
 .cda{display:flex;gap:10px;width:100%;align-items:center}.cda .btn{flex:1}
 .box{border-radius:32px;padding:20px 18px 18px;display:flex;flex-direction:column;gap:18px}
-.ros{display:grid;grid-template-columns:repeat(10,1fr);row-gap:9px;justify-items:center}.ros svg{width:28px;height:28px;display:block;overflow:visible}
+.hcl{color:inherit;text-decoration:none}.hch small{flex:none}.hcl svg{display:inline-block;vertical-align:-.08em;margin-inline-start:4px;width:.8em;height:.8em;fill:none;stroke:var(--ac);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:translate .25s cubic-bezier(.22,1,.36,1)}[dir=ltr] .hcl svg{scale:-1 1}
+.hco{position:absolute;inset:0;border-radius:inherit;-webkit-tap-highlight-color:transparent}.box>.btn,.ros{position:relative;z-index:1}.ros{pointer-events:none}
+.rd{pointer-events:auto;display:grid;place-items:center;width:100%;padding:4.5px 0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.rd svg{transition:scale .25s cubic-bezier(.22,1,.36,1)}.rd use{transition:stroke-opacity .2s}.rd:focus-visible{outline:2px solid var(--ac);outline-offset:-1px;border-radius:12px}
+@media(hover:hover){.hmc:has(.hcl:hover,.hco:hover) .hcl svg{translate:-3px 0}[dir=ltr] .hmc:has(.hcl:hover,.hco:hover) .hcl svg{translate:3px 0}.rd:not(.lk):hover svg{scale:1.14}.rd:not(.lk):hover .r3{stroke-opacity:1}}.rd:not(.lk):active svg{scale:.92}
+.ros{display:grid;grid-template-columns:repeat(10,1fr)}.ros svg{width:28px;height:28px;display:block;overflow:visible}
 .ros .r1{fill:url(#rog)}.ros .r2{fill:var(--rof);stroke:url(#rog);stroke-width:2.6}.ros .r3{fill:var(--rof);stroke:var(--ac);stroke-opacity:.6;stroke-width:1.7}.ros .r4{fill:none;stroke:var(--mu);stroke-opacity:.45;stroke-width:1.5}
 .ros text{fill:var(--ac);font:700 16px 'IBM Plex Sans Arabic',sans-serif}.ros .n3{font-size:15px;font-weight:600}.ros .n4{font-size:15px;font-weight:500;fill:var(--mu)}.ros .rk{fill:none;stroke:var(--btf);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 :root{--rof:rgba(255,255,255,.75)}.dk{--rof:rgba(255,255,255,.1)}
@@ -497,8 +501,8 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .tg.on i:after{transform:translateX(calc(var(--dir)*-22px))}body:not(.cm) .tg:active i:after{width:31px}body:not(.cm) .tg.on:active i:after{transform:translateX(calc(var(--dir)*-17px))}
 @media(max-width:600px){#sh .p:has(.psw){--rw:54px;left:8px;right:8px;bottom:8px;gap:13px;padding:14px 14px calc(8px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:360px){.psw i{width:42px;height:42px}.tgs{padding-inline:0}.tg{font-size:14px;gap:8px}}
-.cm :is(.segi *,.gm,.gm i,.psw i,.tg i,.tg i::before){animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){.segi *,.gm,.gm i,.psw i,.tg i,.tg i::before{animation:none!important;transition:none!important}}
+.cm :is(.hcl svg,.rd svg,.segi *,.gm,.gm i,.psw i,.tg i,.tg i::before){animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.hcl svg,.rd svg,.segi *,.gm,.gm i,.psw i,.tg i,.tg i::before{animation:none!important;transition:none!important}}
 @media(max-width:600px){.snav>.list.g.rs{padding:6px 20px;border-radius:36px;gap:0;background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2));backdrop-filter:blur(var(--bl)) saturate(160%);-webkit-backdrop-filter:blur(17px) saturate(160%);box-shadow:0 22px 40px -22px var(--sh),0 3px 10px -4px var(--sh),var(--glow)}.snav>.list.g.rs::before,.snav>.list.g.rs::after{display:block}.snav>.list.rs .row{padding:10px 2px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}.snav>.list.rs .row+.row{border-top:1px solid var(--ln)}.snav>.list.rs a.row:hover{transform:none}}
 @media(max-width:1023px){.chg.g{background:none;box-shadow:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.chg.g::before,.chg.g::after{display:none}}
 @media(max-width:360px){.dy{width:44px;height:44px}:root{--gut:16px}.vbig .vb{font-size:13px;gap:4px}}
@@ -581,7 +585,7 @@ header>.lng:last-child{margin-inline-end:0}#app header>.lng{margin-inline-end:58
 [dir=ltr] :is(.row .w,.dword){text-align:left}
 [dir=ltr] :is(.dkn,.pickr b,.setr .rcn){white-space:nowrap}
 @media(max-width:480px){[dir=ltr] :is(.pickr b,.setr .rcn){font-size:15px}[dir=ltr] .hmd h2{font-size:19px}}
-@media(min-width:1024px){[dir=ltr] .hch h2{max-width:165px;line-height:1.3}[dir=ltr] .snav>.list.rs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:430px){[dir=ltr] .hch h2{font-size:18px;white-space:nowrap}}@media(min-width:1024px){[dir=ltr] .hch h2{max-width:165px;line-height:1.3}[dir=ltr] .snav>.list.rs{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1024px) and (max-width:1199px){.snav>.list.rs{grid-template-columns:repeat(3,1fr)}[dir=ltr] .snav>.list.rs{grid-template-columns:repeat(2,1fr)}}
 [dir=ltr] :is(.mn,.dmn,.opt,.row .t>div){unicode-bidi:plaintext}
 .para{font-size:17px;line-height:1.95;margin:0 0 14px}
