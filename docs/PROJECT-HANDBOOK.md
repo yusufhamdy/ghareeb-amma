@@ -174,6 +174,9 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   rules sit at the end of the `<style>` block in `public/index.html`, one width range each (to 600px, 601-1023px, from
   1024px), and name each grid's column count and gap: change them together with those grids. Search results are a
   single column, so they are always full rows.
+- **Home search.** Hints (empty box) and results open in a panel under the box (`homeSearch` in `public/index.html`);
+  the page behind it does not change. It finds a word with or without diacritics, a word of a meaning, and a surah by
+  its name with or without its article. The panel ends above the phone's keyboard and the bottom bar.
 - Static SEO pages (`public/word/*.html`, `public/surah/`, legal pages) are plain HTML. The sitemap has 106 URLs: home,
   73 word pages, 28 surah pages and 4 legal pages.
 - **Crawlable links.** Search engines ignore everything after `#`, so the app's surah and word links carry the static

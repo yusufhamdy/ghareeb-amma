@@ -115,45 +115,24 @@ function firstWord() {
   return entries[0].words[0];
 }
 
-test("B2: results are one centered card column and the whole row is the hover target", { timeout: 120000 }, async (t) => {
+test("B2: results are one column as wide as the search box and the whole row is the hover target", { timeout: 120000 }, async (t) => {
   const env = await setup(t);
   if (!env) return;
   try {
     const page = await env.page(1440, 900);
     await page.fill("#q", firstWord());
-    await page.waitForSelector("#res .list.rs .row", { timeout: 20000 });
-
+    await page.waitForSelector("#res .row", { timeout: 20000 });
     const info = await page.evaluate(() => {
-      const box = document.querySelector("#res .list.rs");
-      const row = box.querySelector(".row");
-      const cb = getComputedStyle(box), cr = getComputedStyle(row);
-      const rb = row.getBoundingClientRect(), bb = box.getBoundingClientRect();
-      return {
-        cols: cb.gridTemplateColumns.trim().split(/\s+/).length,
-        maxW: parseFloat(cb.maxWidth),
-        boxW: bb.width,
-        centered: Math.abs((bb.left + bb.width / 2) - (window.innerWidth / 2)) < 2,
-        border: cr.borderTopWidth,
-        radius: parseFloat(cr.borderTopLeftRadius),
-        bg: cr.backgroundImage,
-        // the row is both the hover target and the painted card: one element
-        rowIsCard: cr.borderTopWidth === "1px" && parseFloat(cr.borderTopLeftRadius) >= 22 && rb.height >= 76,
-      };
+      const rect = (s) => document.querySelector(s).getBoundingClientRect(), box = rect("#app .sb"), panel = rect("#res"), row = rect("#res .row");
+      return { edges: [panel.left - box.left, panel.right - box.right], inside: [row.left - panel.left, panel.right - row.right], h: row.height };
     });
-    assert.equal(info.cols, 1, "search results use one column at 1440px");
-    assert.ok(info.maxW <= 720, "results column is capped at 720px");
-    assert.ok(info.centered, "results column is centered");
-    assert.equal(info.border, "1px", "each result is its own bordered card");
-    assert.ok(info.radius >= 22, "result card has the card radius");
-    assert.ok(info.bg.includes("gradient"), "result card paints a card surface, not a shared list");
-    assert.ok(info.rowIsCard, "the hover target is the whole card (bounding box == card)");
-
-    // hovering applies to the whole card row
-    const before = await page.$eval("#res .list.rs .row", (e) => getComputedStyle(e).transform);
-    await page.hover("#res .list.rs .row");
-    await transitionsDone(page, "#res .list.rs .row");
-    const after = await page.$eval("#res .list.rs .row", (e) => getComputedStyle(e).transform);
-    assert.notEqual(before, after, "hovering the row transforms the whole card");
+    assert.ok(info.edges.every((d) => Math.abs(d) < 1), "the panel has the box's edges: " + info.edges);
+    assert.ok(info.inside.every((d) => d >= 0 && d <= 20), "a row fills the panel: " + info.inside);
+    assert.ok(info.h >= 64, "a comfortable target");
+    const bg = () => page.$eval("#res .row", (e) => getComputedStyle(e).backgroundColor), before = await bg();
+    await page.hover("#res .row");
+    await transitionsDone(page, "#res .row");
+    assert.notEqual(before, await bg(), "hovering lights the whole row");
   } finally { await env.close(); }
 });
 

@@ -137,26 +137,15 @@ test("phase N: the home rows and the word page's action buttons are balanced and
       await ctx.close();
     }
 
-    // --- collapse safety -------------------------------------------------
+    // --- searching does not move the page ---------------------------------
     for (const width of [390, 1440]) {
       const { ctx, page } = await open(browser, base, THEMES[0], width);
       const rest = await measure(page, BLOCKS);
-      const reachable = () => page.evaluate(() => [...document.querySelectorAll("#app .hmd :is(a,button), #app .hmc :is(a,button), #app .strip a")]
-        .filter((b) => { b.focus(); const on = document.activeElement === b; b.blur(); return on; }).length);
-      assert.ok(await reachable() >= 4, width + ": the controls take focus at rest");
-
       await page.fill("#q", "\u0627");
-      await page.waitForFunction(() => document.body.classList.contains("searching"), null, { timeout: 10000 });
-      await page.waitForFunction(() => [".hmd", ".hmc", ".strip"].every((s) => document.querySelector("#app " + s).getBoundingClientRect().height <= 1), null, { timeout: 10000 });
-      assert.strictEqual(await reachable(), 0, width + ": a hidden control must not take focus");
-
-      await page.fill("#q", "");
-      await page.waitForFunction(() => !document.body.classList.contains("searching"), null, { timeout: 10000 });
-      await page.evaluate(() => scrollTo(0, 0));
-      await layoutStable(page, "#app");
-      (await measure(page, BLOCKS)).forEach((back, i) => {
-        const diffs = ["x", "right", "y", "w", "h"].map((k) => Math.abs(back[k] - rest[i][k]));
-        assert.ok(Math.max(...diffs) <= 0.5, width + ": " + BLOCKS[i] + " did not return to its resting rect (" + JSON.stringify(diffs) + ")");
+      await page.waitForSelector("#res .row", { timeout: 10000 });
+      (await measure(page, BLOCKS)).forEach((now, i) => {
+        const diffs = ["x", "right", "y", "w", "h"].map((k) => Math.abs(now[k] - rest[i][k]));
+        assert.ok(Math.max(...diffs) <= 0.5, width + ": " + BLOCKS[i] + " moved while searching (" + JSON.stringify(diffs) + ")");
       });
       await ctx.close();
     }

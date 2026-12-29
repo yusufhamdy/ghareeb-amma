@@ -216,7 +216,7 @@ timingTest("K4: at 4x CPU no navigation over 200ms, TBT under 300ms, and a clean
   } finally { await e.close(); }
 });
 
-test("K4b: searching hides the deck, the challenge and the strip; button shadows are never cut", { timeout: 120000 }, async (t) => {
+test("K4b: searching leaves the deck, the challenge and the strip in place; button shadows are never cut", { timeout: 120000 }, async (t) => {
   const e = await envOrSkip(t);
   if (!e) return;
   try {
@@ -225,10 +225,10 @@ test("K4b: searching hides the deck, the challenge and the strip; button shadows
     assert.deepStrictEqual(await shown(), [".hmd", ".hmc", ".strip"], "all three show at rest");
     await page.fill("#q", "\u0627");
     await page.waitForSelector("#res .row", { timeout: 5000 });
-    assert.deepStrictEqual(await shown(), [], "none shows while searching");
+    assert.deepStrictEqual(await shown(), [".hmd", ".hmc", ".strip"], "all three stay while searching");
     await page.fill("#q", "");
     await page.waitForTimeout(80);
-    assert.deepStrictEqual(await shown(), [".hmd", ".hmc", ".strip"], "all three return once the search clears");
+    assert.deepStrictEqual(await shown(), [".hmd", ".hmc", ".strip"], "and once the search clears");
 
     await goHash(page, "#/word/78-0", "#app .acts");
     assert.strictEqual(await page.$eval("#app .acts", (el) => getComputedStyle(el).overflow), "visible", "the action row does not clip");
@@ -272,14 +272,14 @@ timingTest("K4c: a burst of typing is coalesced into one result rebuild instead 
       }
     }, ["\u0627", "\u0644", "\u0644", "\u0647", "\u0645", "\u0627"]);
     // Feedback stays instant even though the list render is deferred.
-    assert.ok(await page.evaluate(() => document.body.classList.contains("searching")), "the collapse reacts on the first key");
+    assert.ok(await page.evaluate(() => document.body.classList.contains("searching")), "the search reacts on the first key");
     // Only the trailing keystroke should have rebuilt the list.
     const writes = await page.evaluate(() => window.__RESW);
     assert.ok(writes <= 2, "six keys caused " + writes + " result rebuilds (max 2)");
     // And the results do arrive once typing pauses.
     await page.fill("#q", "");
     await page.fill("#q", "\u0627");
-    await page.waitForSelector("#res .list.rs .row", { timeout: 5000 });
+    await page.waitForSelector("#res .row", { timeout: 5000 });
     const rows = await page.evaluate(() => document.querySelectorAll("#res .row").length);
     assert.ok(rows > 0, "the results still render after a pause (got " + rows + " rows)");
     await page.close();

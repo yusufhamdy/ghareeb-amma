@@ -2,9 +2,9 @@
 /*
  * home-search.test.js - the home search state must not leak across routes.
  *
- * The home page shows a deck of words, the challenge and a tagline. While the
- * search box has text a `searching` class is set on <body>, which hides them. This test drives the
- * real app in Chromium and proves that every way back home restores them:
+ * Hints and results open in a panel under the search box (`searching` on <body> says it is open); the deck, the
+ * challenge and the tagline stay where they are. This test drives the real app in Chromium and proves that the page
+ * never moves, and that every way back home closes the panel and empties the box:
  *
  *   - clearing the box, pressing Escape;
  *   - the bottom home tab, the site logo link, the browser Back button;
@@ -25,6 +25,7 @@ const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
+const { layoutStable } = require("../scripts/ci/settle.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
@@ -117,14 +118,15 @@ async function waitShown(page, sel, label) {
     throw new Error("expected " + sel + " to be visible (" + label + ")");
   }
 }
-async function waitHidden(page, sel, label) {
-  try {
-    await page.waitForFunction(
-      (s) => { const e = document.querySelector(s); if (!e) return false; const c = getComputedStyle(e); return c.visibility === "hidden" || e.getBoundingClientRect().height <= 1; },
-      sel, { timeout: 10000 });
-  } catch (e) {
-    throw new Error("expected " + sel + " to be hidden while searching (" + label + ")");
-  }
+// The panel is open under the box, as wide as it, and nothing behind it has gone.
+async function assertPanel(page, label) {
+  for (const sel of ["#app .hmd", "#app .hmc", "#app .strip"]) await waitShown(page, sel, label);
+  const at = await page.evaluate(() => {
+    const p = document.getElementById("res").getBoundingClientRect(), b = document.querySelector("#app .sb").getBoundingClientRect();
+    return { below: p.top - b.bottom, left: p.left - b.left, right: p.right - b.right, past: p.bottom - innerHeight };
+  });
+  assert.ok(at.below > 0 && at.below < 16 && Math.abs(at.left) < 1 && Math.abs(at.right) < 1, label + ": under the box " + JSON.stringify(at));
+  assert.ok(at.past <= 0, label + ": the panel ends inside the window");
 }
 
 const onHome = (page) => page.waitForFunction(() => location.hash === "" || location.hash === "#/", null, { timeout: 10000 });
@@ -141,6 +143,7 @@ async function assertHome(page, label) {
   await waitShown(page, "#nv", label);
   const s = await probe(page);
   assert.equal(s.searching, false, label + ": the searching state is cleared after returning home");
+  assert.equal(await page.$eval("#res", (e) => e.childElementCount), 0, label + ": the panel is closed");
   assert.equal(s.box, "", label + ": the search box is empty on home");
   assert.ok(shown(s.deck), label + ": the deck is visible again");
   assert.ok(shown(s.challenge), label + ": the challenge is visible again");
@@ -164,7 +167,7 @@ async function typeNone(page) {
     q.value = "qqqqzzzz";
     q.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  await page.waitForSelector("#res .card", { timeout: 10000 });
+  await page.waitForSelector("#res .sht a", { timeout: 10000 });
 }
 
 async function openWordFromResults(page, tap) {
@@ -187,11 +190,9 @@ test("home search: the deck, the challenge and the tagline come back on every re
     // 0) resting home is intact
     await assertHome(page, "initial home");
 
-    // the search genuinely hides them while it is active (unchanged intent)
+    // the panel opens over the page
     await typeWord(page);
-    await waitHidden(page, "#app .hmd", "search with results");
-    await waitHidden(page, "#app .hmc", "search with results");
-    await waitHidden(page, "#app .strip", "search with results");
+    await assertPanel(page, "search with results");
     const busy = await probe(page);
     assert.equal(busy.searching, true, "searching is on while the box has a query");
 
@@ -239,8 +240,7 @@ test("home search: the deck, the challenge and the tagline come back on every re
 
     // 7) a search with no results, then away and back
     await typeNone(page);
-    await waitHidden(page, "#app .hmd", "search with no results");
-    await waitHidden(page, "#app .hmc", "search with no results");
+    await assertPanel(page, "search with no results");
     await page.click('#nv a[href="#/surahs"]');
     await page.waitForFunction(() => location.hash === "#/surahs", null, { timeout: 10000 });
     await page.click('#nv a[href="#/"]');
@@ -283,8 +283,7 @@ test("home search: restored by day and night and on mobile", { timeout: 180000 }
       const { context, page, errors } = await boot(browser, srv.base, c);
       await assertHome(page, c.label + " initial");
       await typeWord(page);
-      await waitHidden(page, "#app .hmd", c.label);
-      await waitHidden(page, "#app .hmc", c.label);
+      await assertPanel(page, c.label);
       await openWordFromResults(page, false);
       await page.click('#nv a[href="#/"]');
       await assertHome(page, c.label + " after search");
@@ -302,8 +301,7 @@ test("home search: restored by day and night and on mobile", { timeout: 180000 }
     assert.equal(await page.evaluate(() => matchMedia("(hover: none) and (pointer: coarse)").matches), true, "the mobile harness is a touch device");
     await assertHome(page, "mobile initial");
     await typeWord(page);
-    await waitHidden(page, "#app .hmd", "mobile search");
-    await waitHidden(page, "#app .hmc", "mobile search");
+    await assertPanel(page, "mobile search");
     await openWordFromResults(page, true);
     await page.tap('#nv a[href="#/"]');
     await assertHome(page, "mobile bottom home tab");
@@ -320,6 +318,55 @@ test("home search: restored by day and night and on mobile", { timeout: 180000 }
     await assertHome(page, "mobile Back button");
 
     assert.deepEqual(errors, [], "mobile: no page errors");
+    await context.close();
+  } finally { await browser.close(); await srv.close(); }
+});
+
+// ---------------------------------------------------------------------------
+// What the search says, finds and does with the keyboard.
+// ---------------------------------------------------------------------------
+test("home search: hints before typing, surah names, the keyboard, and closing", { timeout: 120000 }, async (t) => {
+  const browser = await launchBrowser(t);
+  if (!browser) return;
+  const srv = await serve(PUBLIC);
+  try {
+    const { context, page, errors } = await boot(browser, srv.base, { viewport: DESKTOP, set: GLASS });
+    const open = () => page.evaluate(() => document.body.classList.contains("searching"));
+    const spot = () => page.$eval("#app .hmd", (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height]; });
+    await layoutStable(page, "#app .hmd"); // the page has finished coming in
+    const rest = await spot(), still = (now) => now.every((v, i) => Math.abs(v - rest[i]) < 2);
+    await page.click("#q");
+    await page.waitForSelector("#res [data-sg]");
+    assert.ok(still(await spot()), "the page does not move: " + rest + " / " + (await spot()));
+    await page.click("#res [data-sg]");
+    await page.waitForSelector("#res a.row");
+    assert.ok(still(await spot()), "nor with results");
+    await page.click(".sbx");
+    await page.waitForSelector("#res [data-sg]");
+    assert.equal(await page.inputValue("#q"), "");
+
+    // every surah by its name: as it is, without the article, and after the word "surah"
+    const lost = await page.evaluate((surah) => S.filter((s) => {
+      const bare = s.name.replace(/^\u0627\u0644/, "");
+      return ![s.name, bare, surah + " " + s.name].every((q) => surahsFor(q).includes(s));
+    }).map((s) => s.num), "\u0633\u0648\u0631\u0629");
+    assert.deepEqual(lost, []);
+    // every word with and without its diacritics
+    assert.deepEqual(await page.evaluate(() => W.filter((w) => !rank(w.word).includes(w) || !rank(QText.searchNorm(w.word)).includes(w)).map((w) => w.id)), []);
+
+    await page.fill("#q", await page.evaluate(() => S[0].name));
+    await page.waitForSelector("#res a.srs");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await page.evaluate(() => document.activeElement.classList.contains("srs")), true, "down goes to the first result");
+    await page.keyboard.press("ArrowUp");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "q");
+    await page.mouse.click(5, 500);
+    assert.equal(await open(), false, "a click outside closes it");
+    await page.click("#q");
+    await page.waitForSelector("#res a.srs");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => location.hash.indexOf("#/surah/") === 0);
+    assert.deepEqual(errors, []);
     await context.close();
   } finally { await browser.close(); await srv.close(); }
 });

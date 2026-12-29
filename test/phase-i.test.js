@@ -120,7 +120,7 @@ function sweepInPage(skipArr) {
     return JSON.stringify({
       s: localStorage.getItem("gq-set"),
       hc: document.documentElement.className,
-      bc: document.body.className,
+      bc: document.body.className.replace(/\s*\bsearching\b/, ""), // the search panel opened or closed: not a setting
       iv: document.documentElement.getAttribute("style") || "",
       tc: (document.querySelector('meta[name="theme-color"]') || {}).content || "",
     });
@@ -237,7 +237,7 @@ test("I2: the day progress text never changes the theme (night/day, 400/1440)", 
       const snap = () => page.evaluate(() => ({
         s: localStorage.getItem("gq-set"),
         hc: document.documentElement.className,
-        bc: document.body.className,
+        bc: document.body.className.replace(/\s*\bsearching\b/, ""), // the search panel opened or closed: not a setting
         iv: document.documentElement.getAttribute("style") || "",
         tx: (document.documentElement.style.getPropertyValue("--tx") || "").trim().toUpperCase(),
       }));

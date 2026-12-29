@@ -198,7 +198,7 @@
 
   function busy() {
     return paused || D.moving || D.drag || D.hover || !D.seen || document.hidden || D.still() || (window.GQPlayer && window.GQPlayer.playing()) || D.el.contains(document.activeElement) ||
-      !!document.querySelector("dialog[open],#sh.open");
+      !!document.querySelector("dialog[open],#sh.open,.searching");
   }
   function tick() {
     if (!D) return;
