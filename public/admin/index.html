@@ -7,136 +7,18 @@
 <title>لوحة التحكم | غريب القرآن</title>
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/admin/admin.css">
 <link rel="stylesheet" href="/qcf.css">
 <link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/theme-boot.js"></script>
 <script src="/qfont.js"></script>
-<style>
-/* native controls and the drop-down's popup follow the page's light or dark (admin only: the public pages never load this) */
-:root{color-scheme:light;--lbt:#4d5b54;--fb:#66756d;--dgt:#9c2f1c;--hgb:#d9ebe1;--hgt:#1f6f4e;--hab:#f3e5cf;--hat:#8a5a10;--hrb:#f5dcd6;--hrt:#a8321f;--hvt:#1D2B25}
-:root.dk{color-scheme:dark;--lbt:#aeb5d0;--fb:#8f99b8;--dgt:#ffb3a3;--hgb:#1d3a36;--hgt:#7fd6a8;--hab:#3f3322;--hat:#f0c27b;--hrb:#43262c;--hrt:#ff9a86;--hvt:#ECEFFA}
-:is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-#app{max-width:760px}
-.in{width:100%;min-height:46px;border-radius:14px;padding:10px 14px;border:1px solid var(--fb);background:var(--gb);color:var(--tx);font:inherit;font-size:16px}
-.in::placeholder{color:var(--mu);opacity:1}
-#bg .b1,#bg .b2{opacity:.28}
-/* Quran text fields (word, ayah, its parts, surah name) use the visitors' Quran face (site.css .q) */
-.in.q{font-family:'KFGQPC Uthmanic Hafs','Amiri Quran',serif;font-size:20px}
-textarea.in{min-height:84px;max-height:60vh;resize:vertical;line-height:1.7}
-.wl .t>div:first-child{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-select.in{appearance:auto}
-select.in option{background-color:var(--bg);color:var(--tx)}
-.in[aria-invalid="true"]{border-color:var(--dg,#b8402c);box-shadow:0 0 0 1px var(--dg,#b8402c)}
-.ferr{margin-top:6px}
-.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 16px;padding-bottom:4px}
-.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;font-size:14px}
-.tabs .on{background:var(--ac);color:var(--btf);font-weight:500}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.bar .in{flex:1;min-width:140px}
-.lb{display:block;font-size:13px;color:var(--lbt);margin:12px 0 6px}
-.dg{color:var(--dgt)}
-.sm2{min-height:44px;padding:0 14px;border-radius:22px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
-.sm2 svg{flex:none}
-/* toasts sit above every window and dialog; with a window open they move to the top so they never cover its buttons */
-#toast{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:90%;padding:12px 20px;border-radius:20px;display:none;font-size:14px}
-#toast.bad{color:var(--dgt)}
-html.lock #toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
-/* a window or dialog is open: the page behind does not scroll */
-html.lock,html.lock body{overflow:hidden}
-/* windows: header (title and close), scrolling body, footer with the actions that always stays visible. The height
-   follows the visible viewport (--vvh, set from visualViewport) so the phone keyboard never hides the footer. */
-#md{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
-.mb{width:min(640px,100%);max-height:94vh;max-height:calc(var(--vvh,100dvh) - 12px);display:flex;flex-direction:column;overflow:hidden;border-radius:28px 28px 0 0;background:var(--sh);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--gbr)}
-.mh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px 6px 14px;flex:none}
-.mh h2{margin:0;font-size:20px;font-weight:600;line-height:1.4}
-.mh .x{flex:none;background:var(--gb);border:1px solid var(--gbr);color:var(--tx);cursor:pointer;padding:0}
-.mbd{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 22px 16px}
-.mft{flex:none;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 22px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln)}
-.werr{margin:8px 0 4px;padding:10px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--dg,#b8402c) 40%,transparent);color:var(--dgt);font-size:14px;line-height:1.7;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-button[aria-busy="true"]{cursor:progress}
-.spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-inline-end-color:transparent;display:inline-block;animation:spn .8s linear infinite}
-@keyframes spn{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spin{animation:none}}
-.sg{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:8px;margin-bottom:8px}
-.sg label{display:flex;flex-direction:column;min-width:0;font-size:13px;color:var(--mu)}
-.sg .in{flex:1}
-.sg label span{display:block;margin-bottom:4px}
-@media(max-width:600px){.sg{grid-template-columns:minmax(0,1fr);margin-bottom:14px}}
-.t .q,.cdt .q,#spinRes{font-size:1.25em;line-height:1.5}
-.demo{padding:10px 16px;border-radius:16px;margin-bottom:14px;font-size:13px}
-.wnew{margin:8px 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.7}
-.cf{border:0;padding:0;margin:14px 0 0;min-width:0}
-.cf legend{font-size:13px;color:var(--mu);padding:0;margin-bottom:6px}
-.cfo{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;margin-bottom:8px;border-radius:14px;border:1px solid var(--gbr);background:var(--gb);cursor:pointer}
-.cfo:has(input:checked){border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
-.cfo input{flex:none;width:18px;height:18px;margin:4px 0 0;accent-color:var(--ac)}
-.cfo b{display:block;font-size:13px;font-weight:500;color:var(--mu);margin-bottom:2px}
-.cfo .v{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
-.cd{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
-.cd.open{display:flex}
-.cdc{width:min(420px,100%);border-radius:24px;padding:22px;background:var(--sh);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--gbr);display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.cdt{font-size:19px;line-height:1.5}
-.cdb{font-size:14px;color:var(--mu);line-height:1.7}
-.cdb:empty{display:none}
-.cdact{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
-.cd-yes{background:#b8402c;color:#fff;font-weight:500;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;font-size:14px}
-.cd-yes.safe{background:var(--ac);color:var(--btf)}
-.cd-yes svg{flex:none}
-.cd-yes:disabled{opacity:.45;cursor:not-allowed}
-@media(max-width:600px){.cd{align-items:flex-end;padding:0}.cdc{width:100%;border-radius:26px 26px 0 0;padding:22px 22px calc(24px + env(safe-area-inset-bottom,0px))}}
-/* version history: the list on the Tools tab, and the changes window. Nothing here is ever cut off with an ellipsis. */
-.hh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:20px 0 10px}
-.hh h2{margin:0;font-size:16px;font-weight:600}
-.hr .ht{flex:1;min-width:0}
-.hs,.hm{display:block;overflow-wrap:anywhere;line-height:1.7}
-.nw{white-space:nowrap}
-.hs .q{font-size:20px}
-.hact{flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.hcur{font-size:12px;line-height:1.6;padding:3px 10px 1px;border-radius:12px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
-.hmore{display:flex;justify-content:center;padding:12px 0}
-.seg{display:flex;gap:6px;padding:4px;margin:10px 0 14px;border-radius:26px;border:1px solid var(--gbr);background:var(--gb)}
-.seg button{flex:1;min-width:0;min-height:44px;padding:4px 12px;border-radius:22px;font-size:13px;line-height:1.4}
-.seg .on{background:var(--ac);color:var(--btf);font-weight:500}
-.dc{padding:16px 18px}
-.dch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
-.dch .q{font-size:28px;line-height:1.6;overflow-wrap:anywhere}
-.tg{font-size:12px;line-height:1.6;padding:3px 10px 1px;border-radius:12px}
-.tg.add{background:var(--hgb);color:var(--hgt)}.tg.edit{background:var(--hab);color:var(--hat)}.tg.del{background:var(--hrb);color:var(--hrt)}
-.dv{display:flex;gap:10px;align-items:baseline;padding:8px 12px;margin-bottom:6px;border-radius:12px;color:var(--hvt);line-height:1.7}
-.dv.add{background:var(--hgb)}.dv.del{background:var(--hrb)}
-.dv b{flex:none;font-size:12px;font-weight:500}
-.dv .v{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
-.dv.del .v{text-decoration:line-through}
-.dv .ay{font-size:22px;margin:0;line-height:1.9}
-@media(max-width:600px){.hr{flex-wrap:wrap}.hr .hact{flex-basis:100%;padding-inline-start:52px}}
-/* phones: a word's meaning stacks under the word; a surah's word count gets its own line */
-@media(max-width:600px){
-.wl .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"w e d" "t t t";column-gap:8px;row-gap:4px;align-items:center}
-.wl .row .rw{grid-area:w;min-width:0}.wl .row .t{grid-area:t;min-width:0}.wl .row [data-a="editW"]{grid-area:e}.wl .row [data-a="delW"]{grid-area:d}
-.sl .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"n s e d" "n c e d";column-gap:10px;align-items:center}
-.sl .row .nb{grid-area:n}.sl .row .t{grid-area:s;min-width:0}.sl .row .cnt{grid-area:c}.sl .row [data-a="editS"]{grid-area:e}.sl .row [data-a="delS"]{grid-area:d}
-}
-/* the word editor's previews in the Madinah Mushaf page fonts (qcf.css, qcf-editor.js): a glyph word of the ayah
-   preview is clicked to highlight it; the note says when the ayah will be shown in the fallback font */
-#pv,#pw,.apv{--qcf-size:1em}
-/* qcf.js keeps the parentheses with their words in a span "nb", which in the admin is also the number badge (site.css) */
-#pv .qcf-g .nb,.apv .qcf-g .nb{all:unset;white-space:nowrap}
-#pv .qcf-g .nb mark,.apv .qcf-g .nb mark{white-space:normal}
-#pvh{display:none}
-.c2:has(#pv .qcf.on) #pvh{display:inline}
-#pv .qcf.on .qcf-g .w:not([data-t=""]),.apv .qcf.on .qcf-g .w:not([data-t=""]){cursor:pointer;border-radius:6px}
-#pv .qcf.on .qcf-g .w:not([data-t=""]):hover,.apv .qcf.on .qcf-g .w:not([data-t=""]):hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}
-#pvn,.apv+.sm{margin-top:6px;line-height:1.7}
-#pvn:empty{display:none}
-</style>
 </head>
 <body>
-<div id="bg"><i class="b1"></i><i class="b2"></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ros" viewBox="0 0 40 40" overflow="visible"><path d="M38.00 20.00L37.78 21.17L37.18 22.26L36.33 23.25L35.43 24.13L34.66 24.98L34.14 25.86L33.88 26.85L33.83 27.99L33.84 29.25L33.74 30.55L33.40 31.75L32.73 32.73L31.75 33.40L30.55 33.74L29.25 33.84L27.99 33.83L26.85 33.88L25.86 34.14L24.98 34.66L24.13 35.43L23.25 36.33L22.26 37.18L21.17 37.78L20.00 38.00L18.83 37.78L17.74 37.18L16.75 36.33L15.87 35.43L15.02 34.66L14.14 34.14L13.15 33.88L12.01 33.83L10.75 33.84L9.45 33.74L8.25 33.40L7.27 32.73L6.60 31.75L6.26 30.55L6.16 29.25L6.17 27.99L6.12 26.85L5.86 25.86L5.34 24.98L4.57 24.13L3.67 23.25L2.82 22.26L2.22 21.17L2.00 20.00L2.22 18.83L2.82 17.74L3.67 16.75L4.57 15.87L5.34 15.02L5.86 14.14L6.12 13.15L6.17 12.01L6.16 10.75L6.26 9.45L6.60 8.25L7.27 7.27L8.25 6.60L9.45 6.26L10.75 6.16L12.01 6.17L13.15 6.12L14.14 5.86L15.02 5.34L15.87 4.57L16.75 3.67L17.74 2.82L18.83 2.22L20.00 2.00L21.17 2.22L22.26 2.82L23.25 3.67L24.13 4.57L24.98 5.34L25.86 5.86L26.85 6.12L27.99 6.17L29.25 6.16L30.55 6.26L31.75 6.60L32.73 7.27L33.40 8.25L33.74 9.45L33.84 10.75L33.83 12.01L33.88 13.15L34.14 14.14L34.66 15.02L35.43 15.87L36.33 16.75L37.18 17.74L37.78 18.83Z"/></symbol></svg>
+<div id="bg"><i></i><i></i><i></i></div>
 <main id="app"></main>
 <div id="md"></div><div id="toast" class="g" role="status" aria-live="polite"></div>
 <div id="cd" class="cd"><div class="cdc" role="alertdialog" aria-modal="true" aria-labelledby="cdt" aria-describedby="cdb"><b id="cdt" class="cdt"></b><div id="cdb" class="cdb"></div><div class="cdact"><button class="g pill" data-cd="no"></button><button class="cd-yes" data-cd="yes"></button></div></div></div>
-<script src="/theme.js"></script>
 <script src="/firebase-config.js"></script>
 <script src="/admin/challenge-logic.js"></script>
 <script src="/admin/ayah-check.js"></script>
@@ -161,6 +43,16 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const SVG=p=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const IC_PEN=SVG('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>');
 const IC_TRASH=SVG('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>');
+const IC_SUN=SVG('<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>');
+const IC_MOON=SVG('<path d="M20 14.200A8.300 8.300 0 0 1 9.800 4 8.300 8.300 0 1 0 20 14.200z"/>');
+const IC_SEARCH=SVG('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>');
+const IC_PLUS=SVG('<path d="M12 5v14M5 12h14"/>');
+const IC_LOCK=SVG('<rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
+const LOGO='<span class="lgx" role="img" aria-label="غريب القرآن"></span>';
+/* a number inside the site's rosette */
+const NB=n=>'<span class="nb"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ros"/></svg><b>'+n+'</b></span>';
+/* the page's sections: [id, name, icon] */
+const TB=[["s","السور",'<path d="M12 6c2-1.500 5-2 8-2v14c-3 0-6 .5-8 2z"/><path d="M12 6C10 4.500 7 4 4 4v14c3 0 6 .5 8 2z"/>'],["w","الكلمات",'<path d="M4 7h16M4 12h16M10 17h10"/>'],["c","التحدي",'<path d="M21.60 12.00L21.49 12.62L21.18 13.21L20.76 13.74L20.30 14.22L19.90 14.68L19.63 15.16L19.49 15.69L19.44 16.30L19.42 16.96L19.35 17.64L19.15 18.27L18.79 18.79L18.27 19.15L17.64 19.35L16.96 19.42L16.30 19.44L15.69 19.49L15.16 19.63L14.68 19.90L14.22 20.30L13.74 20.76L13.21 21.18L12.62 21.49L12.00 21.60L11.38 21.49L10.79 21.18L10.26 20.76L9.78 20.30L9.32 19.90L8.84 19.63L8.31 19.49L7.70 19.44L7.04 19.42L6.36 19.35L5.73 19.15L5.21 18.79L4.85 18.27L4.65 17.64L4.58 16.96L4.56 16.30L4.51 15.69L4.37 15.16L4.10 14.68L3.70 14.22L3.24 13.74L2.82 13.21L2.51 12.62L2.40 12.00L2.51 11.38L2.82 10.79L3.24 10.26L3.70 9.78L4.10 9.32L4.37 8.84L4.51 8.31L4.56 7.70L4.58 7.04L4.65 6.36L4.85 5.73L5.21 5.21L5.73 4.85L6.36 4.65L7.04 4.58L7.70 4.56L8.31 4.51L8.84 4.37L9.32 4.10L9.78 3.70L10.26 3.24L10.79 2.82L11.38 2.51L12.00 2.40L12.62 2.51L13.21 2.82L13.74 3.24L14.22 3.70L14.68 4.10L15.16 4.37L15.69 4.51L16.30 4.56L16.96 4.58L17.64 4.65L18.27 4.85L18.79 5.21L19.15 5.73L19.35 6.36L19.42 7.04L19.44 7.70L19.49 8.31L19.63 8.84L19.90 9.32L20.30 9.78L20.76 10.26L21.18 10.79L21.49 11.38Z"/><path d="M8.500 12.200l2.500 2.500 4.600-5" fill="none"/>'],["a","المشرفون",'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c.8-3.600 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500"/>'],["t","الأدوات",'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.600"/><circle cx="8" cy="16" r="2.600"/>']];
 const IC_X=SVG('<path d="M6 6l12 12M18 6 6 18"/>');
 const IC_CHECK=SVG('<path d="M5 12l5 5L20 7"/>');
 const IC_RETRY=SVG('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>');
@@ -172,7 +64,7 @@ const meaning=(e,i)=>{let m=e.meanings[i]||"";const k=m.indexOf(":");return k>0&
 const COUNT=n=>n===1?"كلمة واحدة":n===2?"كلمتان":n>=3&&n<=10?n+" كلمات":n+" كلمة";
 const DAYS=l=>l.map(d=>"اليوم "+d).join("، ");
 const LATER="وسيظهر على الموقع بعد النشر التالي";
-const HIST_NOTE=" يمكنك الرجوع إلى ما قبله من «سجل النسخ» في تبويب «أدوات»، ويظهر الحذف على الموقع بعد النشر التالي.";
+const HIST_NOTE=" يمكنك الرجوع إلى ما قبله من «سجل النسخ» في قسم «الأدوات»، ويظهر الحذف على الموقع بعد النشر التالي.";
 const HL=window.HistoryLogic;
 let HIST=null,DF=null;
 const SNAPS={};
@@ -190,7 +82,7 @@ function errMsg(e,what){const c=String(e&&(e.code||e.message)||""),w=what||"ال
  if(/^(offline|unavailable|timeout|deadline-exceeded)$/.test(c)||/offline|network/i.test(String(e&&e.message)))return"تعذّر "+w+": لا يوجد اتصال بالإنترنت أو أن الخادم لا يستجيب.";
  if(c==="permission-denied"||c==="unauthenticated")return"تعذّر "+w+": ليست لديك صلاحية، أو انتهت جلسة الدخول. سجّل الدخول بحساب مشرف ثم أعد المحاولة.";
  if(c==="big")return"تعذّر "+w+": حجم البيانات تجاوز الحد المسموح.";
- if(c==="day-emptied")return"تعذّر "+w+": تغيّر التحدي منذ فتح الصفحة، ولن تبقى في "+DAYS(e.days||[])+" أي كلمة. لم يُحفظ شيء. أضف أولاً كلمة أخرى إلى "+((e.days||[]).length>1?"هذه الأيام":"هذا اليوم")+" من تبويب «التحدي»، ثم احذف.";
+ if(c==="day-emptied")return"تعذّر "+w+": تغيّر التحدي منذ فتح الصفحة، ولن تبقى في "+DAYS(e.days||[])+" أي كلمة. لم يُحفظ شيء. أضف أولاً كلمة أخرى إلى "+((e.days||[]).length>1?"هذه الأيام":"هذا اليوم")+" من قسم «التحدي»، ثم احذف.";
  if(c==="ref")return"تعذّر "+w+": لم يُحمَّل النص الرسمي للقرآن الكريم، وهو مطلوب للتحقق من نص الآية. تحقّق من الاتصال ثم أعد المحاولة.";
  return"تعذّر "+w+" بسبب خطأ غير متوقع ("+c+").";}
 function chkSize(s){if(new Blob([JSON.stringify(s)]).size>950000)throw errOf("big")}
@@ -221,9 +113,9 @@ function schErrors(M){const st={startDate:M.startDate||null,days:CH.days,schedul
 /* preview: every day from the one before the first change to the last, with its opening date (or that it is open now) */
 function schPreview(M){const rows=schParse(M.sch);if(!rows.length)return "";const er=schErrors(M);if(Object.keys(er).length)return '<div class="sm dg" style="margin-top:8px">صحّح الأخطاء أعلاه لعرض المواعيد.</div>';
  const st={startDate:M.startDate||null,days:CH.days,schedule:rows},ru=String(M.releasedUpTo).trim()===""?0:+M.releasedUpTo,first=Math.max(1,Math.min(...rows.map(r=>r.from))-1),out=[];
- for(let n=first;n<=CH.days.length;n++){const dd=CL.dayDate(st,n);out.push('<div class="row"><span class="nb">'+n+'</span><span class="t">'+(n<=ru?"مفتوح":dd?esc(AR_DT.format(new Date(dd+"T00:00:00Z")))+"، 10:00 مساءً":"بلا موعد")+'</span></div>')}
- return '<div class="sm" style="margin-top:10px">المعاينة (بتوقيت القاهرة):</div><div class="g card" id="sch-pv-list">'+out.join("")+"</div>"}
-function schRows(M){const er=schErrors(M);return (M.sch||[]).map((r,i)=>`<div class="schr" data-i="${i}" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0">
+ for(let n=first;n<=CH.days.length;n++){const dd=CL.dayDate(st,n);out.push('<div class="row">'+NB(n)+'<span class="t">'+(n<=ru?"مفتوح":dd?esc(AR_DT.format(new Date(dd+"T00:00:00Z")))+"، 10:00 مساءً":"بلا موعد")+'</span></div>')}
+ return '<div class="sm" style="margin-top:10px">المعاينة (بتوقيت القاهرة):</div><div class="g card scr" id="sch-pv-list" tabindex="0" role="group" aria-label="مواعيد الأيام">'+out.join("")+"</div>"}
+function schRows(M){const er=schErrors(M);return (M.sch||[]).map((r,i)=>`<div class="schr" data-i="${i}">
 <label class="sm" for="sch-f-${i}">من اليوم</label><input class="in" style="width:5.5em" id="sch-f-${i}" type="number" min="2" max="${CH.days.length}" inputmode="numeric" data-f="m.sch.${i}.from" value="${esc(r.from)}">
 <label class="sm" for="sch-e-${i}">يوم كل</label><input class="in" style="width:4.5em" id="sch-e-${i}" type="number" min="1" max="7" inputmode="numeric" data-f="m.sch.${i}.every" value="${esc(r.every)}"><span class="sm">أيام</span>
 <label class="sm" for="sch-d-${i}">بداية من</label><input class="in" style="width:auto" id="sch-d-${i}" type="date" data-f="m.sch.${i}.date" value="${esc(r.date)}">
@@ -233,9 +125,9 @@ ${er[i]!=null?'<div class="sm dg ferr" role="alert" style="flex-basis:100%">'+es
 function schRefresh(){if(!META)return;const er=schErrors(META);document.querySelectorAll("#sch .schr").forEach(el=>{const i=+el.dataset.i,x=el.querySelector(".ferr");if(er[i]!=null){if(x)x.textContent=er[i];else{const d=document.createElement("div");d.className="sm dg ferr";d.setAttribute("role","alert");d.style.flexBasis="100%";d.textContent=er[i];el.appendChild(d)}}else if(x)x.remove()});const pv=$("#sch-pv");if(pv)pv.innerHTML=schPreview(META);const b=$('[data-a="chSaveMeta"]');if(b)b.disabled=Object.keys(er).length>0}
 const dirty=()=>winDirty()||metaDirty();
 function selOf(el){if(!el||!el.getAttribute)return null;if(el.id&&el.id!=="app")return"#"+el.id;const f=el.getAttribute("data-f");if(f)return'[data-f="'+f+'"]';const a=el.getAttribute("data-a"),v=el.getAttribute("data-v");if(a)return'[data-a="'+a+'"]'+(v!=null?'[data-v="'+v+'"]':"");return null}
-function winHtml(title,body,foot){return`<div class="mb" role="dialog" aria-modal="true" aria-labelledby="mdt"><div class="mh"><h2 id="mdt">${title}</h2><button class="ib x" data-a="close" aria-label="إغلاق">${IC_X}</button></div><div class="mbd">${NEWER&&!(ED&&ED.conf)?`<div class="g demo wnew" role="status"><span>توجد نسخة أحدث من البيانات، ولديك هنا تعديلات غير محفوظة. يمكنك الحفظ فتُدمج تعديلاتك مع النسخة الأحدث، أو إعادة التحميل مع تجاهل تعديلاتك.</span><button class="g sm2" data-a="reloadNewer">${IC_RETRY}إعادة التحميل</button></div>`:""}${MD&&MD.err?`<div class="werr" role="alert"><span>${esc(MD.err)}</span>${MD.login?'<button class="g sm2" data-a="login">الدخول بحساب جوجل</button>':""}${MD.retry?`<button class="g sm2" data-a="retry">${IC_RETRY}إعادة المحاولة</button>`:""}</div>`:""}${body}</div><div class="mft">${foot}</div></div>`}
+function winHtml(title,body,foot){return`<div class="mb" role="dialog" aria-modal="true" aria-labelledby="mdt"><div class="mh"><h2 id="mdt">${title}</h2><button class="ib x" data-a="close" aria-label="إغلاق">${IC_X}</button></div><div class="mbd">${NEWER&&!(ED&&ED.conf)?`<div class="demo wnew" role="status"><span>توجد نسخة أحدث من البيانات، ولديك هنا تعديلات غير محفوظة. يمكنك الحفظ فتُدمج تعديلاتك مع النسخة الأحدث، أو إعادة التحميل مع تجاهل تعديلاتك.</span><button class="g sm2" data-a="reloadNewer">${IC_RETRY}إعادة التحميل</button></div>`:""}${MD&&MD.err?`<div class="werr" role="alert"><span>${esc(MD.err)}</span>${MD.login?'<button class="g sm2" data-a="login">الدخول بحساب جوجل</button>':""}${MD.retry?`<button class="g sm2" data-a="retry">${IC_RETRY}إعادة المحاولة</button>`:""}</div>`:""}${body}</div><div class="mft">${foot}</div></div>`}
 function fitTA(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}
-function paint(focusSel,fresh){const m=$("#md"),ob=m.querySelector(".mbd"),st=fresh||!ob?0:ob.scrollTop,ae=document.activeElement,keep=focusSel||(!fresh&&ae&&m.contains(ae)?selOf(ae):null);m.innerHTML=MD.render();m.style.display="flex";m.querySelectorAll("textarea.in").forEach(fitTA);const nb=m.querySelector(".mbd");if(nb)nb.scrollTop=st;const t=(keep&&m.querySelector(keep))||m.querySelector('[data-a="close"]');if(t)try{t.focus({preventScroll:true})}catch(e){}if(nb)nb.scrollTop=st}
+function paint(focusSel,fresh){const m=$("#md"),ob=m.querySelector(".mbd"),st=fresh||!ob?0:ob.scrollTop,ae=document.activeElement,keep=focusSel||(!fresh&&ae&&m.contains(ae)?selOf(ae):null);m.innerHTML=MD.render();m.style.display="flex";m.classList.toggle("up",!fresh);m.querySelectorAll("textarea.in").forEach(fitTA);const nb=m.querySelector(".mbd");if(nb)nb.scrollTop=st;const t=(keep&&m.querySelector(keep))||m.querySelector('[data-a="close"]');if(t)try{t.focus({preventScroll:true})}catch(e){}if(nb)nb.scrollTop=st}
 function openWin(kind,render,opener){MD={kind,render,opener:selOf(opener),err:"",retry:null};if(!(history.state&&history.state.win))history.pushState({win:1},"");paint(null,true);MD.base0=winState();lock();fitVV()}
 const repaint=focusSel=>{if(MD)paint(focusSel,false)};
 function closeWin(fromPop){if(!MD)return;const op=MD.opener;MD=null;ED=null;EDD=null;DF=null;const m=$("#md");m.innerHTML="";m.style.display="none";lock();if(live()&&!U)wipe();if(!fromPop&&history.state&&history.state.win){POPSKIP=true;history.back()}const t=op&&document.querySelector("#app "+op);if(t)try{t.focus()}catch(e){}if(NEWER){NEWER=false;sync()}}
@@ -401,39 +293,45 @@ const dropGoneOrRefuse=(c,next,no,k)=>{const was=clone(c),l=emptied(was,dropGone
 // the days that had words and would have none after dropGone on the words in next (what the dialog reports)
 const chLeft=(next,no,k)=>CH?emptied(CH,dropGone(clone(CH),next,no,k)):[];
 // the dialog of a blocked delete: which days it would empty, and what to do first
-const BLOCKED=l=>"لا يمكن الحذف الآن: لن تبقى في "+DAYS(l)+" أي كلمة، فلا يستطيع الزائر إتمام اليوم وتبقى الأيام التالية مغلقة. أضف أولاً كلمة أخرى إلى "+(l.length>1?"هذه الأيام":"هذا اليوم")+" من تبويب «التحدي»، ثم احذف.";
+const BLOCKED=l=>"لا يمكن الحذف الآن: لن تبقى في "+DAYS(l)+" أي كلمة، فلا يستطيع الزائر إتمام اليوم وتبقى الأيام التالية مغلقة. أضف أولاً كلمة أخرى إلى "+(l.length>1?"هذه الأيام":"هذا اليوم")+" من قسم «التحدي»، ثم احذف.";
 
+const night=()=>document.documentElement.classList.contains("dk");
+const modeBtn=()=>`<button class="g ib" data-a="mode" aria-label="${night()?"الوضع النهاري":"الوضع الليلي"}">${night()?IC_SUN:IC_MOON}</button>`;
+const msg=(html,role)=>`<div class="g msg"${role?' role="'+role+'"':""}>${html}</div>`;
+const head=(sub,act)=>`<div class="hd"><div><h1>${TB.find(x=>x[0]===TAB)[1]}</h1>${sub?`<p>${sub}</p>`:""}</div>${act||""}</div>`;
+let TABI=null;
 function render(){
  const a=$("#app");
- if(!READY){a.innerHTML='<div class="g card" style="padding:22px">جارٍ التحميل…</div>';return}
- if(!U)return a.innerHTML=`<div class="g card" style="padding:28px;text-align:center;margin-top:60px"><div class="logo sn" style="font-size:34px;display:flex;align-items:center;justify-content:center;gap:.33em"><img style="width:1.15em;height:1.15em;flex:none;border-radius:22.83%;box-shadow:0 1px 3px rgba(20,40,30,.14)" src="/favicon.svg?v=2" alt="" aria-hidden="true" width="32" height="32">غريب القرآن</div><p class="sm">لوحة التحكم، للمشرفين فقط.</p><button class="pill btn" data-a="login">الدخول بحساب جوجل</button></div>`;
- if(LOADERR)return a.innerHTML=`<div class="g card" role="alert" style="padding:28px;text-align:center;margin-top:60px;display:flex;flex-direction:column;align-items:center;gap:12px"><h1 style="font-size:24px">تعذّر تحميل بيانات لوحة التحكم</h1><p class="sm">${esc(errMsg(LOADERR,"التحميل"))} لم يتغيّر شيء في البيانات.</p><p class="sm" dir="ltr">${esc(U.email)}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="pill btn" data-a="reload" data-busy="جارٍ التحميل…">${IC_RETRY}إعادة المحاولة</button><button class="g pill" data-a="out">${IC_OUT}تسجيل الخروج</button></div></div>`;
- if(!ADM)return a.innerHTML=`<div class="g card" style="padding:28px;text-align:center;margin-top:60px;display:flex;flex-direction:column;align-items:center;gap:12px"><div style="font-size:44px;line-height:1.2" aria-hidden="true">&#128274;</div><h1 style="font-size:24px">غير مصرّح لك بالدخول</h1><p class="sm">هذا الحساب (<b dir="ltr">${esc(U.email)}</b>) ليس ضمن المشرفين.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="g pill" href="/">افتح الموقع ${IC_OPEN}</a><button class="g pill" data-a="out">${IC_OUT}تسجيل الخروج</button></div></div>`;
- const TB=[["s","السور"],["w","الكلمات"],["c","التحدي"],["a","المشرفون"],["t","أدوات"]];
- a.innerHTML=`<div class="top"><span class="logo">لوحة التحكم</span><span class="sm" dir="ltr">${esc(U.email)} <button class="dg" data-a="out" style="min-height:44px;padding:0 8px;display:inline-flex;align-items:center;gap:6px">${IC_OUT}خروج</button></span></div>
-${live()?"":'<div class="g demo">وضع تجريبي: تُحفظ التعديلات على هذا الجهاز فقط، ولا تصل إلى الموقع.</div>'}
-<h1 class="vh">لوحة التحكم: ${TB.find(x=>x[0]===TAB)[1]}</h1>
-<div class="tabs">${TB.map(([k,l])=>`<button class="g ${TAB===k?"on":""}" data-a="tab" data-v="${k}"${TAB===k?' aria-current="page"':""}>${l}</button>`).join("")}</div>${tab()}`;
- tabsFit();
+ if(!READY){a.innerHTML=msg(LOGO+'<p class="sm" role="status">جارٍ التحميل…</p>');return}
+ if(!U){a.innerHTML=msg(`${LOGO}<h1>لوحة التحكم</h1><p class="sm">للمشرفين فقط.</p><div class="acts"><button class="pill btn" data-a="login">الدخول بحساب جوجل</button></div>`);return}
+ if(LOADERR){a.innerHTML=msg(`<h1>تعذّر تحميل بيانات لوحة التحكم</h1><p class="sm">${esc(errMsg(LOADERR,"التحميل"))} لم يتغيّر شيء في البيانات.</p><p class="sm" dir="ltr">${esc(U.email)}</p><div class="acts"><button class="pill btn" data-a="reload" data-busy="جارٍ التحميل…">${IC_RETRY}إعادة المحاولة</button><button class="g pill" data-a="out">${IC_OUT}تسجيل الخروج</button></div>`,"alert");return}
+ if(!ADM){a.innerHTML=msg(`<span class="ic">${IC_LOCK}</span><h1>غير مصرّح لك بالدخول</h1><p class="sm">هذا الحساب (<b dir="ltr">${esc(U.email)}</b>) ليس ضمن المشرفين.</p><div class="acts"><a class="g pill" href="/">افتح الموقع ${IC_OPEN}</a><button class="g pill" data-a="out">${IC_OUT}تسجيل الخروج</button></div>`);return}
+ const i=TB.findIndex(x=>x[0]===TAB),from=TABI==null?i:TABI;
+ a.innerHTML=`<header class="top"><a class="lg" href="/" aria-label="غريب القرآن، افتح الموقع"><span class="lgx"></span><span class="lgt">لوحة التحكم</span></a><nav class="tabs g" style="--i:${from}" aria-label="أقسام لوحة التحكم"><i class="ind"></i>${TB.map(([k,l,p])=>`<button class="${TAB===k?"on":""}" data-a="tab" data-v="${k}"${TAB===k?' aria-current="page"':""}>${SVG(p)}<span>${l}</span></button>`).join("")}</nav><span class="who" dir="ltr">${esc(U.email)}</span>${modeBtn()}<button class="g ib dg" data-a="out" aria-label="تسجيل الخروج">${IC_OUT}</button></header>
+${live()?"":'<div class="demo">وضع تجريبي: تُحفظ التعديلات على هذا الجهاز فقط، ولا تصل إلى الموقع.</div>'}${tab()}`;
+ // the bar is drawn where it was, then slides to the open section
+ if(from!==i){const n=$(".tabs");n.offsetWidth;n.style.setProperty("--i",i)}
+ TABI=i;
 }
-/* the active tab is always in view, on a narrow screen too */
-function tabsFit(){const T=$(".tabs"),o=T&&T.querySelector(".on");if(o){const a=T.getBoundingClientRect(),b=o.getBoundingClientRect();if(b.left<a.left)T.scrollLeft-=a.left-b.left+8;else if(b.right>a.right)T.scrollLeft+=b.right-a.right+8}}
-addEventListener("resize",tabsFit);
 function tab(){
  if(TAB==="s")return tabS();if(TAB==="w")return tabW();if(TAB==="c")return tabC();if(TAB==="a")return tabA();return tabT();
 }
 function tabS(){
  const used=new Set(D.surahs.map(nm));
- return`<div class="g c2"><label class="sm" for="ns">إضافة سورة</label><div class="bar" style="margin-top:8px"><select class="in" id="ns" data-f="ns"${SERR?' aria-invalid="true" aria-describedby="fe-ns"':""}><option value="">اختر من جزء عمّ</option>${JUZ.map(n=>used.has(n)?`<option value="${esc(n)}" disabled>${esc(n)} (مضافة)</option>`:`<option value="${esc(n)}">${esc(n)}</option>`).join("")}<option value="*">سورة أخرى…</option></select><button class="pill btn" data-a="addS">إضافة</button></div>${SERR?`<div class="sm dg ferr" id="fe-ns" role="alert">${esc(SERR)}</div>`:""}</div>
-<div class="sm" style="margin:6px 0 10px">${D.surahs.length} سورة، ${COUNT(D.surahs.reduce((n,e)=>n+e.words.length,0))}</div>
-<div class="g card sl">${rows().map(r=>`<div class="row"><span class="nb">${r.no<999?esc(r.no):"·"}</span><span class="q t" style="font-size:24px">${esc(r.name)}</span><span class="sm cnt">${COUNT(r.e.words.length)}</span><button class="g sm2" data-a="editS" data-v="${r.i}">${IC_PEN}تعديل</button><button class="g sm2 dg" data-a="delS" data-v="${r.i}">${IC_TRASH}حذف</button></div>`).join("")||'<div class="sm" style="padding:16px">لا توجد سور بعد. يمكنك استيراد البيانات من تبويب «أدوات».</div>'}</div>`;
+ return`${head(`${D.surahs.length} سورة، ${COUNT(D.surahs.reduce((n,e)=>n+e.words.length,0))}`)}
+<div class="g c2"><label class="lb" for="ns" style="margin-top:0">إضافة سورة</label><div class="bar" style="margin:0"><select class="in" id="ns" data-f="ns"${SERR?' aria-invalid="true" aria-describedby="fe-ns"':""}><option value="">اختر من جزء عمّ</option>${JUZ.map(n=>used.has(n)?`<option value="${esc(n)}" disabled>${esc(n)} (مضافة)</option>`:`<option value="${esc(n)}">${esc(n)}</option>`).join("")}<option value="*">سورة أخرى…</option></select><button class="pill btn" data-a="addS">${IC_PLUS}إضافة</button></div>${SERR?`<div class="sm dg ferr" id="fe-ns" role="alert">${esc(SERR)}</div>`:""}</div>
+<div class="g card sl">${rows().map(r=>`<div class="row">${NB(r.no<999?esc(r.no):"·")}<span class="q t">${esc(r.name)}</span><span class="sm cnt">${COUNT(r.e.words.length)}</span>${rowActs("S",r.i)}</div>`).join("")||'<div class="empty">لا توجد سور بعد. يمكنك استيراد البيانات من قسم «الأدوات».</div>'}</div>`;
 }
+/* a row's edit and delete buttons; on a phone only their icons show */
+const rowActs=(k,v)=>`<span class="ra"><button class="g sm2" data-a="edit${k}" data-v="${v}">${IC_PEN}<span class="tx">تعديل</span></button><button class="g sm2 dg" data-a="del${k}" data-v="${v}">${IC_TRASH}<span class="tx">حذف</span></button></span>`;
+// a word's places: its own ayah, then the other ones it appears in
+const placesOf=o=>{const a=o.e.ayahs[o.wi]||{};return[nm(o.e)+" · آية "+a.label].concat((a.also||[]).map(p=>suraNameByNo(p.no)+" "+p.label)).join("، ")};
 function tabW(){
  const q=NM(FQ),list=[];
  D.surahs.forEach((e,si)=>{if(FS!=="all"&&String(si)!==FS)return;e.words.forEach((w,wi)=>{const m=meaning(e,wi);if(!q||NM(w).includes(q)||NM(m).includes(q))list.push({e,si,wi,w,m})})});
- return`<div class="bar"><select class="in" data-f="fs" aria-label="السورة"><option value="all">كل السور</option>${rows().map(r=>`<option value="${r.i}" ${FS===String(r.i)?"selected":""}>${esc(r.name)}</option>`).join("")}</select><input class="in" data-f="fq" type="search" placeholder="بحث" aria-label="بحث في الكلمات والمعاني" value="${esc(FQ)}"><button class="pill btn" data-a="addW">إضافة كلمة</button></div>
-<div class="sm" style="margin-bottom:8px">${list.length} نتيجة</div>
-<div class="g card wl">${list.slice(0,400).map(o=>`<div class="row"><span class="q rw">${esc(o.w)}</span><span class="t"><div>${esc(o.m)}</div><div class="sm">${esc(nm(o.e))} · آية ${esc((o.e.ayahs[o.wi]||{}).label)}</div></span><button class="g sm2" data-a="editW" data-v="${o.si}.${o.wi}">${IC_PEN}تعديل</button><button class="g sm2 dg" data-a="delW" data-v="${o.si}.${o.wi}">${IC_TRASH}حذف</button></div>`).join("")||'<div class="sm" style="padding:16px">لا توجد نتائج.</div>'}</div>${list.length>400?'<div class="sm" style="margin-top:8px">تظهر أول 400 نتيجة فقط؛ استخدم البحث لتضييقها.</div>':""}`;
+ return`${head(q||FS!=="all"?`${list.length} نتيجة من ${COUNT(D.surahs.reduce((n,e)=>n+e.words.length,0))}`:COUNT(list.length))}
+<div class="bar"><span class="srch">${IC_SEARCH}<input class="in" data-f="fq" type="search" placeholder="ابحث عن كلمة أو معنى…" aria-label="بحث في الكلمات والمعاني" value="${esc(FQ)}"></span><select class="in" data-f="fs" aria-label="السورة"><option value="all">كل السور</option>${rows().map(r=>`<option value="${r.i}" ${FS===String(r.i)?"selected":""}>${esc(r.name)}</option>`).join("")}</select><button class="pill btn addw" data-a="addW">${IC_PLUS}إضافة كلمة</button></div>
+<div class="g card wl">${list.slice(0,400).map(o=>`<div class="row"><span class="q rw">${esc(o.w)}</span><span class="t"><div>${esc(o.m)}</div><div class="sm">${esc(placesOf(o))}</div></span>${rowActs("W",o.si+"."+o.wi)}</div>`).join("")||'<div class="empty">لا توجد نتائج.</div>'}</div>${list.length>400?'<div class="sm" style="margin-top:10px">تظهر أول 400 نتيجة فقط؛ استخدم البحث لتضييقها.</div>':""}`;
 }
 /* Challenge tab: start date and manual opening (saved only by their own button), per-day words and video links, and the
    PRIVATE admin-only day notes. Release follows the sequential rule. */
@@ -453,37 +351,37 @@ function wordOk(ref){return existSet().has(ref[0]+"::"+NM(ref[1]))}
 function suraNameByNo(no){const e=D.surahs.find(x=>x.no===no);return e?nm(e):"سورة "+no}
 const dayKey=d=>WordMerge.canon([d.w||[],d.reel||"",...RL.map(r=>d[r[0]]||"")]);
 function tabC(){
- if(!CH)return '<div class="g card" style="padding:16px">جارٍ تحميل التحدي…</div>';
+ if(!CH)return '<div class="g card"><div class="empty">جارٍ تحميل التحدي…</div></div>';
  const bad=CL.validateDayReferences(CH,r=>wordOk(r)).map(p=>({d:p.day,ref:p.ref}));
  const M=META||metaDraft();
- return`<div class="g demo">تُحفظ التعديلات هنا عند الضغط على «حفظ»، ولا تظهر للزوار إلا بعد النشر التالي للموقع.</div><div class="g c2"><div class="sm">إعدادات التحدي</div>
+ return`${head(`${CH.days.length} يومًا${CH.startDate?"، يبدأ "+esc(CH.startDate):""}`)}
+<div class="demo">تُحفظ التعديلات هنا عند الضغط على «حفظ»، ولا تظهر للزوار إلا بعد النشر التالي للموقع.</div><div class="cols"><div class="g c2"><h2>إعدادات التحدي</h2>
 <label class="lb" for="m-sd">تاريخ البداية (للخطة المستقبلية: إصدار كل يوم بتاريخه)</label>
 <input class="in" id="m-sd" type="date" data-f="m.startDate" value="${esc(M.startDate||"")}">
 <label class="lb" for="m-ru">فتح الأيام يدويًا حتى اليوم (اتركه فارغًا ليبقى الفتح متسلسلًا)</label>
 <input class="in" id="m-ru" type="number" min="0" max="${CH.days.length}" inputmode="numeric" data-f="m.releasedUpTo" value="${esc(M.releasedUpTo)}"${fe(M.err,"releasedUpTo","ru")}>${fd(M.err,"releasedUpTo","ru")}
-<div class="lb" style="margin-top:10px">تغييرات الجدول (اختياري): من يوم معيّن، يُفتح يوم كل عدد من الأيام بداية من تاريخ، الساعة 10 مساءً بتوقيت القاهرة</div>
-<div id="sch">${schRows(M)}</div><button class="g pill" data-a="schAdd" style="margin-top:4px">+ إضافة تغيير</button>
+<div class="lb">تغييرات الجدول (اختياري): من يوم معيّن، يُفتح يوم كل عدد من الأيام بداية من تاريخ، الساعة 10 مساءً بتوقيت القاهرة</div>
+<div id="sch">${schRows(M)}</div><button class="g pill" data-a="schAdd" style="margin-top:4px">${IC_PLUS}إضافة تغيير</button>
 <div id="sch-pv">${schPreview(M)}</div>
 ${META?'<div class="sm" style="margin-top:8px">لم تُحفظ هذه الإعدادات بعد.</div>':""}
 <div class="acts" style="margin-top:12px"><button class="pill btn" data-a="chSaveMeta"${Object.keys(schErrors(M)).length?" disabled":""}>حفظ الإعدادات</button><button class="g pill" data-a="chStatus">عرض حالة الإصدار</button><button class="g pill" data-a="chExport">تصدير ملف التحدي</button></div>
 <div class="sm" style="margin-top:8px">القاعدة الحالية: الإصدار متسلسل. اليوم 1 مفتوح، وكل يوم يُفتح بعد إتمام اليوم السابق.</div>
 ${bad.length?`<div class="sm dg" style="margin-top:8px">تنبيه: ${bad.length} من كلمات الأيام غير موجودة في البيانات: ${bad.slice(0,6).map(b=>`<span class="q">${esc(b.ref[1])}</span>`).join("، ")}</div>`:""}
 </div>
-<div class="sm" style="margin:6px 0 10px">${CH.days.length} يومًا${CH.startDate?" · يبدأ "+esc(CH.startDate):""}</div>
-<div class="g card">${CH.days.map(d=>`<div class="row"><span class="nb">${esc(d.d)}</span><span class="t"><div>${(d.w||[]).map(r=>`<span class="q">${esc(r[1])}</span>`).join(" · ")||'<span class="sm">لا توجد كلمات</span>'}</div><div class="sm">${COUNT((d.w||[]).length)}${linkNames(d).length?" · فيديو: "+linkNames(d).join("، "):(d.reel?" · فيديو (الرابط القديم)":"")}${CHN[String(d.d)]?" · ملاحظة خاصة ✓":""}</div></span><button class="g sm2" data-a="chDay" data-v="${esc(d.d)}">${IC_PEN}تعديل</button></div>`).join("")||'<div class="sm" style="padding:16px">لا توجد أيام.</div>'}</div>`;
+<div class="g card">${CH.days.map(d=>`<div class="row">${NB(esc(d.d))}<span class="t"><div>${(d.w||[]).map(r=>`<span class="q">${esc(r[1])}</span>`).join(" · ")||'<span class="sm">لا توجد كلمات</span>'}</div><div class="sm">${COUNT((d.w||[]).length)}${linkNames(d).length?" · فيديو: "+linkNames(d).join("، "):(d.reel?" · فيديو (الرابط القديم)":"")}${CHN[String(d.d)]?" · ملاحظة خاصة ✓":""}</div></span><span class="ra"><button class="g sm2" data-a="chDay" data-v="${esc(d.d)}">${IC_PEN}<span class="tx">تعديل</span></button></span></div>`).join("")||'<div class="empty">لا توجد أيام.</div>'}</div></div>`;
 }
 function statusHtml(){
  const override=CH.releasedUpTo==null?0:+CH.releasedUpTo;
  return winHtml("حالة الإصدار",`<div class="sm" style="margin:8px 0">الإصدار الحالي متسلسل: اليوم 1 مفتوح، وكل يوم يُفتح بعد إتمام اليوم السابق.${CH.startDate?" الإصدار بالتواريخ مخطط له ابتداءً من "+esc(CH.startDate)+".":" (لم يُضبط تاريخ البداية.)"}</div>
 <div class="sm" style="margin:8px 0">${override?"فُتحت الأيام يدويًا حتى اليوم "+override+".":"لا توجد أيام مفتوحة يدويًا."}</div>
-<div class="g card">${CH.days.map(d=>`<div class="row"><span class="nb">${esc(d.d)}</span><span class="t"><div>${(d.w||[]).map(r=>`<span class="q">${esc(r[1])}</span>`).join(" · ")}</div><div class="sm">${d.d<=override?"مفتوح يدويًا":(d.d===1?"مفتوح":"يُفتح بعد إتمام اليوم السابق")}</div></span></div>`).join("")}</div>`,`<button class="g pill" data-a="close">إغلاق</button>`);
+<div class="g card">${CH.days.map(d=>`<div class="row">${NB(esc(d.d))}<span class="t"><div>${(d.w||[]).map(r=>`<span class="q">${esc(r[1])}</span>`).join(" · ")}</div><div class="sm">${d.d<=override?"مفتوح يدويًا":(d.d===1?"مفتوح":"يُفتح بعد إتمام اليوم السابق")}</div></span></div>`).join("")}</div>`,`<button class="g pill" data-a="close">إغلاق</button>`);
 }
 function dayHtml(){
  const x=EDD,e=x.addS!==""&&x.addS!=null?D.surahs[+x.addS]:null;
  return winHtml(`تعديل اليوم ${esc(x.d)}`,`<div class="lb">الكلمات (${x.w.length})</div>
-<div class="g card" style="padding:4px 12px">${x.w.length?x.w.map((r,i)=>`<div class="row"><span class="q rw">${esc(r[1])}</span><span class="t sm">${esc(suraNameByNo(r[0]))}${wordOk(r)?"":' <span class="dg">· غير موجودة في البيانات</span>'}</span><button class="g sm2 dg" data-a="chDelW" data-v="${i}">${IC_TRASH}إزالة</button></div>`).join(""):'<div class="sm" style="padding:12px">لا توجد كلمات بعد.</div>'}</div>
+<div class="g card pvc" style="text-align:start">${x.w.length?x.w.map((r,i)=>`<div class="row"><span class="q rw">${esc(r[1])}</span><span class="t sm">${esc(suraNameByNo(r[0]))}${wordOk(r)?"":' <span class="dg">· غير موجودة في البيانات</span>'}</span><span class="ra"><button class="g sm2 dg" data-a="chDelW" data-v="${i}">${IC_TRASH}<span class="tx">إزالة</span></button></span></div>`).join(""):'<div class="empty">لا توجد كلمات بعد.</div>'}</div>
 ${fd(x.err,"words","dw")}
-<div class="bar" style="margin-top:12px"><select class="in" data-f="c.addS" aria-label="السورة"${fe(x.err,"add","add")}><option value="">السورة</option>${rows().map(r=>`<option value="${r.i}"${String(r.i)===String(x.addS)?" selected":""}>${esc(r.name)}</option>`).join("")}</select><select class="in" data-f="c.addW" aria-label="الكلمة"><option value="">الكلمة</option>${e?e.words.map((w,i)=>`<option value="${i}"${String(i)===String(x.addW)?" selected":""}>${esc(w)}</option>`).join(""):""}</select><button class="pill btn" data-a="chAddW">إضافة</button></div>${fd(x.err,"add","add")}
+<div class="bar" style="margin-top:12px"><select class="in" data-f="c.addS" aria-label="السورة"${fe(x.err,"add","add")}><option value="">السورة</option>${rows().map(r=>`<option value="${r.i}"${String(r.i)===String(x.addS)?" selected":""}>${esc(r.name)}</option>`).join("")}</select><select class="in" data-f="c.addW" aria-label="الكلمة"><option value="">الكلمة</option>${e?e.words.map((w,i)=>`<option value="${i}"${String(i)===String(x.addW)?" selected":""}>${esc(w)}</option>`).join(""):""}</select><button class="pill btn" data-a="chAddW">${IC_PLUS}إضافة</button></div>${fd(x.err,"add","add")}
 ${RL.map(r=>`<label class="lb" for="rl-${r[1]}">${r[2]} (اختياري)</label>
 <input class="in" id="rl-${r[1]}" dir="ltr" data-f="c.${r[0]}" value="${esc(x.links[r[0]]||"")}" placeholder="https://…"${x.err[r[0]]?` aria-invalid="true" aria-describedby="rle-${r[1]}"`:""}>
 ${x.err[r[0]]?`<div class="sm dg ferr" id="rle-${r[1]}" role="alert">${esc(x.err[r[0]])}</div>`:""}`).join("")}
@@ -492,23 +390,23 @@ ${x.err[r[0]]?`<div class="sm dg ferr" id="rle-${r[1]}" role="alert">${esc(x.err
 `<button class="pill btn" data-a="chSaveDay">${IC_CHECK}حفظ اليوم</button><button class="g pill" data-a="close">إلغاء</button><button class="g pill" data-a="chSpin">${CL.SPIN_LABEL}</button><span class="sm q" id="spinRes"></span>`);
 }
 function tabA(){
- return`<div class="g c2"><div class="sm">مالك الموقع</div><div dir="ltr" style="text-align:right">${OWNER}</div></div>
-<div class="g card">${AD.map(m=>`<div class="row"><span class="t" dir="ltr" style="text-align:right"><div>${esc(m)}</div></span>${OWN?`<button class="g sm2 dg" data-a="delA" data-v="${esc(m)}">${IC_TRASH}إزالة</button>`:""}</div>`).join("")||'<div class="sm" style="padding:16px">لا يوجد مشرفون إضافيون.</div>'}</div>
-${OWN?`<div class="bar" style="margin-top:14px"><input class="in" id="ae" data-f="ae" type="email" dir="ltr" placeholder="email@gmail.com" aria-label="البريد الإلكتروني للمشرف الجديد"${AERR?' aria-invalid="true" aria-describedby="fe-ae"':""}><button class="pill btn" data-a="addA">إضافة مشرف</button></div>${AERR?`<div class="sm dg ferr" id="fe-ae" role="alert">${esc(AERR)}</div>`:""}<div class="sm">يجب أن يكون حساب جوجل ذا بريد إلكتروني مُفعَّل. لا يضيف المشرفين إلا مالك الموقع.</div>`:'<div class="sm" style="margin-top:12px">لا يضيف المشرفين إلا مالك الموقع.</div>'}`;
+ return`<div class="nar">${head("يعدّلون المحتوى، ولا يضيفهم إلا مالك الموقع.")}
+<div class="g card"><div class="row"><span class="t"><div dir="ltr" style="text-align:right">${OWNER}</div><div class="sm">مالك الموقع</div></span></div>${AD.map(m=>`<div class="row"><span class="t"><div dir="ltr" style="text-align:right">${esc(m)}</div><div class="sm">مشرف</div></span>${OWN?`<span class="ra"><button class="g sm2 dg" data-a="delA" data-v="${esc(m)}">${IC_TRASH}<span class="tx">إزالة</span></button></span>`:""}</div>`).join("")||'<div class="row"><span class="sm">لا يوجد مشرفون إضافيون.</span></div>'}</div>
+${OWN?`<div class="g c2" style="margin-top:16px"><label class="lb" for="ae" style="margin-top:0">إضافة مشرف</label><div class="bar" style="margin:0"><input class="in" id="ae" data-f="ae" type="email" dir="ltr" placeholder="email@gmail.com"${AERR?' aria-invalid="true" aria-describedby="fe-ae"':""}><button class="pill btn" data-a="addA">${IC_PLUS}إضافة مشرف</button></div>${AERR?`<div class="sm dg ferr" id="fe-ae" role="alert">${esc(AERR)}</div>`:""}<div class="sm" style="margin:10px 4px 0">يجب أن يكون حساب جوجل ذا بريد إلكتروني مُفعَّل.</div></div>`:""}</div>`;
 }
 const HIST_PAGE=20;
 function tabT(){
  if(!HIST||HIST.forRev!==D.rev)histLoad();
  const h=HIST;
- return`<div class="g c2"><div class="sm">رقم نسخة البيانات الحالية: ${esc(D.rev)}</div>
-<div class="acts"><button class="g pill" data-a="exp">تصدير ملف الكلمات</button><button class="g pill" data-a="impPick">استيراد من ملف</button><input type="file" accept=".json" data-f="imp" aria-label="استيراد من ملف" hidden></div>
+ return`<div class="nar">${head(`رقم نسخة البيانات الحالية: ${esc(D.rev)}`)}
+<div class="g c2"><h2>ملف الكلمات</h2><div class="acts" style="margin-top:12px"><button class="g pill" data-a="exp">تصدير ملف الكلمات</button><button class="g pill" data-a="impPick">استيراد من ملف</button><input type="file" accept=".json" data-f="imp" aria-label="استيراد من ملف" hidden></div>
 <div class="sm">يستبدل الاستيراد كل البيانات الحالية، وتُسجَّل النسخة الجديدة في «سجل النسخ» فيمكنك الرجوع لأي نسخة قبلها.</div></div>
 <div class="hh"><h2>سجل النسخ</h2><span class="sm">كل حفظ يُسجَّل هنا كنسخة كاملة، ولا يمكن تعديل أي نسخة أو حذفها.</span></div>
-<div class="g card hl">${histList(h)}</div>`;
+<div class="g card hl">${histList(h)}</div></div>`;
 }
 /* the history list only; it is repainted on its own, so a history load never replaces the import button or file input */
 function histList(h){
- return`${h.rows.map(histRow).join("")}${h.loading?'<div class="sm" role="status" style="padding:16px">جارٍ تحميل السجل…</div>':""}${h.err?`<div class="werr" role="alert"><span>${esc(h.err)}</span><button class="g sm2" data-a="hRetry">${IC_RETRY}إعادة المحاولة</button></div>`:""}${!h.loading&&!h.err&&!h.rows.length?'<div class="sm" style="padding:16px">لا توجد نسخ مسجّلة بعد. تبدأ مع أول حفظ.</div>':""}${h.more&&!h.loading?'<div class="hmore"><button class="g pill" data-a="hMore">عرض نسخ أقدم</button></div>':""}`;
+ return`${h.rows.map(histRow).join("")}${h.loading?'<div class="empty" role="status">جارٍ تحميل السجل…</div>':""}${h.err?`<div class="werr" role="alert"><span>${esc(h.err)}</span><button class="g sm2" data-a="hRetry">${IC_RETRY}إعادة المحاولة</button></div>`:""}${!h.loading&&!h.err&&!h.rows.length?'<div class="empty">لا توجد نسخ مسجّلة بعد. تبدأ مع أول حفظ.</div>':""}${h.more&&!h.loading?'<div class="hmore"><button class="g pill" data-a="hMore">عرض نسخ أقدم</button></div>':""}`;
 }
 const rowDate=r=>r.at&&r.at.toDate?r.at.toDate():new Date(r.at);
 const rowWhen=r=>r.at?HL.rowTime(rowDate(r),new Date()).replace(/ (ص|م)$/," $1"):"";
@@ -518,7 +416,7 @@ const whenHtml=r=>rowWhen(r).split(" · ").filter(Boolean).map(t=>`<span class="
 const sumHtml=s=>esc(s).replace(/«([^«»]+)»/g,'<span class="q">$1</span>');
 function histRow(r){
  const cur=r.rev===D.rev,k=esc(r.rev);
- return`<div class="row hr"><span class="nb">${k}</span><span class="ht"><span class="hs">${sumHtml(r.summary)}</span><span class="sm hm"><bdi dir="ltr">${esc(r.byEmail)}</bdi> · ${whenHtml(r)}</span></span><span class="hact">${cur?'<span class="hcur">الحالية</span>':""}<button class="g sm2" data-a="hDiff" data-v="${k}">التغييرات</button>${cur?"":`<button class="g sm2" data-a="hRestore" data-v="${k}" data-busy="جارٍ الاسترجاع…">استرجاع</button>`}</span></div>`;
+ return`<div class="row hr">${NB(k)}<span class="ht"><span class="hs">${sumHtml(r.summary)}</span><span class="sm hm"><bdi dir="ltr">${esc(r.byEmail)}</bdi> · ${whenHtml(r)}</span></span><span class="hact">${cur?'<span class="hcur">الحالية</span>':""}<button class="g sm2" data-a="hDiff" data-v="${k}">التغييرات</button>${cur?"":`<button class="g sm2" data-a="hRestore" data-v="${k}" data-busy="جارٍ الاسترجاع…">استرجاع</button>`}</span></div>`;
 }
 function histPaint(h,focusSel){if(HIST!==h||TAB!=="t"||!U)return;const l=$(".hl");if(l)l.innerHTML=histList(h);else render();const t=focusSel&&$(focusSel);if(t)try{t.focus()}catch(e){}}
 async function histLoad(){
@@ -642,28 +540,28 @@ function alPick(el){
  const s=QCFEditor.click(QT,p.no,p.segments,at.si,at.pos);if(s){p.segments=s;delete (x.err||{})["al"+i];repaint()}
 }
 function alsoHtml(x,er){
- return`<div class="lb">وردت أيضًا في (اختياري)</div>${x.also.map((p,i)=>{const P=alPreview(p);qWatch(P.pages);
- return`<div class="g c2" style="margin-bottom:8px"><div class="bar"><select class="in" data-f="al.${i}.no" aria-label="سورة المكان ${i+1}"${fe(er,"al"+i,"al"+i)}>${rows().map(r=>[D.surahs[r.i].no,r.name]).concat(D.surahs.some(e=>e.no===p.no)?[]:[[p.no,suraNameByNo(p.no)]]).map(([n,t])=>`<option value="${n}"${n===p.no?" selected":""}>${esc(t)}</option>`).join("")}</select><input class="in" data-f="al.${i}.label" inputmode="numeric" placeholder="رقم الآية" aria-label="رقم آية المكان ${i+1}" value="${esc(p.label)}"><button class="g sm2 dg" data-a="delP" data-v="${i}">${IC_TRASH}إزالة</button></div><div class="q ay apv" data-i="${i}">${p.segments.length?P.html:""}</div>${P.ok?`<div class="sm">${QHINT}</div>`:""}${fd(er,"al"+i,"al"+i)}</div>`}).join("")}
-<div class="bar"><button class="g sm2" data-a="addP">إضافة مكان</button></div>`;
+ return`<section class="sec"><h2>وردت أيضًا في</h2><p class="sm" style="margin:0 0 10px">أماكن أخرى للكلمة نفسها (اختياري).</p>${x.also.map((p,i)=>{const P=alPreview(p);qWatch(P.pages);
+ return`<div class="g c2 pvc"><div class="bar"><select class="in" data-f="al.${i}.no" aria-label="سورة المكان ${i+1}"${fe(er,"al"+i,"al"+i)}>${rows().map(r=>[D.surahs[r.i].no,r.name]).concat(D.surahs.some(e=>e.no===p.no)?[]:[[p.no,suraNameByNo(p.no)]]).map(([n,t])=>`<option value="${n}"${n===p.no?" selected":""}>${esc(t)}</option>`).join("")}</select><input class="in" data-f="al.${i}.label" inputmode="numeric" placeholder="رقم الآية" aria-label="رقم آية المكان ${i+1}" value="${esc(p.label)}"><button class="g sm2 dg" data-a="delP" data-v="${i}">${IC_TRASH}إزالة</button></div><div class="q ay apv" data-i="${i}">${p.segments.length?P.html:""}</div>${P.ok?`<div class="sm">${QHINT}</div>`:""}${fd(er,"al"+i,"al"+i)}</div>`}).join("")}
+<div class="bar"><button class="g sm2" data-a="addP">${IC_PLUS}إضافة مكان</button></div></section>`;
 }
-const optHtml=(x,er)=>`<label class="lb" for="e-src">مصدر المعنى (اختياري)</label><input class="in" id="e-src" data-f="e.source" value="${esc(x.source)}" placeholder="${esc((D.surahs[x.si]||{}).source||SRC)}">
-<div class="sm">إذا تركته فارغًا يظهر مصدر السورة.</div>${alsoHtml(x,er)}
-${RL.map(r=>`<label class="lb" for="e-${r[1]}">${r[2]} لشرح هذه الكلمة (اختياري)</label><input class="in" id="e-${r[1]}" dir="ltr" data-f="e.${r[0]}" value="${esc(x[r[0]])}" placeholder="https://…"${fe(er,r[0],r[1])}>${fd(er,r[0],r[1])}`).join("")}`;
+const srcHtml=x=>`<label class="lb" for="e-src">مصدر المعنى (اختياري)</label><input class="in" id="e-src" data-f="e.source" value="${esc(x.source)}" placeholder="${esc((D.surahs[x.si]||{}).source||SRC)}">
+<div class="sm" style="margin:7px 4px 0">إذا تركته فارغًا يظهر مصدر السورة.</div>`;
+const optHtml=(x,er)=>`${alsoHtml(x,er)}<section class="sec"><h2>روابط الفيديو</h2>
+${RL.map(r=>`<label class="lb" for="e-${r[1]}">${r[2]} لشرح هذه الكلمة (اختياري)</label><input class="in" id="e-${r[1]}" dir="ltr" data-f="e.${r[0]}" value="${esc(x[r[0]])}" placeholder="https://…"${fe(er,r[0],r[1])}>${fd(er,r[0],r[1])}`).join("")}</section>`;
 if(window.QCFDom)QCFDom.table().then(t=>{QT=t;pvPaint()});
 function wordHtml(){
  const x=ED,er=x.err||{};
  if(x.conf)return conflictHtml(x);
  const P=pvParts(x);
- return winHtml(x.wi<0?"إضافة كلمة":"تعديل كلمة",`<label class="lb" for="e-si">السورة</label><select class="in" id="e-si" data-f="e.si">${rows().map(r=>`<option value="${r.i}" ${r.i===x.si?"selected":""}>${esc(r.name)}</option>`).join("")}</select>
+ return winHtml(x.wi<0?"إضافة كلمة":"تعديل كلمة",`<div class="two"><div><label class="lb" for="e-si">السورة</label><select class="in" id="e-si" data-f="e.si">${rows().map(r=>`<option value="${r.i}" ${r.i===x.si?"selected":""}>${esc(r.name)}</option>`).join("")}</select></div><div><label class="lb" for="e-l">رقم الآية</label><input class="in" id="e-l" data-f="e.label" value="${esc(x.label)}"${fe(er,"label","l")}>${fd(er,"label","l")}</div></div>
 <label class="lb" for="e-w">الكلمة</label><input class="in q" id="e-w" data-f="e.w" value="${esc(x.w)}"${fe(er,"w","w")}>${fd(er,"w","w")}
 <label class="lb" for="e-m">المعنى</label><textarea class="in" id="e-m" data-f="e.m"${fe(er,"m","m")}>${esc(x.m)}</textarea>${fd(er,"m","m")}
-<label class="lb" for="e-l">رقم الآية</label><input class="in" id="e-l" data-f="e.label" value="${esc(x.label)}"${fe(er,"label","l")}>${fd(er,"label","l")}
-<label class="lb" for="e-af">نص الآية</label><textarea class="in q" id="e-af" data-f="e.af">${esc(x.af)}</textarea>
+${srcHtml(x)}
+<section class="sec"><h2>الآية</h2><div class="g c2 pvc"><div class="sm">معاينة <span id="pvh">${P.pv.ok?QHINT:""}</span></div><div class="q" id="pw">${P.pw.html}</div><div class="q ay" id="pv">${P.pv.html}</div><div class="sm" id="pvn" role="status">${P.pv.note?QNOTE:""}</div></div><label class="lb" for="e-af">نص الآية</label><textarea class="in q" id="e-af" data-f="e.af">${esc(x.af)}</textarea>
 <label class="lb" for="e-ah">الجزء المظلل</label><input class="in q" id="e-ah" data-f="e.ah" value="${esc(x.ah)}"${fe(er,"ah","ah")}>${fd(er,"ah","ah")}
 <button class="g sm2" data-a="split" style="margin:8px 0">تقسيم تلقائي</button>
 ${x.segs.map((g,i)=>`<div class="sg"><label><span>رقم الآية</span><input class="in" data-f="g.${i}.num" aria-label="رقم آية الجزء ${i+1}" value="${esc(g.num)}"></label><label><span>قبل المظلل</span><input class="in q" data-f="g.${i}.before" aria-label="النص قبل المظلل في الجزء ${i+1}" value="${esc(g.before)}"></label><label><span>المظلل</span><input class="in q" data-f="g.${i}.hl" aria-label="النص المظلل في الجزء ${i+1}" value="${esc(g.hl)}"${fe(er,"g"+i,"g"+i)}></label><label><span>بعد المظلل</span><input class="in q" data-f="g.${i}.after" aria-label="النص بعد المظلل في الجزء ${i+1}" value="${esc(g.after)}"></label></div>${fd(er,"g"+i,"g"+i)}`).join("")}
-<div class="bar"><button class="g sm2" data-a="addG">إضافة جزء</button>${x.segs.length>1?'<button class="g sm2 dg" data-a="delG">حذف آخر جزء</button>':""}</div>
-<div class="g c2" style="margin-top:10px"><div class="sm">معاينة <span id="pvh">${P.pv.ok?QHINT:""}</span></div><div class="q" id="pw" style="font-size:32px;line-height:1.6;color:var(--ac)">${P.pw.html}</div><div class="q ay" id="pv">${P.pv.html}</div><div class="sm" id="pvn" role="status">${P.pv.note?QNOTE:""}</div></div>${optHtml(x,er)}`,
+<div class="bar"><button class="g sm2" data-a="addG">${IC_PLUS}إضافة جزء</button>${x.segs.length>1?'<button class="g sm2 dg" data-a="delG">حذف آخر جزء</button>':""}</div></section>${optHtml(x,er)}`,
 `<button class="pill btn" data-a="saveW">${IC_CHECK}حفظ</button><button class="g pill" data-a="close">إلغاء</button>`);
 }
 /* a real conflict: nothing is saved until a value is chosen for each field; every other field keeps the merged value */
@@ -745,7 +643,7 @@ async function saveW(btn){
  const segments=b&&!isNew&&WordMerge.canon(x.segs)===b.segs0?ay0.segments:x.segs.map(g=>({num:+g.num||+x.label||0,before:g.before,hl:g.hl.trim(),after:g.after}));
  let ref;try{ref=await quranRef()}catch(e){return winFail(e,"الحفظ",bb=>saveW(bb))}
  if(!isNew&&!x.warned){const used=daysUsing(b.no,b.w),moved=tName!==b.sName,renamed=NM(w)!==NM(b.w);
-  if(used.length&&(moved||renamed))return ask({title:"الكلمة «"+b.w+"» مستخدمة في التحدي",body:"تستخدمها: "+DAYS(used)+". بعد تغيير "+(moved?"سورتها":"نصها")+" لن تجدها هذه الأيام، ولن تظهر فيها على الموقع حتى تعدّلها من تبويب «التحدي».",yes:"حفظ رغم ذلك",no:"رجوع",noIcon:IC_PEN,trig:btn,onYes:()=>{x.warned=true;saveW($('#md [data-a="saveW"]'))}})}
+  if(used.length&&(moved||renamed))return ask({title:"الكلمة «"+b.w+"» مستخدمة في التحدي",body:"تستخدمها: "+DAYS(used)+". بعد تغيير "+(moved?"سورتها":"نصها")+" لن تجدها هذه الأيام، ولن تظهر فيها على الموقع حتى تعدّلها من قسم «التحدي».",yes:"حفظ رغم ذلك",no:"رجوع",noIcon:IC_PEN,trig:btn,onYes:()=>{x.warned=true;saveW($('#md [data-a="saveW"]'))}})}
  const base=b&&!isNew?{surah:b.sName,word:b.w,meaning:b.m,label:ay0.label,segments:ay0.segments,...WordMerge.extra(ay0)}:null,mine={surah:tName,word:w,meaning:m,label,segments,...optOf(x)};
  for(const [i,p] of x.also.entries())if(AyahCheck.check(p.segments,p.no,ref).length){x.err={["al"+i]:"نص هذه الآية لا يطابق النص الرسمي. أزل المكان ثم أضفه من جديد."};MD.err="";return repaint(FIRSTERR)}
  let mergedIn=false;
@@ -808,7 +706,7 @@ async function saveS(btn,warned){
  x.err={};if(!name)x.err.name="اكتب اسم السورة.";if(!Number.isInteger(no)||no<1||no>114)x.err.no="اكتب رقم السورة في المصحف، من 1 إلى 114.";
  if(D.surahs.some(e=>nm(e)===name&&nm(e)!==x.oname))x.err.name="توجد سورة بهذا الاسم بالفعل.";
  if(Object.keys(x.err).length){MD.err="";return repaint(FIRSTERR)}
- if(x.i>=0&&!warned&&no!==x.ono){const used=daysUsingSurah(x.ono);if(used.length)return ask({title:"أيام في التحدي تستخدم كلمات من سورة «"+x.oname+"»",body:"تستخدمها: "+DAYS(used)+". تُربط كلمات الأيام برقم السورة، فبعد تغييره لن تجد هذه الأيام كلماتها حتى تعدّلها من تبويب «التحدي».",yes:"حفظ رغم ذلك",no:"رجوع",noIcon:IC_PEN,trig:btn,onYes:()=>saveS($('#md [data-a="saveS"]'),true)})}
+ if(x.i>=0&&!warned&&no!==x.ono){const used=daysUsingSurah(x.ono);if(used.length)return ask({title:"أيام في التحدي تستخدم كلمات من سورة «"+x.oname+"»",body:"تستخدمها: "+DAYS(used)+". تُربط كلمات الأيام برقم السورة، فبعد تغييره لن تجد هذه الأيام كلماتها حتى تعدّلها من قسم «التحدي».",yes:"حفظ رغم ذلك",no:"رجوع",noIcon:IC_PEN,trig:btn,onYes:()=>saveS($('#md [data-a="saveS"]'),true)})}
  await saving(btn,async()=>{
   try{
    D=await store.update(ss=>{const dup=ss.findIndex(e=>nm(e)===name);
@@ -848,6 +746,7 @@ async function act(a,v,btn){
  if(a==="login"){const{GoogleAuthProvider,signInWithPopup,signInWithRedirect}=FB.au,p=new GoogleAuthProvider();try{await signInWithPopup(FB.auth,p)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code))signInWithRedirect(FB.auth,p);else if(!/popup-closed|cancelled-popup/.test(e.code))toast(errMsg(e,"تسجيل الدخول"),true)}}
  else if(a==="out")requestClose(async()=>{if(live())await FB.au.signOut(FB.auth);else toast("وضع تجريبي: لا يوجد تسجيل خروج.")});
  else if(a==="reload")await saving(btn,async()=>{await resolveUser(U);render()});
+ else if(a==="mode"){gqMode(night()?"light":"dark");btn.outerHTML=modeBtn();focusOn('[data-a="mode"]')}
  else if(a==="tab"){TAB=v;render();focusOn('.tabs .on')}
  else if(a==="close")requestClose();
  else if(a==="retry"){if(MD&&MD.retry){const f=MD.retry;MD.err="";MD.retry=null;f(btn)}}

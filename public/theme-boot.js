@@ -115,6 +115,16 @@
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = c[0];
   }
+  // the admin's day / night button: the choice is saved in the same record, so the site follows it on this device
+  window.gqMode = function (mode) {
+    set.mode = mode;
+    try {
+      var rec = JSON.parse(localStorage.getItem("gq-set") || "{}");
+      rec.mode = mode; rec.sv = GQ_THEME.SV;
+      localStorage.setItem("gq-set", JSON.stringify(rec));
+    } catch (e) {}
+    apply();
+  };
   apply();
   try { matchMedia("(prefers-color-scheme:dark)").addEventListener("change", apply); } catch (e) {}
 

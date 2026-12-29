@@ -137,8 +137,8 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   (`.lgi`, decorative, `alt=""`) sits before the site name in every header; the word share images hide it, so they
   stay as they were.
 - **The look: liquid glass.** One style, day and night (`.dk` on `<html>`), five palettes that drive the accent and the
-  background glows (`GQ_THEME`, identical in `public/index.html` and `public/theme-boot.js`; the admin's `theme.js` keeps
-  its own colours and default). A surface is `.g`: a translucent gradient, a bright rim (`::before`), a hairline (`::after`). In
+  background glows (`GQ_THEME`, identical in `public/index.html` and `public/theme-boot.js`, which
+  the admin loads too). A surface is `.g`: a translucent gradient, a bright rim (`::before`), a hairline (`::after`). In
   Chromium `public/glass.js` adds refraction at the edge of the surfaces that carry `data-gl`; Safari, iOS and Firefox
   show the stylesheet's blur; a weak device (`html.gsolid`) or no `backdrop-filter` gets a nearly solid fill. The glass
   strength setting writes `--g1 --g2 --gk --sat --bl`. The old "shade" style is gone: a saved one shows glass.
@@ -365,6 +365,12 @@ Every path below is readable by admins only; the public site never reads Firesto
 
 ## 5. Admin panel (`public/admin/index.html`)
 
+- **The look:** the site's glass, colours and fonts, day and night (`public/admin/admin.css`; the owner lifted the old
+  "the admin keeps its look" condition on 2026-12-30). It follows the theme saved for the site on the device, and its
+  day / night button (`gqMode` in `theme-boot.js`) changes that same record. The sections are a bar at the bottom of a
+  phone and in the header from 1024 px. `public/theme.js` and `public/site.css`, the old look, are no longer loaded.
+- **The word editor** also holds the optional fields of a word: its source, the other places it appears in, and its video
+  links (section 4.1).
 - **Sign-in:** Google sign-in through Firebase Auth (`signInWithPopup`, falling back to `signInWithRedirect` when popups
   are blocked). The page loads the Firebase web SDK **10.14.1** from `https://www.gstatic.com/firebasejs/10.14.1/`.
   If `window.FIREBASE_CONFIG` is missing it runs in a **demo mode** that stores changes in `localStorage` only
@@ -392,7 +398,7 @@ Every path below is readable by admins only; the public site never reads Firesto
   on different reads, so a plain `JSON.stringify` comparison saw unchanged words as "changed" and caused false
   conflicts and refused saves. Fixed in `5617e7a` (PR #7). Stored Quran text is compared exactly and never
   normalized.
-- **Version history and restore:** the Tools tab («أدوات») has the version history («سجل النسخ»). It lists
+- **Version history and restore:** the Tools section («الأدوات») has the version history («سجل النسخ»). It lists
   `history/` rows, shows what changed between versions (`public/admin/history-logic.js`), and can restore a version.
   A restore is a **new** version with `kind: "restore"` and `restoredFrom`, never an overwrite. Nothing in the
   history can be changed or deleted, even by the owner. The old Undo button was removed with this change (`ab2ef6c`).

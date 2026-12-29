@@ -140,7 +140,8 @@ console.log("\n== a word saved with no edit ==");
 }
 {
   const { ctx, p } = await fresh(); let plain = 0, other = 0, rev = 6;
-  for (const [si, wi] of ALL) { await openWord(p, si, wi); await pressSave(p); const s = await seen(p), d = await raw("public/data"); if (plainSave(s) && d.rev === rev + 1) plain++; else { other++; if (s.windowOpen || s.conflicts) await p.evaluate(() => closeWin(false)); } rev = d.rev; await p.evaluate(() => { const t = document.querySelector("#toast"); t.style.display = "none"; }); }
+  await tab(p, "w");
+  for (const [si, wi] of ALL) { await p.evaluate((v) => document.querySelector(`[data-a="editW"][data-v="${v}"]`).click(), si + "." + wi); await p.waitForSelector("#e-m"); await p.click('[data-a="saveW"]'); await ended(p); const s = await seen(p), d = await raw("public/data"); if (plainSave(s) && d.rev === rev + 1) plain++; else { other++; if (s.windowOpen || s.conflicts) await p.evaluate(() => closeWin(false)); } rev = d.rev; await p.evaluate(() => { const t = document.querySelector("#toast"); t.style.display = "none"; }); }
   const d = await raw("public/data");
   check(`every word (${ALL.length}): each makes one version, with no false message`, plain === ALL.length && other === 0, { plain, other });
   check("every word: the words are identical at the end, and there is one row per save plus the baseline", eq(d.surahs, WORDS) && (await revs("history")).length === ALL.length + 1);
