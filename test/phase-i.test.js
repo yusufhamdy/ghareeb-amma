@@ -24,6 +24,7 @@ const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
+const { transitionsDone } = require("../scripts/ci/settle.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
@@ -313,6 +314,7 @@ test("I2: the real settings controls still change the theme (mouse and keyboard)
     await loadRoute(page, e.base, "", null);
     await page.click("#gear");
     await page.waitForSelector("#sh.open", { timeout: 5000 });
+    await transitionsDone(page, "#sh .p");
 
     await page.click('#sh [data-m="dark"]');
     let s = await page.evaluate(() => JSON.parse(localStorage.getItem("gq-set")));

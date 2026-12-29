@@ -178,13 +178,10 @@ const SURAH_NO = {
   "\u0627\u0644\u0646\u0628\u0623": 78,
 };
 
-// Extra rules the app renders with JS/markup the static pages also need (footer,
-// legal paragraphs, the standalone legal <main>). ASCII only.
+// Extra rules the app renders with JS/markup the static pages also need (legal
+// paragraphs, the standalone legal <main>). ASCII only.
 const STATIC_CSS_TAIL =
-  // Q3: the static footer mirrors the app's footer (.ft) exactly; the link row
-  // (.fl, 13px) comes from the extracted app stylesheet unchanged.
-  "\nfooter{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--ln);text-align:center}\n" +
-  ".para{font-size:17px;line-height:1.95;margin:0 0 14px}\n" +
+  "\n.para{font-size:17px;line-height:1.95;margin:0 0 14px}\n" +
   ".legal{max-width:680px;margin:0 auto;padding:22px 18px 60px}\n" +
   // M2: the app stacks a card's own children with its flex gap (its cards are
   // flex columns, e.g. .cols .card{...gap:8px} in the app's <style>). The
@@ -482,7 +479,7 @@ function breadcrumb(trail) {
 
 function staticFooter(year, L) {
   return (
-    '<footer><div class="fl"><a href="' + L.base + '/about/">' + L.F_ABOUT + '</a><a href="' + L.base + '/privacy/">' + L.F_PRIVACY +
+    '<footer class="ft g"><div class="fl"><a href="' + L.base + '/about/">' + L.F_ABOUT + '</a><a href="' + L.base + '/privacy/">' + L.F_PRIVACY +
     '</a><a href="' + L.base + '/terms/">' + L.F_TERMS + '</a><a href="' + L.base + '/rights/">' + L.F_RIGHTS + "</a>" + installLink(L) + '</div><div class="m">' +
     L.COPY + " " + year + " " + L.LOGO + "</div></footer>\n"
   );
