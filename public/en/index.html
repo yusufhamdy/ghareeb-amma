@@ -448,6 +448,20 @@ html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px
 .btn.o svg{color:var(--ac)}
 .ply{width:52px;height:52px;flex:none;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ac);background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:inset 0 1px 1px var(--kr),0 calc(8px + 3px*var(--lift,0)) calc(16px + 4px*var(--lift,0)) calc(-8px + 2px*var(--lift,0)) var(--sh),0 0 0 .5px var(--edge)}
 .i-pause,.playing .i-play{visibility:hidden}.playing .i-pause{visibility:visible}
+/* small answers to a touch. A press goes in at once and comes back softly; one icon turns into the other */
+:is(a.g,button.g,.btn,.opt,.pnb,.chip,.ply,.dcard){transition:--lift .25s ease-out,transform .42s cubic-bezier(.3,1.45,.5,1)}:is(a.g,button.g,.btn,.opt,.pnb,.chip,.ply):where(:not([aria-disabled="true"])):active{transform:scale(.95);transition-duration:.25s,.08s}
+.ply :is(.i-play,.i-pause){transform-origin:50% 50%;transition:transform .32s cubic-bezier(.3,1.3,.5,1),opacity .16s,visibility .16s}.i-pause,.playing .i-play{opacity:0;transform:scale(.5) rotate(-40deg)}.playing .i-pause{opacity:1;transform:none}
+/* the arrow of a "go" button leans the way it goes */
+.cda .btn svg{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}.cda .btn:active svg{transform:translateX(calc(5px*var(--way,-1)))}@media(hover:hover){.cda .btn:hover svg{transform:translateX(calc(5px*var(--way,-1)))}}[dir=ltr]{--way:1}
+/* waiting: a ring with a tail, around a play button and on the first loading screen */
+.ply{position:relative}.ply.wait::after,.lb i{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,transparent 25%,var(--ac));-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:ring .95s linear infinite}@keyframes ring{to{transform:rotate(1turn)}}
+.lb{position:relative;width:38px;height:38px;border-radius:50%;background:none;box-shadow:inset 0 0 0 3px var(--ln);overflow:visible}.lb i{inset:0;width:auto;height:auto}
+/* the small player: bars that move while the voice does */
+.eq{display:flex;align-items:center;gap:3px;height:18px;margin-inline:2px;flex:none}.eq u{width:3px;height:100%;border-radius:2px;background:var(--ac);transform:scaleY(.22);transition:transform .3s ease-out}.mini.on .eq u{animation:eq 1.1s ease-in-out infinite alternate}.mini.on .eq u:nth-child(2){animation-duration:.8s;animation-delay:-.5s}.mini.on .eq u:nth-child(3){animation-duration:1.3s;animation-delay:-.9s}.mini.on .eq u:nth-child(4){animation-duration:.95s;animation-delay:-.3s}@keyframes eq{to{transform:scaleY(.95)}}
+/* a check mark is drawn, not switched on */
+:is(.toast,.pickr [aria-checked="true"]) svg path[d^="M5 12l5"],.pickr [aria-checked="true"] i path{stroke-dasharray:26;animation:draw .38s cubic-bezier(.3,0,.2,1) backwards}@keyframes draw{from{stroke-dashoffset:26}}
+.cm :is(.ply .i-play,.ply .i-pause,.cda .btn svg,.eq u,.ply){transition:none}.cm :is(.eq u,.toast svg path,.pickr path){animation:none!important}.cm .cda .btn svg{transform:none!important}
+@media(prefers-reduced-motion:reduce){.ply .i-play,.ply .i-pause,.cda .btn svg,.eq u,.ply{transition:none!important}.eq u,.toast svg path,.pickr path{animation:none!important}.cda .btn svg{transform:none!important}}
 .ib{width:46px;height:46px;color:var(--tx)}
 .rc{display:inline-flex;gap:6px;align-items:center;height:36px;border:0;border-radius:18px;padding-block:0;padding-inline:11px 9px;font-size:14px;font-weight:600;color:var(--tx);cursor:pointer;white-space:nowrap;position:relative}
 .rc:not(.g){background:rgba(255,255,255,.5);box-shadow:inset 0 1px 1px var(--kr),0 0 0 .5px var(--edge)}.dk .rc:not(.g){background:rgba(255,255,255,.09)}
@@ -468,7 +482,10 @@ mark::before{border-radius:9px;background:var(--hl)}
 /* headwords in the Mushaf page glyphs (QCF.headword): --fs is the size wanted, and the longest line (--n em) always fits
    the width of the nearest size container */
 .qh{--qcf-size:1em;font-size:min(var(--fs,1em),calc(var(--fw,96cqw) / var(--n,1)));line-height:var(--qlh,1.5)}
-.qh>.qcf-g{--qcf-size:1em}.qh .qcf-g .w{line-height:1;font-size:1em}.qh>.qcf-g>.w{display:block;width:auto;line-height:inherit}
+.qh>.qcf-g{--qcf-size:1em}.qh .qcf-g .w{line-height:0;font-size:1em}.qh>.qcf-g>.w{display:block;width:auto}
+/* the height of a line and the place of its baseline come from this box, never from the heights stored in the fonts:
+   Safari on the iPhone reads those in its own way and drew the word higher */
+.ql::before{content:"";display:inline-block;height:1.5em;vertical-align:-.16em}
 /* two or more words: one line (--f1) as long as its letters are at least --fmin high, else two lines (--f2). --tw is 0 on
    one line and very large on two, so it picks one of two lengths: the sizes here, the empty space above and below there */
 .qh{--sa:calc(var(--a,0)*1em);--sz:calc(var(--z,0)*1em)}
@@ -499,7 +516,7 @@ nav.g .t svg{width:23px;height:23px}
 .dkn{display:inline-flex;gap:6px;align-items:center;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;color:color-mix(in srgb,var(--ac) 88%,var(--tx));font-weight:600;font-size:14px;cursor:pointer}
 .sm{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ac);cursor:pointer}.sm>span{position:absolute;inset:-4px}
 /* a card that leaves the pile goes past the edge of the screen: the page must not scroll after it */
-html{overflow-x:clip}
+html,body{overflow-x:clip}
 @media(hover:hover){.cd{cursor:grab}.cd:active{cursor:grabbing}}
 .deck{position:relative;height:344px;margin-bottom:18px;touch-action:pan-y pinch-zoom}
 .cd{position:absolute;inset:0;border-radius:34px;padding:18px 20px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;user-select:none;-webkit-user-select:none;will-change:transform}
@@ -597,6 +614,9 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .pick{position:fixed;inset:auto 0 10px;width:min(460px,calc(100% - 20px));max-height:calc(100% - 130px);margin:0 auto;padding:12px 20px 10px;border:0;border-radius:40px;color:var(--tx);background:linear-gradient(180deg,#fff,#FAFBF8);box-shadow:0 -10px 50px -20px var(--sh);overflow:hidden;flex-direction:column}
 .pick[open]{display:flex}.dk .pick{background:linear-gradient(180deg,#222A4E,#141A34)}
 .pick::backdrop{background:rgba(20,40,32,.22)}
+.pick{animation:pickin .32s cubic-bezier(.2,.8,.2,1)}.pick::backdrop{animation:fadein .32s}.pick.out{animation:pickout .24s ease-in forwards}.pick.out::backdrop{animation:fadeout .24s forwards}
+@keyframes pickin{from{opacity:0;transform:translateY(var(--from,70px))}}@keyframes fadein{from{opacity:0}}@keyframes pickout{to{opacity:0;transform:translateY(var(--from,70px))}}@keyframes fadeout{to{opacity:0}}.cm .pick,.cm .pick::backdrop{animation:none}
+@media(prefers-reduced-motion:reduce){.pick,.pick::backdrop{animation:none!important}}
 .pick::before{content:"";flex:none;width:40px;height:5px;margin:0 auto 10px;border-radius:3px;background:var(--ln)}
 .pickh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}.pickh h2{font-size:22px}.pickh p{margin:0;font-size:14px;color:var(--mu)}.pickh .mix{margin-top:-4px;margin-inline-end:-12px}
 .pickl{overflow:auto}.pickr{display:flex;align-items:center;gap:10px;height:60px}.pickr+.pickr{border-top:1px solid var(--ln)}
@@ -676,7 +696,7 @@ nav.g .dt{inset-inline-start:8px;top:8px}
 .chp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,812px);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(32px,5vw,64px);align-items:center}.chp>.cht{grid-area:1/1;align-self:end}.chp>.cht h1{font-size:clamp(40px,4vw,54px)}.chp>.chc{display:contents}.chp>.chc::before,.chp>.chc::after{display:none}.chs{grid-area:2/1;margin-top:28px}.cha{grid-area:3/1;margin-top:28px;align-self:start}
 .chp .chg.g{grid-area:1/2/-1/3;padding:42px 40px 28px;border-radius:44px;gap:30px}.chp .cg{row-gap:24px}
 #sh .p:has(.psw){top:106px;bottom:auto;transform:none;inset-inline-end:calc((100% - var(--pw))/2);inset-inline-start:auto;width:420px;margin:0;max-height:calc(100% - 126px)}
-.pick{inset-block:106px auto;inset-inline:auto calc((100vw - var(--pw))/2);margin:0;max-height:calc(100% - 126px)}.pick::before{display:none}.pick{padding-top:22px}
+.pick{inset-block:106px auto;inset-inline:auto calc((100vw - var(--pw))/2);margin:0;max-height:calc(100% - 126px);--from:-14px}.pick::before{display:none}.pick{padding-top:22px}
 }
 @media(max-height:500px) and (orientation:landscape) and (max-width:1023px){nav.g{height:40px;bottom:max(6px,env(safe-area-inset-bottom))}nav.g .ind{top:4px;bottom:4px}.mini{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 48px)}}
 .cm .cd,.cm .scn{transition:none}

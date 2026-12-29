@@ -155,10 +155,15 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   list of reciters, the picker and the small player; the choice is kept on the device (`gq-rec`).
   When a reciter joins an ayah to the one before or after it, its file holds the whole passage from pause to pause, and
   `JOINED` in `player.js` gives the range the small player shows (owner decision: no ayah is cut in the middle of a breath).
+  Ayat that share a passage share one file, named after the first of them.
 - **Install message.** `public/install.js`. It opens by itself after 8 seconds on a page, when no ayah plays and no panel
   is open, twice at most and 30 days apart (`gq-inst` in `localStorage`). The footer link opens it at any time.
+- **Headword lines.** The height of a headword's line and its baseline come from the `.ql::before` box, never from the
+  font: Safari on the iPhone reads the height tables of the Mushaf fonts in its own way and drew the words too high.
 - **Home deck.** `public/deck.js`: word cards that change every 7 s, on a swipe or with a button. It waits while an ayah
   plays, while it is touched or focused, and when it is not seen.
+  The top card slides out, goes round behind the others and comes to rest at the back. `body` clips what leaves the
+  page, because Safari on the iPhone otherwise lets the whole page slide sideways (`test/deck-touch.test.js`).
 - **Card grids: a short row is centred.** In the grids of cards (a surah's words in the app and on the static surah
   pages, the surahs list, quiz options, challenge days), a short row (a grid with fewer cards than columns, or the
   last row of a longer grid) is centred and every card keeps its full-row width. The grid keeps its 1fr columns and

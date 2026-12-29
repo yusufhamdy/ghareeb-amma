@@ -20,11 +20,17 @@
     ["tablawi", "Muhammad Al-Tablawi", "Al-Tablawi"],
     ["jibreel", "Muhammad Jibreel", "Muhammad Jibreel"],
     ["dosari", "Yasser Al-Dosari", "Al-Dosari"],
+    ["qatami", "Nasser Al-Qatami", "Al-Qatami"],
+    ["muaiqly", "Maher Al-Muaiqly", "Al-Muaiqly"],
+    ["ghamdi", "Saad Al-Ghamdi", "Al-Ghamdi"],
     ["shuraim", "Saud Al-Shuraim", "Al-Shuraim"],
     ["ayyub", "Muhammad Ayyub", "Muhammad Ayyub"],
     ["hudhaify", "Ali Al-Hudhaify", "Al-Hudhaify"],
     ["shatri", "Abu Bakr Al-Shatri", "Al-Shatri"],
     ["rifai", "Hani Al-Rifai", "Al-Rifai"],
+    ["jaber", "Ali Jaber", "Ali Jaber"],
+    ["abbad", "Fares Abbad", "Fares Abbad"],
+    ["turki", "Badr Al-Turki", "Al-Turki"],
     ["hameed", "Ahmad bin Talib bin Humaid", "Bin Humaid"]
   ] : [
     ["minshawi", "\u0645\u062d\u0645\u062f \u0635\u062f\u064a\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a", "\u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a"],
@@ -35,11 +41,17 @@
     ["tablawi", "\u0645\u062d\u0645\u062f \u0645\u062d\u0645\u0648\u062f \u0627\u0644\u0637\u0628\u0644\u0627\u0648\u064a", "\u0627\u0644\u0637\u0628\u0644\u0627\u0648\u064a"],
     ["jibreel", "\u0645\u062d\u0645\u062f \u062c\u0628\u0631\u064a\u0644", "\u0645\u062d\u0645\u062f \u062c\u0628\u0631\u064a\u0644"],
     ["dosari", "\u064a\u0627\u0633\u0631 \u0627\u0644\u062f\u0648\u0633\u0631\u064a", "\u0627\u0644\u062f\u0648\u0633\u0631\u064a"],
+    ["qatami", "\u0646\u0627\u0635\u0631 \u0627\u0644\u0642\u0637\u0627\u0645\u064a", "\u0627\u0644\u0642\u0637\u0627\u0645\u064a"],
+    ["muaiqly", "\u0645\u0627\u0647\u0631 \u0627\u0644\u0645\u0639\u064a\u0642\u0644\u064a", "\u0627\u0644\u0645\u0639\u064a\u0642\u0644\u064a"],
+    ["ghamdi", "\u0633\u0639\u062f \u0627\u0644\u063a\u0627\u0645\u062f\u064a", "\u0627\u0644\u063a\u0627\u0645\u062f\u064a"],
     ["shuraim", "\u0633\u0639\u0648\u062f \u0627\u0644\u0634\u0631\u064a\u0645", "\u0627\u0644\u0634\u0631\u064a\u0645"],
     ["ayyub", "\u0645\u062d\u0645\u062f \u0623\u064a\u0648\u0628", "\u0645\u062d\u0645\u062f \u0623\u064a\u0648\u0628"],
     ["hudhaify", "\u0639\u0644\u064a \u0627\u0644\u062d\u0630\u064a\u0641\u064a", "\u0627\u0644\u062d\u0630\u064a\u0641\u064a"],
     ["shatri", "\u0623\u0628\u0648 \u0628\u0643\u0631 \u0627\u0644\u0634\u0627\u0637\u0631\u064a", "\u0627\u0644\u0634\u0627\u0637\u0631\u064a"],
     ["rifai", "\u0647\u0627\u0646\u064a \u0627\u0644\u0631\u0641\u0627\u0639\u064a", "\u0627\u0644\u0631\u0641\u0627\u0639\u064a"],
+    ["jaber", "\u0639\u0644\u064a \u062c\u0627\u0628\u0631", "\u0639\u0644\u064a \u062c\u0627\u0628\u0631"],
+    ["abbad", "\u0641\u0627\u0631\u0633 \u0639\u0628\u0627\u062f", "\u0641\u0627\u0631\u0633 \u0639\u0628\u0627\u062f"],
+    ["turki", "\u0628\u062f\u0631 \u0627\u0644\u062a\u0631\u0643\u064a", "\u0627\u0644\u062a\u0631\u0643\u064a"],
     ["hameed", "\u0623\u062d\u0645\u062f \u0628\u0646 \u0637\u0627\u0644\u0628 \u0628\u0646 \u062d\u0645\u064a\u062f", "\u0627\u0628\u0646 \u062d\u0645\u064a\u062f"]
   ];
   // Ayat the reciter joins to the next or the one before: the file runs from pause to pause, and the player names the range.
@@ -48,7 +60,13 @@
     shuraim: { "086002": [1, 3], "086003": [1, 3], "086007": [6, 7], "100001": [1, 2], "100002": [1, 2], "107007": [6, 7] },
     shatri: { "107007": [6, 7] },
     rifai: { "080028": [27, 28], "088015": [15, 16], "088016": [15, 16], "093002": [1, 2], "100004": [4, 5], "107007": [6, 7] },
-    hameed: { "088015": [15, 16], "088016": [15, 16] }
+    hameed: { "088015": [15, 16], "088016": [15, 16] },
+    turki: { "078034": [33, 34], "081017": [17, 18], "084011": [11, 12], "086002": [2, 3], "086003": [2, 3], "088015": [15, 16], "088016": [15, 16], "091006": [6, 7], "093002": [1, 2] },
+    qatami: { "078034": [33, 34], "079001": [1, 3], "079002": [1, 3], "079003": [1, 3], "079004": [4, 5], "079005": [4, 5], "093002": [1, 2], "099002": [2, 3], "101009": [8, 9], "104001": [1, 3], "106002": [1, 2] },
+    muaiqly: { "079001": [1, 3], "079002": [1, 3], "079003": [1, 3], "080028": [27, 28], "081002": [1, 2], "081004": [3, 4], "081006": [5, 6], "081017": [17, 18], "083014": [13, 14], "084011": [10, 11], "084014": [14, 15], "086007": [6, 7], "088015": [15, 16], "088016": [15, 16], "090014": [13, 14], "090016": [15, 16], "091010": [9, 10], "092014": [12, 14], "093002": [1, 2], "096018": [17, 18], "100002": [2, 3], "100003": [2, 3], "100005": [5, 6], "101009": [8, 9], "106002": [1, 2], "107007": [6, 7] },
+    abbad: { "078034": [33, 36], "079002": [2, 3], "079003": [2, 3], "080028": [27, 29], "080030": [30, 31], "080031": [30, 31], "081016": [15, 16], "081017": [17, 18], "081024": [23, 24], "084011": [10, 11], "084017": [16, 17], "086002": [1, 2], "086003": [3, 4], "086009": [8, 9], "087005": [5, 6], "088015": [14, 15], "088016": [16, 17], "090002": [1, 2], "090016": [15, 16], "091006": [6, 7], "091010": [9, 10], "093002": [1, 3], "093003": [1, 3], "094003": [3, 4], "096018": [17, 18], "099002": [1, 2], "100001": [1, 3], "100002": [1, 3], "100003": [1, 3], "100004": [4, 5], "100005": [4, 5], "101009": [8, 9], "104001": [1, 2], "104004": [4, 5], "106002": [1, 2], "107007": [6, 7], "112002": [2, 4], "113003": [3, 4], "113004": [3, 4], "114004": [4, 5] },
+    jaber: { "078034": [33, 35], "079001": [1, 4], "079002": [1, 4], "079003": [1, 4], "079004": [1, 4], "080028": [27, 30], "080030": [27, 30], "080031": [31, 32], "081016": [15, 18], "081017": [15, 18], "081024": [23, 24], "083007": [7, 9], "083019": [18, 21], "083027": [27, 28], "084011": [10, 11], "084014": [14, 15], "086002": [1, 2], "086003": [1, 3], "086007": [5, 7], "086009": [9, 10], "087005": [1, 5], "088006": [6, 7], "088015": [13, 16], "088016": [13, 16], "089019": [19, 20], "090002": [1, 4], "090014": [11, 14], "090016": [15, 16], "091006": [5, 8], "091010": [9, 10], "092014": [14, 16], "093002": [1, 3], "093003": [1, 3], "094003": [2, 4], "101005": [4, 5], "101009": [8, 9], "104004": [4, 5], "107007": [6, 7] },
+    ghamdi: { "078025": [24, 25], "078034": [31, 34], "079001": [1, 4], "079002": [1, 4], "079003": [1, 4], "079004": [1, 4], "079010": [10, 12], "079030": [30, 32], "080030": [30, 31], "080031": [30, 31], "081002": [1, 2], "081015": [15, 16], "081016": [15, 16], "081017": [17, 18], "081024": [22, 24], "083007": [7, 8], "083019": [18, 20], "083027": [27, 28], "084011": [11, 12], "084017": [17, 19], "086002": [1, 3], "086003": [1, 3], "086009": [8, 10], "087005": [1, 5], "088015": [13, 16], "088016": [13, 16], "089019": [19, 20], "090014": [13, 15], "091006": [5, 6], "091010": [9, 10], "093002": [1, 2], "094003": [1, 3], "096018": [17, 18], "099002": [2, 3], "100001": [1, 3], "100002": [1, 3], "100003": [1, 3], "100004": [4, 5], "100005": [4, 5], "101009": [8, 9], "104001": [1, 2], "105004": [3, 4], "107007": [6, 7], "112002": [1, 2] }
   };
   var KEY = "gq-rec", SITE = EN ? "Ghareeb Al Quran" : "\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646";
   var T = EN ? { LISTEN: "Listen to the ayah", PAUSE: "Pause", CLOSE: "Close", PICK: "Choose a reciter", EVERYWHERE: "Used across the whole site", SAMPLE: "Listen to ", PAIR: "Ayat ", AND: " and ", AYAT: "Ayat ", TO: " to ",
@@ -58,7 +76,7 @@
   var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>';
   var CROSS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
-  var audio = null, now = null, bar = null, dialog = null;
+  var audio = null, now = null, slow = 0, bar = null, dialog = null;
 
   function find(id) { return RECITERS.filter(function (r) { return r[0] === id; })[0]; }
   function chosen() {
@@ -92,7 +110,7 @@
 
   // now: { ids, i, title, rec, sample }
   function same(b) {
-    if (!now || b.getAttribute("data-play") !== now.ids.join(",")) return false;
+    if (!now || b.getAttribute("data-play") !== now.key) return false;
     return (b.getAttribute("data-rec") || null) === (now.sample ? now.rec[0] : null);
   }
   function paint() {
@@ -106,24 +124,49 @@
       } else b.setAttribute("aria-pressed", is ? "true" : "false");
     });
     drawBar();
+    if (!on) waiting(false);
     document.dispatchEvent(new CustomEvent("gq-audio", { detail: { playing: on } }));
   }
 
+  // the ayah is still on its way: a ring turns around the button, only when it takes a moment
+  function waiting(on) {
+    clearTimeout(slow);
+    var show = function () { document.querySelectorAll(".ply").forEach(function (b) { b.classList.toggle("wait", on && b.classList.contains("playing")); }); };
+    if (on) slow = setTimeout(show, 200); else show();
+  }
+
   function load(start) {
-    audio.src = "/audio/" + now.rec[0] + "/" + now.ids[now.i] + ".mp3";
+    audio.src = "/audio/" + now.rec[0] + "/" + file(now.ids[now.i], now.rec) + ".mp3";
     if (!start) return;
     var p = audio.play();
     if (p && p.catch) p.catch(function (e) { if (e && e.name !== "AbortError") fail(); });
     session();
   }
+  // the ayat a file holds: [first, last]
+  function span(id, rec) { return (JOINED[rec[0]] || {})[id] || [+id.slice(3), +id.slice(3)]; }
+  // ayat that share a passage share one file, named after the first of them
+  function file(id, rec) {
+    var all = JOINED[rec[0]] || {}, s = all[id];
+    return s ? Object.keys(all).sort().filter(function (x) { return x.slice(0, 3) === id.slice(0, 3) && all[x][0] === s[0] && all[x][1] === s[1]; })[0] : id;
+  }
+  // an ayah that another file of the same button already holds is not played twice
+  function once(ids, rec) {
+    return ids.reduce(function (list, id) {
+      var s = span(id, rec), n = +id.slice(3), inside = function (r, k) { return r[0] <= k && k <= r[1]; };
+      if (list.some(function (x) { return inside(span(x, rec), n); })) return list;
+      return list.filter(function (x) { return !inside(s, +x.slice(3)); }).concat(id);
+    }, []);
+  }
   // "Surah X \u00b7 Ayah 7", or the range the reciter joins
   function heading(ids, title, rec) {
-    var j = (JOINED[rec[0]] || {})[ids[0]], dot = title.lastIndexOf(" \u00b7 ");
-    return j && dot > 0 ? title.slice(0, dot + 3) + (j[1] - j[0] === 1 ? T.PAIR + j[0] + T.AND : T.AYAT + j[0] + T.TO) + j[1] : title;
+    var dot = title.lastIndexOf(" \u00b7 "), all = ids.map(function (id) { return span(id, rec); }), from = all[0][0], to = all[all.length - 1][1];
+    if (dot < 0 || !all.some(function (r) { return r[0] < r[1]; })) return title;
+    return title.slice(0, dot + 3) + (to - from === 1 ? T.PAIR + from + T.AND : T.AYAT + from + T.TO) + to;
   }
   function start(ids, title, rec, sample) {
     if (!audio) create();
-    now = { ids: ids, i: 0, title: heading(ids, title, rec), rec: rec, sample: sample };
+    var files = once(ids, rec);
+    now = { key: ids.join(","), ids: files, i: 0, title: heading(files, title, rec), rec: rec, sample: sample };
     load(true);
   }
   function stop() {
@@ -151,7 +194,9 @@
   function create() {
     audio = new Audio();
     audio.preload = "auto";
-    audio.addEventListener("play", paint);
+    audio.addEventListener("play", function () { paint(); if (audio.readyState < 3) waiting(true); });
+    audio.addEventListener("waiting", function () { waiting(true); });
+    audio.addEventListener("playing", function () { waiting(false); });
     audio.addEventListener("pause", function () { if (now && !audio.ended) paint(); });
     audio.addEventListener("error", function () { if (now && audio.getAttribute("src")) fail(); });
     audio.addEventListener("timeupdate", progress);
@@ -176,13 +221,14 @@
       bar.className = "g mini";
       bar.setAttribute("role", "group");
       bar.setAttribute("aria-label", T.LISTEN);
-      bar.innerHTML = '<button type="button" class="ply" data-mini="toggle">' + ICON.play + '</button><div class="mit"><b></b><span></span></div><button type="button" class="mix" data-mini="close" aria-label="' + T.CLOSE + '">' + CROSS + '</button><i class="mip"></i>';
+      bar.innerHTML = '<button type="button" class="ply" data-mini="toggle">' + ICON.play + '</button><div class="mit"><b></b><span></span></div><i class="eq" aria-hidden="true"><u></u><u></u><u></u><u></u></i><button type="button" class="mix" data-mini="close" aria-label="' + T.CLOSE + '">' + CROSS + '</button><i class="mip"></i>';
       document.body.appendChild(bar);
     }
     bar.querySelector("b").textContent = now.title;
     bar.querySelector(".mit span").textContent = now.rec[1];
     var b = bar.querySelector(".ply"), on = playing();
     b.classList.toggle("playing", on);
+    bar.classList.toggle("on", on);
     b.setAttribute("aria-label", on ? T.PAUSE : T.LISTEN);
     progress();
   }
@@ -214,7 +260,8 @@
       dialog.remove();
       dialog = null;
     });
-    dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("click", function (e) { if (e.target === dialog) shut(); });
+    dialog.addEventListener("cancel", function (e) { e.preventDefault(); shut(); });
     dialog.addEventListener("keydown", function (e) {
       if (e.key === "Escape") e.stopPropagation(); // closes the picker only, not the settings under it
       var step = { ArrowDown: 1, ArrowLeft: 1, ArrowUp: -1, ArrowRight: -1 }[e.key], r = [].slice.call(dialog.querySelectorAll('[role="radio"]')), i = r.indexOf(document.activeElement);
@@ -227,6 +274,13 @@
     document.body.appendChild(dialog);
     dialog.showModal();
     dialog.querySelector('[aria-checked="true"]').focus();
+  }
+  // the list slides away; at once when motion is off
+  function shut() {
+    if (!dialog || dialog.classList.contains("out")) return;
+    var d = dialog;
+    d.classList.add("out");
+    Promise.all(d.getAnimations().map(function (a) { return a.finished; })).catch(function () {}).then(function () { d.close(); });
   }
   function pick(id) {
     choose(id);
@@ -246,8 +300,12 @@
       start(t.getAttribute("data-play").split(","), t.getAttribute("data-title"), rec || chosen(), !!rec);
     } else if (t.hasAttribute("data-reciter")) openPicker();
     else if (t.hasAttribute("data-mini")) { if (t.getAttribute("data-mini") === "close") stop(); else toggle(); }
-    else if (t.getAttribute("data-pick") === "close") dialog.close();
-    else pick(t.getAttribute("data-pick"));
+    else if (t.getAttribute("data-pick") === "close") shut();
+    else {
+      pick(t.getAttribute("data-pick"));
+      // a tap or Enter is the choice: the mark is seen on the name, then the list closes. The arrow keys only move it
+      if (e.isTrusted) setTimeout(shut, 320);
+    }
   });
   // another page of the app: its ayah is not on screen any more
   window.addEventListener("hashchange", function () { if (dialog) dialog.close(); stop(); });
