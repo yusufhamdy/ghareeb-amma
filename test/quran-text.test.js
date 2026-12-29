@@ -69,7 +69,12 @@ test("every segment in words.json is a contiguous piece of its official ayah", (
     }));
   });
   assert.deepStrictEqual(bad, [], "segments that fail");
-  assert.strictEqual(n, 74, "all 74 segments checked");
+  assert.strictEqual(n, 280, "all 280 segments checked");
+  // the other places of the repeated words
+  let places = 0;
+  WORDS.forEach((e) => e.ayahs.forEach((a) => (a.also || []).forEach((o) => { places++; AyahCheck.check(o.segments, o.no, quran.ayah).forEach((p) => bad.push(o.no + ":" + o.label + " " + p.why)); })));
+  assert.deepStrictEqual(bad, [], "other places that fail");
+  assert.strictEqual(places, 42, "all 42 other places checked");
 });
 
 test("the rule: byte for byte; NFC or NFD text, a wrong number or an extra mark fails", () => {
@@ -99,7 +104,11 @@ test("the static word pages show the same segments, and they pass", async () => 
   let pages = 0;
   for (const r of buildRecords(WORDS)) {
     const html = fs.readFileSync(path.join(PUBLIC, "word", r.slug + ".html"), "utf8");
-    let ay = (html.match(/<div class="ay q">([\s\S]*?)<\/div>/) || [])[1] || "";
+    // a repeated word has one block per place; each is checked against its own ayah
+    const blocks = [...html.matchAll(/<div class="ay q"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+    assert.strictEqual(blocks.length, r.places.length, r.slug + ": one ayah block per place");
+    r.places.forEach((place, pi) => {
+    let ay = blocks[pi];
     // QCF V2 (qcf.js): the official text is the .qcf-t layer; the glyph layer (.qcf-g, aria-hidden) holds page-font codes
     const t = ay.match(/^<span class="qcf" data-p="[0-9 ]+" data-qs="[0-9]+"><span class="qcf-t">([\s\S]*?)<\/span><span class="qcf-g" aria-hidden="true">[\s\S]*<\/span><\/span>$/);
     if (t) ay = t[1];
@@ -107,13 +116,14 @@ test("the static word pages show the same segments, and they pass", async () => 
     ay = ay.replace(/<span class="nb">|<\/span>/g, ""); // no-break wrappers (K) are layout only
     assert.ok(ay != null, r.slug + ": has the ayah block");
     const shown = [...ay.matchAll(/\ufd3f([\s\S]*?)<mark>([\s\S]*?)<\/mark>([\s\S]*?)\ufd3e/g)].map((m) => ({ before: unesc(m[1]), hl: unesc(m[2]), after: unesc(m[3]) }));
-    const segs = r.ayah.segments;
+    const segs = pi ? place.segments : r.ayah.segments;
     assert.strictEqual(shown.length, segs.length, r.slug + ": segment count");
     shown.forEach((g, i) => {
       // the page shows the mark widened to whole written words (qtext.js markParts); the text is the data
       const k = QText.markParts(segs[i]);
       assert.deepStrictEqual(g, { before: k.pre, hl: k.mark, after: k.post }, r.slug + ": segment " + i + " is the data");
-      assert.deepStrictEqual(AyahCheck.check([Object.assign({ num: segs[i].num }, g)], r.no, quran.ayah), [], r.slug + ": segment " + i + " passes");
+      assert.deepStrictEqual(AyahCheck.check([Object.assign({ num: segs[i].num }, g)], place.no, quran.ayah), [], r.slug + ": segment " + i + " passes");
+    });
     });
     pages++;
   }

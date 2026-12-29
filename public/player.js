@@ -310,6 +310,8 @@
   // another page of the app: its ayah is not on screen any more
   window.addEventListener("hashchange", function () { if (dialog) dialog.close(); stop(); });
 
+  document.addEventListener("place", stop); // the word page shows another ayah (word-view.js)
+
   function init() {
     names(document);
     new MutationObserver(function (l) {

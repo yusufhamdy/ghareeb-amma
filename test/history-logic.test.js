@@ -24,7 +24,7 @@ const q = (w) => "«" + w + "»";
 const EDIT_MEANING = "تعديل معنى ", ADD = "إضافة ", DEL = "حذف ", SEP = " · ";
 
 test("the fields and the identity are the merge's", () => {
-  assert.deepStrictEqual(WM.FIELDS, ["surah", "word", "meaning", "label", "segments"]);
+  assert.deepStrictEqual(WM.FIELDS, ["surah", "word", "meaning", "label", "segments", "source", "also", "reelIg", "reelTt", "reelYt"]);
   const next = clone(base());
   next[0].words[1] = E; // renamed: its meaning and its ayah are unchanged, so it is the same word
   const d = H.diff(base(), next, NAME);

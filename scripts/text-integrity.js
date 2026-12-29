@@ -6,7 +6,7 @@
  *   - fffd:        U+FFFD (a replacement character: bytes were lost somewhere);
  *   - mojibake:    UTF-8 Arabic read as Latin-1 (a lead byte shown as one of U+00D8-U+00DB followed by a
  *                  U+0080-U+00BF continuation byte, e.g. the D8/D9 pairs every Arabic letter turns into);
- *   - presentation: Arabic presentation forms (U+FB50-U+FDFF, U+FE70-U+FEFF) other than the ornate parentheses
+ *   - presentation: Arabic presentation forms (U+FB50-U+FDFF, U+FE70-U+FEFF) other than U+FDFA and the ornate parentheses
  *                  U+FD3E/U+FD3F; the site's text is stored in logical letters, and the font shapes them;
  *   - bom:         a UTF-8 byte-order mark in a .js/.mjs/.html file not on the accepted list.
  * The glyph codes of the Madinah Mushaf page fonts V2 are presentation forms by design, and are skipped only where
@@ -48,7 +48,7 @@ function scanText(rel, buf) {
     const at = (re, kind) => { let m; re.lastIndex = 0; while ((m = re.exec(l))) hits.push({ kind, line: i + 1, col: m.index + 1, text: l.slice(Math.max(0, m.index - 20), m.index + 30) }); };
     at(/\ufffd/g, "fffd");
     at(/[\u00d8-\u00db][\u0080-\u00bf]/g, "mojibake");
-    at(/[\ufb50-\ufd3d\ufd40-\ufdff\ufe70-\ufeff]/g, "presentation");
+    at(/[\ufb50-\ufd3d\ufd40-\ufdf9\ufdfb-\ufdff\ufe70-\ufeff]/g, "presentation"); // U+FDFA (the salawat sign) is written in meanings
   });
   return hits;
 }

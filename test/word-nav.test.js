@@ -25,6 +25,7 @@ const fs = require("fs");
 const http = require("http");
 const os = require("os");
 const path = require("path");
+const { surahNumber } = require("../data/quran/index.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
@@ -68,6 +69,10 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
   const words = fs.readFileSync(path.join(PUBLIC, "words.json"), "utf8");
   const entries = JSON.parse(words);
   const dataCounts = entries.map((e) => e.words.length).sort((a, b) => a - b);
+  // a surah also lists the words of other surahs that occur in it, once each
+  const guests = new Map();
+  entries.forEach((e) => e.ayahs.forEach((a) => new Set((a.also || []).map((x) => x.no)).forEach((no) => { if (no !== surahNumber(e.surah)) guests.set(no, (guests.get(no) || 0) + 1); })));
+  const recited = new Set(fs.readdirSync(path.join(PUBLIC, "audio", "minshawi")).map((f) => f.slice(0, 6)));
   const dataTotal = entries.reduce((a, e) => a + e.words.length, 0);
   const server = staticServer(PUBLIC);
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -103,21 +108,24 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
     assert.ok(surahs.every((s, i) => i === 0 || s.num > surahs[i - 1].num), "surahs are in ascending data order");
 
     // ---- every surah page: ordered word ids + row texts ----
-    const bySurah = {};
+    const bySurah = {}, rowsOf = {};
     for (const s of surahs) {
       // word ids are "<surahNum>-0..." so the first row href uniquely identifies
       // this surah's page (avoids matching a stale list from the previous route)
       await nav("#/surah/" + s.num, (n) => {
         const r = document.querySelector("#app .list .row");
-        return location.hash === "#/surah/" + n && r && r.getAttribute("data-r") === "#/word/" + n + "-0";
+        return location.hash === "#/surah/" + n && r && document.querySelector('#app .list .row[data-r="#/word/' + n + '-0"]');
       }, s.num);
-      bySurah[s.num] = await page.$$eval("#app .list .row", (rows) => rows.map((r) => ({
+      rowsOf[s.num] = await page.$$eval("#app .list .row", (rows) => rows.map((r) => r.getAttribute("data-r")));
+      // its own words; the others open at their place in this surah (test/word-places.test.js)
+      bySurah[s.num] = await page.$$eval("#app .list .row", (rows) => rows.filter((r) => r.getAttribute("data-r").split("/").length === 3).map((r) => ({
         id: r.getAttribute("data-r").split("/").pop(),
         word: r.querySelector(".w .qcf-t").textContent.trim(),
         meaning: byId(r.getAttribute("data-r").split("/").pop()).mean.trim(),
         pill: byId(r.getAttribute("data-r").split("/").pop()).s.name + " \u00b7 " + r.querySelector(".m").textContent.trim(),
       })));
     }
+    for (const s of surahs) assert.equal(rowsOf[s.num].length, bySurah[s.num].length + (guests.get(s.num) || 0), "surah " + s.num + " also lists the words of other surahs");
     const allCounts = surahs.map((s) => bySurah[s.num].length).sort((a, b) => a - b);
     assert.deepEqual(allCounts, dataCounts, "every surah page lists its data words");
     assert.equal(surahs.reduce((a, s) => a + bySurah[s.num].length, 0), dataTotal, "all data words reachable");
@@ -145,7 +153,8 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
             pill: { href: pill && pill.getAttribute("data-r"), text: pill ? pill.textContent.trim() : null, chev: chev(pill) },
             wd: q("#app h1.wd .qcf-t").textContent.trim(),
             mark: !!ay.querySelector("mark"),
-            play: q("#app .wpy .ply").getAttribute("data-play"),
+            play: q("#app .wpy .ply") && q("#app .wpy .ply").getAttribute("data-play"),
+            verses: WordView.ayatOf(byId(q('[data-a="card"]').dataset.id).ay),
             mn: mn.textContent.trim(),
             mnSize: parseFloat(getComputedStyle(mn).fontSize),
             src: src ? src.textContent.trim() : null,
@@ -167,13 +176,16 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
         // the word, its verse and its meaning
         assert.equal(d.wd, cur.word, "the headword");
         assert.ok(d.mark, "the verse highlights the word");
-        assert.ok(new RegExp("^" + String(s.num).padStart(3, "0") + "\\d{3}(,\\d{6})*$").test(d.play), "the play button plays this surah's verse");
+        const files = d.verses.map((a) => String(s.num).padStart(3, "0") + String(a).padStart(3, "0"));
+        if (files.every((f) => recited.has(f))) assert.ok(new RegExp("^" + files[0].slice(0, 3) + "\\d{3}(,\\d{6})*$").test(d.play) && d.play.split(",").every((f) => recited.has(f)), "the play button plays this surah's verse");
+        else assert.equal(d.play, null, "no play button without a recitation (word " + cur.id + ")");
         assert.equal(d.mn, cur.meaning, "the meaning");
         assert.ok(d.mnSize >= 20, "meaning enlarged (" + d.mnSize + "px)");
         assert.ok(d.src, "the source line");
 
         // the other words of the surah, then the surah
-        assert.deepEqual(d.related, list.filter((x) => x !== cur).map((x) => "#/word/" + x.id), "related: every other word of the surah");
+        const rows = rowsOf[s.num], at = rows.indexOf("#/word/" + cur.id), from = Math.max(0, Math.min(at - 4, rows.length - 9));
+        assert.deepEqual(d.related, rows.slice(from, from + 9).filter((r) => r !== rows[at]), "related: the eight words of the surah nearest to it");
         assert.equal(d.all, "#/surah/" + s.num, "and the surah itself");
 
         // previous

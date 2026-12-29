@@ -71,12 +71,20 @@
     "al-kawthar": 108,
     "al-ikhlas": 112,
     "al-falaq": 113,
-    "an-nas": 114
+    "an-nas": 114,
+    "al-infitar": 82,
+    "al-buruj": 85,
+    "at-tin": 95,
+    "al-qadr": 97,
+    "at-takathur": 102,
+    "al-asr": 103,
+    "an-nasr": 110,
+    "al-masad": 111
   };
 
   // Flat word pool built from the raw public/words.json entries, in exactly the
   // order (and with exactly the ids) the app uses: per surah, sorted by ayah
-  // number, id = "<surah>-<index>". numOf(rawSurahString) -> surah number.
+  // and position, id = "<surah>-<the word's index in the data>". numOf(rawSurahString) -> surah number.
   function buildPool(entries, numOf) {
     var out = [];
     (entries || []).forEach(function (e) {
@@ -88,11 +96,11 @@
         if (c > 0 && c < 60 && nrm(m.slice(0, c)) === nrm(word)) m = m.slice(c + 1).trim();
         var a = (e.ayahs || [])[i] || (e.ayahs || [])[0] || {};
         var seg = (a.segments || [])[0] || {};
-        items.push({ word: word, mean: m, km: nrm(m), k: nrm(word), n: +seg.num || 0 });
+        items.push({ id: num + "-" + i, word: word, mean: m, km: nrm(m), k: nrm(word), n: +seg.num || 0, at: String(seg.before || "").length });
       });
-      items.sort(function (a, b) { return a.n - b.n; });
-      items.forEach(function (it, i) {
-        out.push({ id: num + "-" + i, sn: num, sname: e.surah, word: it.word, mean: it.mean, km: it.km, k: it.k, n: it.n });
+      items.sort(function (a, b) { return a.n - b.n || a.at - b.at; });
+      items.forEach(function (it) {
+        out.push({ id: it.id, sn: num, sname: e.surah, word: it.word, mean: it.mean, km: it.km, k: it.k, n: it.n });
       });
     });
     return out;

@@ -227,6 +227,15 @@ async function words(br, base) {
     if (qcfWant.get(id).ok) await page.waitForFunction(() => { const q = document.querySelectorAll("#app .cols .ay .qcf"); return q.length && [...q].every((e) => e.classList.contains("on")); }, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(250);
     await page.waitForFunction(() => [...document.querySelectorAll("#app .cols mark")].filter((m) => !m.closest(".qcf.on > .qcf-t")).every((m) => m.style.getPropertyValue("--hl-w")), null, { timeout: 15000 });
+    // a long ayah: closer lines, so the card stays above the domain
+    const long = await page.evaluate(() => {
+      const card = document.querySelector("#app .cols .card");
+      if (card.getBoundingClientRect().bottom <= document.querySelector("#s-domain").getBoundingClientRect().top - 4) return false;
+      card.classList.add("long");
+      window.markInk();
+      return true;
+    });
+    if (long) await page.waitForTimeout(250);
     try {
       await checkColors(page, id);
       await checkFonts(page, [["#app header .sn", AMIRI, "700"], ["#app>a.pill", PLEX, null], ["#s-domain", PLEX, "500"], ["#app .cols .wd", KFGQPC, null], ["#app .cols .ay", KFGQPC, null]], id);

@@ -37,6 +37,9 @@ function expected(ayah) {
 }
 const all = [];
 WORDS.forEach((e) => e.words.forEach((w, i) => all.push({ surah: e.surah, word: w, ayah: e.ayahs[i], dw: QText.displayWord(e.ayahs[i]) })));
+// a repeated word is also shown as it is written in its other places
+const shownForms = new Set(all.flatMap((x) => [x.ayah].concat(x.ayah.also || []).map(QText.displayWord)));
+const modernForms = new Set(all.map((x) => x.word).filter((w) => !shownForms.has(w)));
 const isMark = (c) => /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08f0-\u08ff]/.test(c);
 
 const WORD_COUNT = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", "words.json"), "utf8")).reduce((n, s) => n + s.words.length, 0); // the published words: pages, images and sitemap entries must equal it exactly
@@ -65,8 +68,7 @@ test("dw follows the rule for every word, marks included", () => {
 });
 
 test("static pages: visible headwords in the mushaf spelling, the stored word in titles and data", () => {
-  const dws = new Set(all.map((x) => x.dw));
-  const modern = new Set(all.filter((x) => x.word !== x.dw).map((x) => x.word));
+  const dws = shownForms, modern = modernForms;
   const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
   let n = 0;
   for (const d of ["word", "surah"]) for (const f of fs.readdirSync(path.join(PUBLIC, d)).filter((x) => x.endsWith(".html"))) {
@@ -129,7 +131,8 @@ test("the app: visible headwords, search from both spellings, the challenge, mea
       const means = W.map((w) => ({ id: w.id, word: w.word, mean: w.mean }));
       return { shown, reel, search, days, means, dws: W.map((w) => w.dw), words: W.map((w) => [w.id, w.word, w.s.num]) };
     });
-    const dws = new Set(r.dws), modern = new Set(all.filter((x) => x.word !== x.dw).map((x) => x.word));
+    const dws = shownForms, modern = modernForms;
+    for (const w of r.dws) assert.ok(dws.has(w), "the app's headword is not dw: " + w);
     assert.ok(r.shown.length >= 140, "headwords seen: " + r.shown.length);
     for (const s of r.shown.concat(r.reel)) { assert.ok(dws.has(s), "not dw: " + s); assert.ok(!modern.has(s), "modern spelling shown: " + s); }
     for (const s of r.search) assert.ok(s.byWord && s.byDw && s.byBare, "search finds " + s.id + " " + JSON.stringify(s));

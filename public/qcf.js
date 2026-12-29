@@ -184,7 +184,7 @@
     var k = 100 / upem, x = m.ink[0] * k - 3, w = (m.ink[1] - m.ink[0]) * k + 6, id = "hm-" + slug + (typeof window !== "undefined" ? "-" + ++maskCount : ""); // the same word can be on a page twice
     return { w: w / 100, html: '<svg viewBox="' + num(x) + " -112 " + num(w) + ' 172" style="height:1.72em;vertical-align:-.6em"><defs><mask id="' + id +
       '" maskUnits="userSpaceOnUse" x="-20" y="-200" width="400" height="340"><rect x="-20" y="-200" width="400" height="340" fill="#fff"/><path transform="scale(' + k +
-      ')" d="' + m.hide + '" fill="#000"/></mask></defs><g mask="url(#' + id + ')"><text x="0" y="0" text-anchor="start" font-size="100" fill="currentColor" style="font-family:\'QCF2 ' +
+      ')" d="' + m.hide + '" fill="#000" stroke="#000" stroke-width="' + (m.grow || 0) + '"/></mask></defs><g mask="url(#' + id + ')"><text x="0" y="0" text-anchor="start" font-size="100" fill="currentColor" style="font-family:\'QCF2 ' +
       m.page + "\'\">" + chr(m.code) + "</text></g></svg>" };
   }
   // one piece of a composed word: a letter shape (bounds: left, bottom, right, top) or a glyph of a page font

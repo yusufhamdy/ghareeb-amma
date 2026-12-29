@@ -72,7 +72,9 @@ const published = async (p) => {
   await p.waitForFunction(() => typeof W !== "undefined" && W.length > 0 && document.querySelector("#app"), null, { timeout: 30000 });
   return p.evaluate((c) => ({ src: window.__DATA_SRC__, words: W.length, surahs: S.length, days: CH.length, overrides: window.__WORDS__ !== undefined || window.__CH__ !== undefined, draft: document.documentElement.outerHTML.includes(c) || JSON.stringify(W, (k, x) => (k === "s" ? x && x.surah : x)).includes(c) || JSON.stringify(CH).includes(c) }), CANARY);
 };
-const isPub = (s) => s.src === "json" && s.words === 73 && s.surahs === 28 && s.days === 30 && !s.overrides && !s.draft;
+const PUBLISHED = JSON.parse(fs.readFileSync(path.join(NEW, "words.json"), "utf8"));
+const WORDS_N = PUBLISHED.reduce((n, s) => n + s.words.length, 0), SURAHS_N = PUBLISHED.length;
+const isPub = (s) => s.src === "json" && s.words === WORDS_N && s.surahs === SURAHS_N && s.days === 30 && !s.overrides && !s.draft;
 const clean = (v) => v.asked.length === 0 && v.emu.length === 0;
 // polled from here: waitForFunction does not wait for an async predicate
 const until = async (p, fn, arg, ms = 45000) => { const end = Date.now() + ms; for (;;) { if (await p.evaluate(fn, arg).catch(() => false)) return; if (Date.now() > end) throw new Error("timed out waiting for the worker"); await new Promise((r) => setTimeout(r, 200)); } };
@@ -85,7 +87,7 @@ await seedCanary();
 {
   const v = await visitor({ worker: true });
   await v.p.goto(base + "/"); const a = await published(v.p);
-  check("fresh: 73 words, 28 surahs, 30 days, json, no draft", isPub(a), a);
+  check("fresh: all words and surahs, 30 days, json, no draft", isPub(a), a);
   check("fresh: 0 SDK, Firestore or emulator requests", clean(v), { asked: v.asked, emu: v.emu });
   await workerOn(v.p, NEW_NAME);
   await v.p.reload(); const b = await published(v.p);
@@ -118,7 +120,7 @@ console.log("\n== an old worker meets the new site ==");
   const r = await v.p.reload().catch(() => null);
   const a = await published(v.p);
   const mig = await v.p.evaluate(async () => { try { return (await fetch("/migrate.js", { cache: "no-store" })).status; } catch (e) { return "failed"; } });
-  check("cached old page, fix live: the words are published, and no draft", a.words === 73 && a.surahs === 28 && !a.draft, a);
+  check("cached old page, fix live: the words are published, and no draft", a.words === WORDS_N && a.surahs === SURAHS_N && !a.draft, a);
   check("cached old page, fix live: no Firestore read and no SDK request", clean(v), { asked: v.asked, emu: v.emu });
   check("cached old page, fix live: migrate.js is a 404, not the cached copy", mig === 404, mig);
   S.failNav = false; await v.ctx.close();
@@ -174,7 +176,7 @@ console.log("\n== draft against published, and the admin ==");
   draft[SI].words.splice(1, 1); draft[SI].meanings.splice(1, 1); draft[SI].ayahs.splice(1, 1); draft.splice(goneSurah, 1);
   await env.clearFirestore(); await write("public/data", { rev: 6, surahs: draft, by: "someone" }); await write("public/challenge", { startDate: null, releasedUpTo: null, days: [] });
   const v = await visitor(); await v.p.goto(base + "/"); const a = await published(v.p);
-  check("published vs draft: the visitor keeps 73 words and 28 surahs", isPub(a), a);
+  check("published vs draft: the visitor keeps every word and surah", isPub(a), a);
   await v.p.evaluate((n) => { location.hash = "#/surah/" + n; }, goneNo); await v.p.waitForSelector("#app .list.g .row", { timeout: 15000 });
   check("deleted surah, in the draft only: still shown", (await v.p.locator("#app .list.g .row").count()) > 0);
   await v.p.evaluate((id) => { location.hash = "#/word/" + id; }, WORDS[SI].no + "-1"); await v.p.waitForSelector("#app .wd.q", { timeout: 15000 });
@@ -191,7 +193,7 @@ console.log("\n== draft against published, and the admin ==");
   await p.evaluate(async (e) => { const { GoogleAuthProvider, signInWithCredential } = FB.au; await signInWithCredential(FB.auth, GoogleAuthProvider.credential(JSON.stringify({ sub: "owner-sub", email: e, email_verified: true }))); }, OWNER);
   await p.waitForFunction(() => U && READY && D && document.querySelector('[data-a="tab"]'), null, { timeout: 25000 });
   const seen = await p.evaluate(() => ({ surahs: D.surahs.length, words: D.surahs.reduce((n, s) => n + s.words.length, 0) }));
-  check("the admin signs in through the emulator and sees the draft, not the published words", seen.surahs === 27 && seen.words < 73, seen);
+  check("the admin signs in through the emulator and sees the draft, not the published words", seen.surahs === SURAHS_N - 1 && seen.words < WORDS_N, seen);
   await p.click('[data-a="tab"][data-v="w"]'); await p.click(`[data-a="editW"][data-v="0.0"]`); await p.waitForSelector("#e-m"); await p.fill("#e-m", "matrix-meaning"); await p.click('[data-a="saveW"]');
   await p.waitForFunction(() => !SAVING && !document.querySelector("#e-m"), null, { timeout: 25000 });
   const d = await raw("public/data"), h = await raw("history/7"), s7 = await raw("snapshots/7");
@@ -229,17 +231,17 @@ console.log("\n== the whole app, and the static pages ==");
   await walk("#/quiz", "#app"); n++;
   for (const l of ["about", "privacy", "terms", "rights"]) { await walk("#/" + l, "#app h1"); n++; }
   await walk("#/no-such-route", "#app"); await walk("#/", "#app .acts"); n += 2;
-  check("the app: " + n + " routes (73 words, 28 surahs, 30 days) all have content", ids.words.length === 73 && ids.surahs.length === 28);
+  check("the app: " + n + " routes (all words and surahs, 30 days) all have content", ids.words.length === WORDS_N && ids.surahs.length === SURAHS_N);
   const list = (d) => fs.readdirSync(path.join(NEW, d), { withFileTypes: true }).filter((e) => e.isDirectory() || e.name.endsWith(".html")).map((e) => "/" + d + "/" + e.name + (e.isDirectory() ? "/" : ""));
   const pages = list("word").concat(list("surah"), ["/about/", "/privacy/", "/terms/", "/rights/", "/404.html"]);
   let bad = 0; for (const u of pages) { const r = await v.p.goto(base + u, { waitUntil: "load" }); if (!r || r.status() !== 200 || !(await v.p.evaluate(() => document.body.innerText.trim().length > 0))) bad++; }
-  check("static pages: " + list("word").length + " word, " + list("surah").length + " surah, legal and 404 all render", bad === 0 && list("word").length === 73 && list("surah").length === 28, bad);
+  check("static pages: " + list("word").length + " word, " + list("surah").length + " surah, legal and 404 all render", bad === 0 && list("word").length === WORDS_N && list("surah").length === SURAHS_N, bad);
   check("everything: 0 SDK or Firestore requests", clean(v), { asked: v.asked, emu: v.emu });
   check("everything: 0 page errors", v.pe.length === 0, v.pe.slice(0, 3));
   check("everything: 0 console errors", v.ce.length === 0, v.ce.slice(0, 3));
   await v.ctx.close();
   const sm = (fs.readFileSync(path.join(NEW, "sitemap.xml"), "utf8").match(/\/word\/[^<]+/g) || []).length;
-  check("sitemap: " + sm + " word pages for 73 words (removing a page on publish is Phase 5)", sm === 73, sm);
+  check("sitemap: " + sm + " word pages for " + WORDS_N + " words (removing a page on publish is Phase 5)", sm === WORDS_N, sm);
 }
 
 await br.close(); server.close(); await env.cleanup();

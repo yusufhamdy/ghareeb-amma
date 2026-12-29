@@ -2,7 +2,7 @@
 /*
  * clean-word-pages.js
  *
- * Word-page hygiene: public/word must contain exactly the 73 canonical pages
+ * Word-page hygiene: public/word must contain exactly the canonical pages
  * listed in public/sitemap.xml. All other files (legacy Arabic-named pages,
  * naming variants, mojibake leftovers) are moved (not deleted irrecoverably)
  * to the temp backup dir and removed from public/word so Hosting stops
@@ -20,7 +20,8 @@ const sitemap = fs.readFileSync(sitemapPath, 'utf8');
 const canonical = new Set(
   [...sitemap.matchAll(/<loc>https:\/\/ghareebalquran\.com\/word\/([^<]+)<\/loc>/g)].map((m) => m[1]),
 );
-if (canonical.size !== 73) throw new Error(`expected 73 canonical slugs, found ${canonical.size}`);
+const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'words.json'), 'utf8')).reduce((n, s) => n + s.words.length, 0);
+if (canonical.size !== WORDS) throw new Error(`expected ${WORDS} canonical slugs, found ${canonical.size}`);
 
 const files = fs.readdirSync(wordsDir).filter((f) => f.endsWith('.html'));
 const stale = files.filter((f) => !canonical.has(f));
@@ -41,7 +42,7 @@ for (const f of stale) {
 }
 const remaining = fs.readdirSync(wordsDir).filter((f) => f.endsWith('.html')).length;
 console.log(`clean-word-pages: moved ${moved} stale pages to ${backupRoot}; remaining canonical pages: ${remaining}`);
-if (remaining !== 73) {
-  console.error(`clean-word-pages: expected 73 remaining pages, got ${remaining}`);
+if (remaining !== WORDS) {
+  console.error(`clean-word-pages: expected ${WORDS} remaining pages, got ${remaining}`);
   process.exit(1);
 }

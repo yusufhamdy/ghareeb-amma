@@ -228,7 +228,7 @@ function seoNotes() {
     (p) => !fs.existsSync(path.join(ROOT, 'public', p, 'index.html')) && !fs.existsSync(path.join(ROOT, 'public', p + '.html'))
   );
   if (missing.length) notes.push('seo: legal pages not yet real static URLs (implementation deferred): ' + missing.join(', '));
-  notes.push('seo: canonical slug scheme is verified by test/seo.test.js against the 73 static words + redirects');
+  notes.push('seo: canonical slug scheme is verified by test/seo.test.js against the static words + redirects');
 }
 
 checkNoGoogleFonts();

@@ -21,7 +21,7 @@ Contents: 1 Overview · 2 Repository map · 3 Architecture · 4 Data model · 5 
 
 - **What it is:** an Arabic, right-to-left website that explains rare Quranic words (غريب القرآن). For each word it
   shows the meaning, the ayah with the word highlighted, the ayah number and the source. It also has a 30-day
-  challenge and a quiz. Today it covers 28 surahs and 73 words, with 30 challenge days (counted from
+  challenge and a quiz. Today it covers 36 surahs and 279 words, with 30 challenge days (counted from
   `public/words.json` and `public/challenge.json`).
 - **Who uses it:** the public, anonymously and with no accounts; their progress stays in the browser's
   `localStorage`. One owner, plus any admins the owner adds, edit the content in an admin panel at `/admin/`.
@@ -43,7 +43,7 @@ Tracked top-level entries (from `git ls-files`). Folders that exist only on a de
 | `public/index.html` | The single-page app (home, search, surahs, word, challenge, quiz, settings). All inline scripts are CSP-hashed. |
 | `public/admin/` | The admin panel: `index.html` plus pure logic modules `word-merge.js`, `history-logic.js`, `challenge-logic.js`, `ayah-check.js`, and `quran-hafs.json` (reference text for the ayah check). |
 | `public/words.json`, `public/challenge.json` | The published data the public site reads. |
-| `public/word/`, `public/surah/` | Static pages: 73 word pages and 28 surah pages, for search engines. |
+| `public/word/`, `public/surah/` | Static pages: 279 word pages and 36 surah pages, for search engines. |
 | `public/about/`, `privacy/`, `terms/`, `rights/` | The four legal pages (static). |
 | `public/sw.js` | The service worker. |
 | `public/firebase-config.js` | The public Firebase web config, used **only** by the admin. Contains public identifiers, no secrets. |
@@ -182,8 +182,8 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
 - **Home search.** Hints (empty box) and results open in a panel under the box (`homeSearch` in `public/index.html`);
   the page behind it does not change. It finds a word with or without diacritics, a word of a meaning, and a surah by
   its name with or without its article. The panel ends above the phone's keyboard and the bottom bar.
-- Static SEO pages (`public/word/*.html`, `public/surah/`, legal pages) are plain HTML. The sitemap has 106 URLs: home,
-  73 word pages, 28 surah pages and 4 legal pages.
+- Static SEO pages (`public/word/*.html`, `public/surah/`, legal pages) are plain HTML. The sitemap has 320 URLs in each language: home,
+  279 word pages, 36 surah pages and 4 legal pages.
 - **Crawlable links.** Search engines ignore everything after `#`, so the app's surah and word links carry the static
   page as `href` (`/surah/<slug>.html`, `/word/<slug>.html`, the slugs the publish build uses) and the app route in
   `data-r`. A plain left click is routed in the app (`location.hash = data-r`, no page load); Ctrl/Cmd/middle click
@@ -273,7 +273,7 @@ Every path below is readable by admins only; the public site never reads Firesto
 
 | Path | Fields | Notes |
 |---|---|---|
-| `public/data` | `rev` (int), `surahs` (list, at most 114), `updatedAt` (timestamp), `by` (the writer's Firebase uid) | The words. Each surah entry: `surah` (name), `no` (surah number), `words`, `meanings`, `ayahs` (parallel lists by index), `source`. Each ayah: `label` and `segments`, each segment `{num, before, hl, after}` (`hl` is the highlighted word). |
+| `public/data` | `rev` (int), `surahs` (list, at most 114), `updatedAt` (timestamp), `by` (the writer's Firebase uid) | The words. Each surah entry: `surah` (name), `no` (surah number), `words`, `meanings`, `ayahs` (parallel lists by index), `source`. Each ayah: `label` and `segments`, each segment `{num, before, hl, after}` (`hl` is the highlighted word), and the optional fields below. |
 | `public/challenge` | `startDate` (null or `YYYY-MM-DD`), `releasedUpTo` (null or int), `schedule` (only when it has an entry: a list of 1 to 10 `{from, date, every}`), `days` (list, at most 366) | The 30-day plan. Each day `{d, w, reel...}`; `w` lists `[surahNo, word]` pairs. Release (owner decision, 2026-11): day N opens at 22:00 Africa/Cairo on `startDate` + (N - 1) days, for everyone; `releasedUpTo` opens days up to it at once (admin override); finishing a day never opens the next early. Schedule changes (owner decision, 2026-12): day N uses the last `schedule` entry with `from` <= N and opens at 22:00 Cairo on `date` + (N - `from`) x `every` days; days before the first entry follow `startDate`. Since 2026-12: `[{from: 18, date: "2026-12-12", every: 2}]` (day 18 on 12 Dec, day 30 on 5 Jan 2027). `validateSchedule` (`from` 2..days and increasing, `every` 1..7, a real date after the day before it) blocks the admin save and the publish build; the admin previews every date. One rule: `computeUnlocked` in `shared/challenge.js`, mirrored by `released()` in `public/index.html`, which re-checks at each opening time without a reload (`test/challenge-schedule.test.js`). |
 | `public/prev` | `rev`, `surahs`, `savedAt` | The last copy from before version history. The admin no longer writes it; kept as a last resort. |
 | `snapshots/{rev}` | `rev`, `surahs` | The full words of version `rev`. Create-only. |
@@ -281,6 +281,15 @@ Every path below is readable by admins only; the public site never reads Firesto
 | `config/admins` | `emails` (list of lowercase addresses, at most 50) | Extra admins. The owner is named in the rules, not here. **This document does not exist in production today** (single admin), which is normal. |
 | `admin/challengeNotes` | day number -> note text | The owner's private day notes («التدبر»). Never public; never in `challenge.json`. |
 
+- **Optional fields of a word**, kept inside its `ayahs[i]` entry, so they move with the word when the admin renames it or
+  moves it to another surah; an empty one is not stored:
+  - `source`: the word's own source line. Without it the site shows the surah's `source`.
+  - `also`: the other places of the same word, `[{no, label, segments}]` (`no` is the surah number). One word is one page and
+    counts once; its page shows a chip for each place («وردت في»), and it is listed in every surah of `also` too, with a link
+    that opens the page at that place (`#/word/<id>/<surah>-<ayah>` in the app, `/word/<slug>.html#<surah>-<ayah>`).
+  - `reelIg`, `reelTt`, `reelYt`: links to a video about this word. The word page shows them like the links of its
+    challenge day, and before them.
+  `data/new-words.json` and `shared/new-words.js` hold the 206 words, the sources and the places added in 2026-12.
 - **`rev`:** every save of `public/data` raises `rev` by exactly 1, and writes `snapshots/{rev}` and `history/{rev}`
   in the same transaction. The rules enforce all of this (section 6).
 - **`baseline`:** the first save after version history was released (or after any write made outside the admin)
@@ -292,7 +301,7 @@ Every path below is readable by admins only; the public site never reads Firesto
 
 ### 4.2 Published JSON and how it is produced
 
-- `public/words.json`: a list of surahs `{surah, words, meanings, ayahs, source}` (no `no` field).
+- `public/words.json`: a list of surahs `{surah, words, meanings, ayahs, source}` (no `no` field; the optional fields of a word as in 4.1).
   `public/challenge.json`: `{startDate, releasedUpTo, schedule?, days}` (`schedule` only when it has an entry, so a challenge without one is unchanged). The private notes never appear in either
   (`scripts/check-private.ps1`, `test/privacy.test.js`).
 - **Today the published files are the committed ones.** `release.yml` deploys `public/` from `main`, including
@@ -325,7 +334,7 @@ Every path below is readable by admins only; the public site never reads Firesto
   challenge with an empty day too (challenge integrity, below), however Firestore was edited.
 - **Removal ceilings.** An automatic publish never removes more than 7 words: the plan refuses it and the build is run
   with `--max-removals 7`, on top of the 10% ceiling. A scheduled run that finds more removals than the 10% ceiling
-  allows (8 or more of 73 words today) fails and says how to go on: the owner reviews the removals and runs Publish by
+  allows (28 or more of 279 words today) fails and says how to go on: the owner reviews the removals and runs Publish by
   hand with `allow_removals` set to the exact number (and `removed_surahs`). That run always opens a pull request,
   never an automatic publish, and the build skips the 10% ceiling for it (`--owner-review`), because the owner reviews
   the pull request. The exact count must still match.
@@ -338,7 +347,7 @@ Every path below is readable by admins only; the public site never reads Firesto
 - **Its safeguards** (any failure stops it, with nothing written):
   - **strict shape:** no unknown keys, types and lengths checked, label format;
   - **removal guard:** checked against the committed `words.json`. The number of removed words must equal
-    `allow_removals` exactly, never more than 10% of the words (7 of 73) except in a pull request the owner asked for
+    `allow_removals` exactly, never more than 10% of the words (27 of 279) except in a pull request the owner asked for
     by hand (`--owner-review`), never more than 7 in an automatic publish (`--max-removals 7`), and a removed surah must
     be listed;
   - **challenge integrity:** the same number of days, every day has at least one word, and every reference resolves
@@ -723,7 +732,7 @@ sources, headwords or the word list yourself (section 11).**
      in the admin removes its challenge references itself; a reference to a missing word now comes only from an import,
      a restore or a challenge edit: fix the day in the Challenge tab. "Day N has no words" means a day was emptied
      outside a delete (an import, a restore or a direct edit): add a word to it in the Challenge tab;
-   - **more removals than the ceiling** (8 or more of 73 words today): the run summary gives the exact count. Review
+   - **more removals than the ceiling** (28 or more of 279 words today): the run summary gives the exact count. Review
      the removals in the admin's version history, then run Publish by hand (Actions > Publish > Run workflow, on
      `main`) with `allow_removals` set to that count and `removed_surahs` to any removed surah numbers. That opens the
      PR (step 3) and never publishes by itself; a count that does not match exactly fails;
@@ -825,6 +834,21 @@ Instagram reel, TikTok video and YouTube Short on the owner's profiles, writes t
 1. The log of the publish build lists each word without a current translation as `slug [key]`.
 2. In `MEANINGS` in `shared/english.js`, set that slug to `["<key>", "<the English meaning>"]`. The owner approves the text.
 3. Rebuild the pages, run `node --test test/english.test.js`, and open a pull request.
+
+### 10.12 Adding the words of 2026-12 to Firestore (owner, once, at the launch of the redesign)
+
+The new code reads the old data, but the code before it refuses the new fields, so the code goes live first. Nobody edits
+in `/admin/` between steps 1 and 5.
+
+1. Turn Publish off: Actions > Publish > ... > Disable workflow. A scheduled run between the next steps would see the words
+   missing in Firestore as removals.
+2. Merge the redesign's pull request; Release deploys it with the new `words.json`.
+3. `node scripts/add-words-firestore.mjs --dry-run`: it backs up `public/data`, adds to the document as it is now, and must
+   end with "every check passed". Any `STOP` line: stop here, the live site is already right.
+4. `node scripts/add-words-firestore.mjs --apply --confirm` writes it in one transaction with its history row.
+5. Turn Publish on again. Its next run finds no change in the words and only records the new revision.
+
+To undo the data: restore the version before it in the admin's history. To undo the site: 10.8.
 
 ## 11. Hard rules for any agent or developer
 

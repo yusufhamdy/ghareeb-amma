@@ -32,7 +32,7 @@ const count = (s, x) => s.split(x).length - 1;
 
 test("every public page has the beacon exactly once, before </body>; the admin page has none", () => {
   const pages = publicPages();
-  assert.strictEqual(pages.length, 2 * (1 + 73 + 28 + 4));
+  assert.strictEqual(pages.length, 2 * (1 + 279 + 36 + 4));
   const bad = pages.filter((f) => { const h = read(f); return count(h, SNIP) !== 1 || count(h, "cloudflareinsights") !== 1 || !h.includes(SNIP + "</body>"); });
   assert.deepStrictEqual(bad, [], "pages without exactly one snippet before </body>");
   assert.strictEqual(count(read("admin/index.html"), "cloudflareinsights"), 0, "no beacon on the admin page");

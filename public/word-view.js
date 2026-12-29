@@ -10,6 +10,11 @@
  *   WordView.play()       a play button; WordView.reciter() the chip that opens the reciter picker
  *   WordView.related()    the other words of the surah; WordView.tabs() and nav(): the four tabs
  *   links                 [{ k: "ig" | "tt" | "yt", url }]: only links that exist
+ *   WordView.places(no, ay)  every place of a word: its own ayah, then the others (ay.also): [{ no, label, segments, key }];
+ *                         key ("88-2") names the place in a word's address: /word/<slug>.html#88-2, #/word/<id>/88-2
+ *   WordView.byPlace(a, b)   sorts places by ayah, then by the word's position in it
+ *   WordView.show(key)    the word page shows this place: its ayah, label and recitation. o.places of word():
+ *                         [{ key, name, surah, label, surahAttr, ayah, ayat, no }], only for a word with more than one
  *
  * Which words have a drawing, and which show the "watch the video" card instead, is listed here; the files are
  * public/clips/<file>.mp4 and .webp (scene.js loads them). ASCII-ONLY (see test/arabic-guard.test.js).
@@ -71,6 +76,39 @@
   var VIDEO_ONLY = ["al-ikhlas-2", "al-humazah-4", "al-qariah-9", "al-layl-14", "al-layl-11", "al-mutaffifin-7", "al-mutaffifin-19",
     "al-mutaffifin-27", "al-ghashiyah-15", "al-ghashiyah-16", "al-alaq-18", "ad-duha-3", "at-takwir-24", "al-inshiqaq-11", "al-inshiqaq-14"];
 
+  // the ayat that have a recitation, for every reciter (public/audio/<reciter>/<surah><ayah>.mp3): no other ayah has a
+  // play button
+  var RECITED = {
+    78: [14, 25, 34],
+    79: [1, 2, 3, 4, 5, 10, 30, 34],
+    80: [28, 30, 31, 33],
+    81: [2, 4, 6, 15, 16, 17, 24],
+    83: [7, 14, 19, 27],
+    84: [11, 14, 17],
+    86: [2, 3, 7, 9],
+    87: [5],
+    88: [6, 15, 16],
+    89: [5, 19],
+    90: [2, 14, 16],
+    91: [6, 10],
+    92: [11, 14],
+    93: [2, 3],
+    94: [3],
+    96: [15, 18],
+    98: [1],
+    99: [2],
+    100: [1, 2, 3, 4, 5, 6],
+    101: [5, 9],
+    104: [1, 4],
+    105: [4, 5],
+    106: [2],
+    107: [7],
+    108: [3],
+    112: [2],
+    113: [3, 4],
+    114: [4]
+  };
+
   var svg = function (size, width, body, attrs) {
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + width +
       '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (attrs || "") + ">" + body + "</svg>";
@@ -90,11 +128,11 @@
   };
   var T = lang === "en" ? {
     AYAH: "Ayah ", DOT: " \u00b7 ", SURAH: "Surah ", MEANING: "Meaning", LISTEN: "Listen to the ayah", RECITER: "Reciter",
-    WATCH: "Watch the explanation", WATCH_CARD: "Watch the video to understand the meaning", REPLAY: "Play the drawing again", OTHERS: "Other words from this surah", ALL: "All words of the surah", NAV: "Main navigation",
+    WATCH: "Watch the explanation", WATCH_CARD: "Watch the video to understand the meaning", REPLAY: "Play the drawing again", OTHERS: "Other words from this surah", ALL: "All words of the surah", ALSO: "Appears in", NAV: "Main navigation",
     ig: "Instagram", tt: "TikTok", yt: "YouTube", FIRST: ["Siddiq Al-Minshawi", "Al-Minshawi"], TABS: ["Home", "Surahs", "Challenge", "Quiz"], HOME: "/en/"
   } : {
     AYAH: "\u0622\u064a\u0629 ", DOT: " \u00b7 ", SURAH: "\u0633\u0648\u0631\u0629 ", MEANING: "\u0627\u0644\u0645\u0639\u0646\u0649", LISTEN: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0622\u064a\u0629", RECITER: "\u0627\u0644\u0642\u0627\u0631\u0626",
-    WATCH: "\u0634\u0627\u0647\u062f \u0634\u0631\u062d \u0627\u0644\u0643\u0644\u0645\u0629", WATCH_CARD: "\u0634\u0627\u0647\u062f \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0644\u0641\u0647\u0645 \u0627\u0644\u0645\u0639\u0646\u0649", REPLAY: "\u0625\u0639\u0627\u062f\u0629 \u0639\u0631\u0636 \u0627\u0644\u0631\u0633\u0645", OTHERS: "\u0643\u0644\u0645\u0627\u062a \u0623\u062e\u0631\u0649 \u0645\u0646 \u0646\u0641\u0633 \u0627\u0644\u0633\u0648\u0631\u0629", ALL: "\u0639\u0631\u0636 \u0643\u0644 \u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0633\u0648\u0631\u0629", NAV: "\u0627\u0644\u062a\u0646\u0642\u0644 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+    WATCH: "\u0634\u0627\u0647\u062f \u0634\u0631\u062d \u0627\u0644\u0643\u0644\u0645\u0629", WATCH_CARD: "\u0634\u0627\u0647\u062f \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0644\u0641\u0647\u0645 \u0627\u0644\u0645\u0639\u0646\u0649", REPLAY: "\u0625\u0639\u0627\u062f\u0629 \u0639\u0631\u0636 \u0627\u0644\u0631\u0633\u0645", ALSO: "\u0648\u0631\u062f\u062a \u0641\u064a", OTHERS: "\u0643\u0644\u0645\u0627\u062a \u0623\u062e\u0631\u0649 \u0645\u0646 \u0646\u0641\u0633 \u0627\u0644\u0633\u0648\u0631\u0629", ALL: "\u0639\u0631\u0636 \u0643\u0644 \u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0633\u0648\u0631\u0629", NAV: "\u0627\u0644\u062a\u0646\u0642\u0644 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
     ig: "\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645", tt: "\u062a\u064a\u0643 \u062a\u0648\u0643", yt: "\u064a\u0648\u062a\u064a\u0648\u0628", FIRST: ["\u0645\u062d\u0645\u062f \u0635\u062f\u064a\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a", "\u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a"], TABS: ["\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629", "\u0627\u0644\u0633\u0648\u0631", "\u0627\u0644\u062a\u062d\u062f\u064a", "\u0627\u062e\u062a\u0628\u0631 \u0646\u0641\u0633\u0643"], HOME: "/"
   };
 
@@ -107,12 +145,22 @@
     ((ay && ay.segments) || []).forEach(function (g) { var n = Number(g.num); if (n > 0 && out.indexOf(n) < 0) out.push(n); });
     return out;
   }
+  function places(no, ay) {
+    return [{ no: no, label: ay.label, segments: ay.segments }].concat(ay.also || []).map(function (p) {
+      return { no: p.no, label: p.label, segments: p.segments, key: p.no + "-" + p.label };
+    });
+  }
+  function byPlace(a, b) {
+    var x = (a.segments || [])[0] || {}, y = (b.segments || [])[0] || {};
+    return x.num - y.num || String(x.before || "").length - String(y.before || "").length;
+  }
+  function recited(o) { return o.ayat.every(function (n) { return (RECITED[o.no] || []).indexOf(n) >= 0; }); }
   function playIds(no, ayat) { return ayat.map(function (n) { return pad(no) + pad(n); }).join(","); }
   function playData(o) {
     return ' data-play="' + playIds(o.no, o.ayat) + '" data-title="' + esc(T.SURAH + o.surah + T.DOT + T.AYAH + o.label) + '"';
   }
   function play(o) {
-    return '<button type="button" class="ply" aria-label="' + T.LISTEN + '"' + playData(o) + ">" + ICON.play + "</button>";
+    return recited(o) ? '<button type="button" class="ply" aria-label="' + T.LISTEN + '"' + playData(o) + ">" + ICON.play + "</button>" : "";
   }
   // the reciter chip: player.js writes the chosen reciter's name (short on small chips, data-full: the full name)
   function reciter(full, cls) {
@@ -135,7 +183,14 @@
       "</a><b>" + T.WATCH_CARD + '</b><div class="vbs" data-n="' + links.length + '">' + links.map(function (l) { return link(l, "vb", true); }).join("") + "</div></div>";
   }
   function meaningText(o) {
-    return '<div class="mlb">' + T.MEANING + '</div><div class="mn"' + (o.meaningAr ? ' lang="ar"' : "") + '>' + esc(o.meaning) + "</div>" + (o.source ? '<div class="msr">' + esc(o.source) + "</div>" : "");
+    return '<div class="mlb">' + T.MEANING + '</div><div class="mn"' + (o.meaningAr ? ' lang="ar"' : "") + '>' + esc(o.meaning) + "</div>" + (o.source ? '<div class="msr">' + esc(o.source) + "</div>" : "") + also(o.places);
+  }
+  // the places of a repeated word: each one shows its ayah in the page
+  function also(list) {
+    if (!list || list.length < 2) return "";
+    return '<div class="mpl" role="group" aria-label="' + T.ALSO + '"><span class="mlb" aria-hidden="true">' + T.ALSO + "</span>" + list.map(function (p, i) {
+      return '<button type="button" class="pch" data-place="' + p.key + '" aria-pressed="' + !i + '"' + (recited(p) ? playData(p).replace("data-play", "data-ids") : "") + ">" + esc(p.surah) + " " + esc(p.label) + "</button>";
+    }).join("") + "</div>";
   }
   function meaning(o) {
     var c = Object.prototype.hasOwnProperty.call(CLIPS, o.slug) ? CLIPS[o.slug] : null;
@@ -146,11 +201,53 @@
   }
 
   function word(o) {
-    var links = o.links || [], videoOnly = VIDEO_ONLY.indexOf(o.slug) >= 0;
-    return '<div class="wp"><div class="wpa"><div class="wpt"><a class="bk g" data-gl="16" ' + o.surahAttr + ">" + ICON.back + esc(o.surah) + T.DOT + T.AYAH + esc(o.label) + "</a>" +
-      reciter(false, "rcs") + '</div><h1 class="wd q">' + o.title + '</h1><div class="wpy"><div class="ay q">' + o.ayah + "</div>" + play(o) + "</div>" +
-      '<div class="wpl"><button type="button" class="btn"' + playData(o) + ">" + ICON.play + T.LISTEN + "</button>" + reciter(true, "g") + "</div></div>" +
-      '<div class="wpb">' + meaning(o) + (videoOnly ? videoCard(links) : videoRow(links)) + "</div></div>";
+    var links = o.links || [], drawn = Object.prototype.hasOwnProperty.call(CLIPS, o.slug), list = o.places && o.places.length > 1 ? o.places : [o];
+    // what differs from place to place is in the page once for each: show() switches between them
+    var each = function (html) { return list.map(function (p, i) { return html(p, list.length < 2 ? "" : ' data-at="' + p.key + '"' + (i ? " hidden" : "")); }).join(""); };
+    return '<div class="wp"><div class="wpa"><div class="wpt">' + each(function (p, at) {
+      return '<a class="bk g" data-gl="16" ' + p.surahAttr + at + ">" + ICON.back + esc(p.surah) + T.DOT + T.AYAH + esc(p.label) + "</a>";
+    }) + reciter(false, "rcs") + '</div><h1 class="wd q">' + o.title + '</h1><div class="wpy">' + each(function (p, at) { return '<div class="ay q"' + at + ">" + p.ayah + "</div>"; }) + play(o) + "</div>" +
+      (recited(o) ? '<div class="wpl"><button type="button" class="btn"' + playData(o) + ">" + ICON.play + T.LISTEN + "</button>" + reciter(true, "g") + "</div>" : "") + "</div>" +
+      '<div class="wpb">' + meaning(o) + (drawn ? videoRow(links) : videoCard(links)) + "</div></div>";
+  }
+
+  // the card of the books the meanings come from (the rights page); c: { title, intro, groups: [[heading, [[book, author]]]] }
+  function books(c) {
+    return !c ? "" : '<section class="g card lg2 bks" data-gl="30"><h2>' + esc(c.title) + "</h2><p>" + esc(c.intro) + "</p>" + c.groups.map(function (g) {
+      return "<h3>" + esc(g[0]) + "</h3><dl>" + g[1].map(function (b) { return "<div><dt>" + esc(b[0]) + "</dt><dd>" + esc(b[1]) + "</dd></div>"; }).join("") + "</dl>";
+    }).join("") + "</section>";
+  }
+
+  function show(key) {
+    var chip = document.querySelector('.wp [data-place="' + key + '"]');
+    if (!chip) return false;
+    document.querySelectorAll(".wp [data-place]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === chip)); });
+    document.querySelectorAll(".wp [data-at]").forEach(function (e) { e.hidden = e.getAttribute("data-at") !== key; });
+    document.querySelectorAll(".wp .ply,.wp .wpl .btn").forEach(function (b) {
+      b.hidden = !chip.hasAttribute("data-ids");
+      if (b.hidden) return;
+      b.setAttribute("data-play", chip.getAttribute("data-ids"));
+      b.setAttribute("data-title", chip.getAttribute("data-title"));
+    });
+    document.dispatchEvent(new Event("place"));
+    return true;
+  }
+  if (typeof document !== "undefined") {
+    document.addEventListener("click", function (e) {
+      var chip = e.target.closest && e.target.closest("[data-place]"), key = chip && chip.getAttribute("data-place"), app = /^(#\/word\/[^/]+)/.exec(location.hash);
+      if (chip && show(key)) history.replaceState(history.state, "", (app ? app[1] + "/" : "#") + key);
+    });
+    // a static page opened at a place; the app does this itself after each render
+    var atPlace = function () { if (/^#\d+-\d+/.test(location.hash)) show(location.hash.slice(1)); };
+    window.addEventListener("hashchange", atPlace);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", atPlace); else atPlace();
+  }
+
+  // the NEAR rows closest to row i of a surah's list, without it; the rest are one tap away, on the surah's page
+  var NEAR = 8;
+  function near(rows, i) {
+    var from = Math.max(0, Math.min(i - NEAR / 2, rows.length - NEAR - 1));
+    return rows.filter(function (row, k) { return k !== i && k >= from && k <= from + NEAR; });
   }
 
   // the other words of the surah: [{ attr, html }] (html: the headword)
@@ -177,5 +274,5 @@
     return '<nav class="g" id="nv" data-gl="20,44,7" style="--i:' + active + '" aria-label="' + T.NAV + '">' + tabs(T.HOME + "#/", active) + "</nav>";
   }
 
-  return { word: word, related: related, tabs: tabs, nav: nav, TABS: TABS, play: play, reciter: reciter, playIds: playIds, ayatOf: ayatOf, videoCard: videoCard, ICON: ICON, CLIPS: CLIPS, VIDEO_ONLY: VIDEO_ONLY };
+  return { word: word, related: related, tabs: tabs, nav: nav, TABS: TABS, near: near, play: play, reciter: reciter, playIds: playIds, ayatOf: ayatOf, places: places, byPlace: byPlace, show: show, books: books, RECITED: RECITED, videoCard: videoCard, ICON: ICON, CLIPS: CLIPS, VIDEO_ONLY: VIDEO_ONLY };
 });

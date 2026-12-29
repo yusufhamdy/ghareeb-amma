@@ -84,7 +84,6 @@ function dataQText() {
   const out = [];
   for (const e of W) {
     out.push(String(e.surah).replace(/^\u0633\u0648\u0631\u0629\s*/, ""));
-    (e.words || []).forEach((w) => out.push(w));
     (e.ayahs || []).forEach((a) => (a.segments || []).forEach((g) => out.push("\ufd3f" + g.before + g.hl + g.after + "\ufd3e")));
   }
   return out;
@@ -165,6 +164,9 @@ test("glyph coverage: every code point in .q content (data and static pages)", (
   const dirs = ["word", "surah"];
   for (const d of dirs) for (const f of fs.readdirSync(path.join(PUBLIC, d)).filter((x) => x.endsWith(".html"))) texts.push(...staticQText(fs.readFileSync(path.join(PUBLIC, d, f), "utf8")));
   for (const f of ["404.html", "about/index.html", "privacy/index.html", "terms/index.html", "rights/index.html"]) texts.push(...staticQText(fs.readFileSync(path.join(PUBLIC, f), "utf8")));
+  // the stored words are in the modern spelling, shown as .q text only in the admin: a letter the font lacks is drawn by Amiri Quran
+  const stored = classify(JSON.parse(fs.readFileSync(path.join(PUBLIC, "words.json"), "utf8")).flatMap((e) => e.words));
+  assert.deepStrictEqual(stored.missing.filter((cp) => !AMIRI.has(cp)).map(hex), [], "stored words: code points with no glyph in either font");
   const r = classify(texts);
   assert.deepStrictEqual(r.missing.map(hex), [], "code points with no glyph in KFGQPC Uthmanic Hafs v22");
   assert.deepStrictEqual(r.brackets.map(hex), BRACKETS.map(hex), "only the ornate parentheses fall back");

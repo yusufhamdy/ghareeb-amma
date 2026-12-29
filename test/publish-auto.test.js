@@ -300,13 +300,14 @@ test("guardRemovals: --max-removals is a hard ceiling; --owner-review lifts only
   const b = await loadBuild();
   const w = words(), n = w.reduce((k, s) => k + s.words.length, 0);
   let next = clone(w);
-  for (let k = 0; k < 8; k++) { const si = next.findIndex((s) => s.words.length >= 2); next = removeAt(next, si, 0); }
-  assert.ok(8 > Math.floor(n * b.MAX_REMOVAL_SHARE), "8 is over the 10% ceiling of " + n + " words");
-  assert.throws(() => b.guardRemovals(w, next, { allowRemovals: 8 }), /more than the ceiling .*run Publish by hand with allow_removals 8/s);
-  assert.strictEqual(b.guardRemovals(w, next, { allowRemovals: 8, ownerReview: true }).removed.length, 8, "the owner's exact count passes");
-  assert.throws(() => b.guardRemovals(w, next, { allowRemovals: 7, ownerReview: true }), /must match exactly/);
-  assert.throws(() => b.guardRemovals(w, next, { allowRemovals: 9, ownerReview: true }), /must match exactly/);
-  assert.throws(() => b.guardRemovals(w, next, { allowRemovals: 8, ownerReview: true, maxRemovals: 7 }), /more than the ceiling of 7 for this publish/);
+  const over = Math.floor(n * b.MAX_REMOVAL_SHARE) + 1;
+  for (let k = 0; k < over; k++) { const si = next.findIndex((s) => s.words.length >= 2); next = removeAt(next, si, 0); }
+  assert.strictEqual(over, 28, "28 is over the 10% ceiling of " + n + " words");
+  assert.throws(() => b.guardRemovals(w, next, { allowRemovals: over }), /more than the ceiling .*run Publish by hand with allow_removals 28/s);
+  assert.strictEqual(b.guardRemovals(w, next, { allowRemovals: over, ownerReview: true }).removed.length, over, "the owner's exact count passes");
+  assert.throws(() => b.guardRemovals(w, next, { allowRemovals: over - 1, ownerReview: true }), /must match exactly/);
+  assert.throws(() => b.guardRemovals(w, next, { allowRemovals: over + 1, ownerReview: true }), /must match exactly/);
+  assert.throws(() => b.guardRemovals(w, next, { allowRemovals: over, ownerReview: true, maxRemovals: 7 }), /more than the ceiling of 7 for this publish/);
   const one = removeAt(clone(w), multi()[0], 0);
   assert.strictEqual(b.guardRemovals(w, one, { allowRemovals: 1, maxRemovals: 7 }).removed.length, 1);
   assert.throws(() => b.guardRemovals(w, one, { allowRemovals: 1, maxRemovals: 0 }), /ceiling of 0/);
@@ -335,8 +336,12 @@ test("smoke-live: the word pages come from the words.json being deployed, not a 
   const w = words(), first = [...b.wordIndex(w).values()][0];
   assert.deepStrictEqual(smokePages(w), ["/", "/?smoke=word#/word/" + first.id, "/word/" + first.slug + ".html"]);
   assert.ok(fs.existsSync(path.join(PUBLIC, "word", first.slug + ".html")), "the page is in public/");
-  const gone = removeAt(clone(w), 0, 0);
-  if (!gone[0].words.length) gone.shift();
+  // the list without that page's word: it is not always the first word of the first surah
+  const at = b.wordIndex(w).get(first.slug), gone = clone(w), of = gone.find((s) => b.surahNumber(s.surah) === at.no);
+  // with the other words of its ayah: the next one would take over its address
+  const label = of.ayahs[at.i].label;
+  for (let i = of.words.length - 1; i >= 0; i--) if (of.ayahs[i].label === label) removeAt(gone, gone.indexOf(of), i);
+  for (let k = gone.length - 1; k >= 0; k--) if (!gone[k].words.length) gone.splice(k, 1);
   const p = smokePages(gone)[2];
   assert.notStrictEqual(p, "/word/" + first.slug + ".html", "with that word deleted, another word's page is checked");
   assert.ok(!fs.readFileSync(path.join(ROOT, "scripts", "smoke-live.mjs"), "utf8").includes("an-nas-4"), "no fixed word");

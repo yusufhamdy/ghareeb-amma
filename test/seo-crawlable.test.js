@@ -59,7 +59,7 @@ test("every sitemap URL has a valid <lastmod>, the dates file covers exactly the
   const mod = await loadPublish();
   const xml = read("sitemap.xml"), dates = JSON.parse(read(mod.DATES_FILE));
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
-  assert.strictEqual(urls.length, 2 * 106, "106 URLs in each language");
+  assert.strictEqual(urls.length, 2 * 320, "320 URLs in each language: home, 279 words, 36 surahs, 4 legal pages");
   const today = new Date().toISOString().slice(0, 10);
   for (const u of urls) {
     const loc = (u.match(/<loc>https:\/\/ghareebalquran\.com([^<]*)<\/loc>/) || [])[1];
@@ -124,8 +124,8 @@ test("app links: static hrefs that exist, in-app routing on a plain click, the s
     const hrefs = [...seen.keys()];
     assert.ok(hrefs.length > 100, "links collected: " + hrefs.length);
     assert.deepStrictEqual(hrefs.filter((h) => h.startsWith("#")), [], "no hash-only surah or word links");
-    assert.deepStrictEqual(hrefs.filter((h) => !exists(h)), [], "every href is an existing static page");
-    assert.deepStrictEqual(hrefs.filter((h) => !/^#\/(surah|word)\/[0-9-]+$/.test(seen.get(h) || "")), [], "every link has its app route");
+    assert.deepStrictEqual(hrefs.filter((h) => !exists(h.replace(/#\d+-\d+$/, ""))), [], "every href is an existing static page");
+    assert.deepStrictEqual(hrefs.filter((h) => !/^#\/(surah\/[0-9]+|word\/[0-9-]+(\/[0-9]+-[0-9]+)?)$/.test(seen.get(h) || "")), [], "every link has its app route");
     assert.deepStrictEqual(SURAH_FILES.filter((f) => !seen.has(f)), [], "every surah page is linked from the app");
 
     // a plain left click routes in the app: same document, hash route

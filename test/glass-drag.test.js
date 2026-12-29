@@ -72,8 +72,8 @@ test("glass slider drag: the glass follows, the refraction and the saved setting
     await ctx.addInitScript(() => { try { localStorage.setItem("gq-ld", "1"); localStorage.setItem("gq-set", JSON.stringify({ mode: "dark", pal: "neo", gl: 50, gv: 3, sv: 2, cm: true, snd: false })); } catch (e) {} });
     await ctx.addInitScript(COUNT);
     const p = await ctx.newPage();
-    await p.goto(base + "/#/", { waitUntil: "load" });
-    await p.waitForSelector("#app .hm");
+    await p.goto(base + "/#/word/114-0", { waitUntil: "load" });
+    await p.waitForSelector("#app .card.rel");
     const state = () => p.evaluate(STATE, VARS);
     // GQ_THEME's mapping, from the page itself
     const want = (v) => p.evaluate((v) => { const g = GQT.glass(v, true), a = (x) => "rgba(255,255,255," + x + ")"; return [g.bl, g.sat, a(g.g1), a(g.g2), g.gk].join("|"); }, v);

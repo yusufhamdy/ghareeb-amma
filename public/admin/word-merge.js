@@ -18,7 +18,21 @@
 })(typeof window !== "undefined" ? window : null, function () {
   "use strict";
 
-  var FIELDS = ["surah", "word", "meaning", "label", "segments"];
+  // EXTRA: optional, kept inside the word's ayah entry: its own source, the other places where it occurs, its video links
+  var EXTRA = ["source", "also", "reelIg", "reelTt", "reelYt"];
+  var FIELDS = ["surah", "word", "meaning", "label", "segments"].concat(EXTRA);
+
+  // the EXTRA values of an ayah entry (undefined when it has none), and an entry with these values (none: no key)
+  function extra(a) {
+    var o = {};
+    EXTRA.forEach(function (f) { o[f] = (a || {})[f]; });
+    return o;
+  }
+  function withExtra(a, v) {
+    var o = Object.assign({}, a);
+    EXTRA.forEach(function (f) { if (v[f] == null) delete o[f]; else o[f] = v[f]; });
+    return o;
+  }
 
   /*
    * One text for one value, whatever order its map keys arrived in: Firestore does not keep a map's key order, and on
@@ -90,5 +104,5 @@
     return found.length === 1 ? found[0] : null;
   }
 
-  return { FIELDS: FIELDS, canon: canon, same: same, merge: merge, locate: locate };
+  return { FIELDS: FIELDS, EXTRA: EXTRA, extra: extra, withExtra: withExtra, canon: canon, same: same, merge: merge, locate: locate };
 });

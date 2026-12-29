@@ -1,4 +1,4 @@
-// Prev/next pill checks at 320/340/360/390px for the word page (73 words) and surah page (28 surahs), app + static,
+// Prev/next pill checks at 320/340/360/390px for the word page (all words) and surah page (all surahs), app + static,
 // glass + shade: shape, 58px, equal widths, chevron 20px at the outer edge, gap, second-line alignment, visible label
 // (short at <=340px), full label + accessible name, 15px at <=360px, targets, disabled ends, spare >= 8px at <=360px.
 const REPO = require("path").resolve(__dirname, "../..").split(require("path").sep).join("/");

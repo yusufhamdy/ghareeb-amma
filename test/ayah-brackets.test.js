@@ -34,7 +34,7 @@ function staticServer(root) {
 
 // in the page: the ayah block's lines, as strings of visible characters in logical order
 const LINES = `(() => {
-  const ay = document.querySelector(".wpy .ay");
+  const ay = document.querySelector(".wpy .ay:not([hidden])");
   const fs = parseFloat(getComputedStyle(ay).fontSize), lines = [], r = document.createRange();
   let cur = null;
   const walk = (n) => n.childNodes.forEach((c) => {
@@ -66,18 +66,20 @@ test("no ornate parenthesis alone at a line end or start, in the page and on the
   const bad = [];
   let multi = 0;
   try {
-    for (const w of WIDTHS) {
+    await Promise.all(WIDTHS.map(async (w) => {
       const page = await br.newPage({ viewport: { width: w, height: 900 } });
       await page.addInitScript(() => { try { localStorage.setItem("gq-ld", "1"); localStorage.setItem("gq-set", JSON.stringify({ cm: true, snd: false })); } catch (e) {} });
       await page.goto(base + "/#/", { waitUntil: "load" });
       await page.waitForFunction(() => typeof W !== "undefined" && W.length > 0, null, { timeout: 20000 });
       await page.evaluate(() => document.fonts.ready);
       const words = await page.evaluate(() => W.map((x) => [x.id, x.slug]));
-      for (const [id] of words) {
+      // a repeated word is looked at in each of its places
+      const places = await page.evaluate(() => W.flatMap((x) => x.pl.map((p, i) => x.id + (i ? "/" + p.key : ""))));
+      for (const id of places) {
         await page.evaluate((i) => { location.hash = "#/word/" + i; }, id);
-        await page.waitForFunction((i) => location.hash === "#/word/" + i && document.querySelector(".wpy .ay"), id);
+        await page.waitForFunction((i) => location.hash === "#/word/" + i && document.querySelector(".wpy .ay:not([hidden])"), id);
         // the page glyphs replace the Hafs text once their fonts load (qcf-dom.js); a font that fails keeps Hafs
-        await page.waitForFunction(() => !document.querySelector(".wpy .ay .qcf:not(.on)"), null, { timeout: 5000 }).catch(() => {});
+        await page.waitForFunction(() => !document.querySelector(".wpy .ay:not([hidden]) .qcf:not(.on)"), null, { timeout: 5000 }).catch(() => {});
         const lines = await page.evaluate(LINES);
         if (lines.length > 1) multi++;
         badLines(lines).forEach((l) => bad.push("app " + id + " @" + w + ": " + JSON.stringify(lines)));
@@ -97,13 +99,13 @@ test("no ornate parenthesis alone at a line end or start, in the page and on the
       }
       for (const [, slug] of words) {
         await page.goto(base + "/word/" + slug + ".html", { waitUntil: "load" });
-        await page.waitForFunction(() => !document.querySelector(".ay .qcf:not(.on):not(.hafs)"), null, { timeout: 5000 }).catch(() => {});
+        await page.waitForFunction(() => !document.querySelector(".ay:not([hidden]) .qcf:not(.on):not(.hafs)"), null, { timeout: 5000 }).catch(() => {});
         await page.evaluate(() => document.fonts.ready);
         const lines = await page.evaluate(LINES);
         badLines(lines).forEach((l) => bad.push("static " + slug + " @" + w + ": " + JSON.stringify(lines)));
       }
       await page.close();
-    }
+    }));
   } finally {
     await br.close();
     await new Promise((r) => server.close(r));

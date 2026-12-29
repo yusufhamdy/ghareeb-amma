@@ -176,6 +176,14 @@ const SURAH_NO = {
   "\u0639\u0628\u0633": 80,
   "\u0627\u0644\u0646\u0627\u0632\u0639\u0627\u062a": 79,
   "\u0627\u0644\u0646\u0628\u0623": 78,
+  "\u0627\u0644\u0627\u0646\u0641\u0637\u0627\u0631": 82,
+  "\u0627\u0644\u0628\u0631\u0648\u062c": 85,
+  "\u0627\u0644\u062a\u064a\u0646": 95,
+  "\u0627\u0644\u0642\u062f\u0631": 97,
+  "\u0627\u0644\u062a\u0643\u0627\u062b\u0631": 102,
+  "\u0627\u0644\u0639\u0635\u0631": 103,
+  "\u0627\u0644\u0646\u0635\u0631": 110,
+  "\u0627\u0644\u0645\u0633\u062f": 111,
 };
 
 // Extra rules the app renders with JS/markup the static pages also need (legal
@@ -231,10 +239,11 @@ function renderAyah(surahNo, ayah) {
   return QCF.html(qcfTableData(), surahNo, { segments: segs }, esc, QText);
 }
 
-// A headword in the page glyphs of its ayah (QCF.headword); o: { ayah, slug, dw }.
+// A headword in the page glyphs of its ayah (QCF.headword); o: { ayah, slug, dw }, glyphs: its key in headwords.json
+// when that is not the slug (another place of a repeated word).
 function headword(surahNo, o) {
   const segs = o.ayah && Array.isArray(o.ayah.segments) ? o.ayah.segments : [];
-  return QCF.headword(qcfTableData(), HEADWORDS, surahNo, { segments: segs }, o.slug, o.dw, esc);
+  return QCF.headword(qcfTableData(), HEADWORDS, surahNo, { segments: segs }, o.glyphs || o.slug, o.dw, esc);
 }
 
 // Which ayat are not shown in the QCF V2 page fonts (no exact match with the table): ids and positions only, never
@@ -245,13 +254,15 @@ export function qcfReport(records, table) {
   const pages = new Set();
   for (const r of records) {
     const segs = r.ayah && Array.isArray(r.ayah.segments) ? r.ayah.segments : [];
-    const q = QCF.ayah(t, r.no, { segments: segs });
-    out.ayat++;
-    if (q.ok) out.matched++;
-    q.pages.forEach((p) => pages.add(p));
-    q.segments.forEach((p, i) => {
-      if (!p.ok) out.mismatches.push({ slug: r.slug, ayah: r.no + ":" + Number(segs[i] && segs[i].num), segment: i, why: p.why, positions: p.positions || [] });
-    });
+    for (const place of [{ no: r.no, segments: segs }].concat((r.ayah && r.ayah.also) || [])) {
+      const q = QCF.ayah(t, place.no, place);
+      out.ayat++;
+      if (q.ok) out.matched++;
+      q.pages.forEach((p) => pages.add(p));
+      q.segments.forEach((p, i) => {
+        if (!p.ok) out.mismatches.push({ slug: r.slug, ayah: place.no + ":" + Number(place.segments[i] && place.segments[i].num), segment: i, why: p.why, positions: p.positions || [] });
+      });
+    }
   }
   out.pages = [...pages].sort((a, b) => a - b);
   return out;
@@ -272,6 +283,23 @@ function printQcf(q) {
   if (f) {
     try { fs.appendFileSync(f, ["", "### QCF V2", ""].concat(L.map((l) => "- " + l.trim())).join("\n") + "\n", "utf8"); } catch (e) { /* the summary is a convenience */ }
   }
+}
+
+const surahPage = (r) => seo.SURAH_SLUG[r.surahShort] || "surah-" + r.no;
+
+// The rows of each surah's page: its own words, and the words of other surahs that also occur in it, each with its
+// place there (at: that place's part of the word's address). Surah number -> rows in the order of the ayat.
+function surahRows(records) {
+  const rows = new Map(records.map((r) => [r.no, []]));
+  for (const r of records) {
+    r.places.forEach((p, i) => {
+      if (!rows.has(p.no)) throw new Error("refusing to publish; " + r.slug + " also names surah " + p.no + ", which has no word of its own");
+      if (r.places.findIndex((x) => x.no === p.no) !== i) return;
+      rows.get(p.no).push({ word: r.word, dw: i ? QText.displayWord(p) : r.dw, slug: r.slug, at: i ? "#" + p.key : "", glyphs: i ? r.slug + "_" + p.key : r.slug, no: p.no, label: p.label, ayah: p });
+    });
+  }
+  for (const list of rows.values()) list.sort((a, b) => WordView.byPlace(a.ayah, b.ayah));
+  return rows;
 }
 
 // Flatten the raw surah list into one record per word, in canonical order.
@@ -299,16 +327,15 @@ export function buildRecords(surahs) {
         ayah: a,
       });
     }
-    // The live pages list a surah's words in ascending ayah order; the app deep
-    // link index and the "other words" list both follow that order. Stable
-    // tie-break on the original data index keeps same-ayah words in order.
-    const sorted = items.slice().sort((x, y) => x.labelNum - y.labelNum || x.i - y.i);
-    sorted.forEach((it, idx) => {
+    // the pages show a surah's words by ayah, then by position in the ayah, like the app
+    items.sort((x, y) => WordView.byPlace(x.ayah, y.ayah));
+    items.forEach((it) => {
+      const no = SURAH_NO[short];
       records.push({
         surahSeq,
         surahFull: e.surah,
         surahShort: short,
-        source: e.source,
+        source: it.ayah.source || e.source,
         word: it.word,
         dw: it.dw,
         rawMeaning: it.raw,
@@ -316,18 +343,15 @@ export function buildRecords(surahs) {
         label: it.label,
         labelNum: it.labelNum,
         slug: it.slug,
-        no: SURAH_NO[short],
-        idx,
+        no,
+        idx: it.i, // the word's number in its app address (#/word/<surah>-<idx>)
         ayah: it.ayah,
-        others: sorted
-          .map((o, j) => ({ word: o.word, dw: o.dw, slug: o.slug, ayah: o.ayah, j }))
-          .filter((o) => o.j !== idx)
-          .map((o) => ({ word: o.word, dw: o.dw, slug: o.slug, ayah: o.ayah })),
-        prev: idx > 0 ? { word: sorted[idx - 1].word, slug: sorted[idx - 1].slug } : null,
-        next: sorted[idx + 1] ? { word: sorted[idx + 1].word, slug: sorted[idx + 1].slug } : null,
+        places: WordView.places(no, it.ayah),
       });
     });
   });
+  const rows = surahRows(records);
+  records.forEach((r) => { const list = rows.get(r.no); r.others = WordView.near(list, list.findIndex((o) => o.slug === r.slug)); });
   // Surah-level links for the static surah pages (prev/next surah + the surah
   // slug shared with the word pages). Prev/next follow the app's order: surah number.
   const seqOrder = [];
@@ -339,21 +363,19 @@ export function buildRecords(surahs) {
   seqOrder.sort((a, b) => noOf(a) - noOf(b));
   records.forEach((r) => {
     const i = seqOrder.indexOf(r.surahSeq);
-    const slugOf = (seq) => {
-      const first = records.find((x) => x.surahSeq === seq);
-      return seo.SURAH_SLUG[first.surahShort] || "surah-" + first.no;
-    };
+    const slugOf = (seq) => surahPage(records.find((x) => x.surahSeq === seq));
     r.surahSlug = slugOf(r.surahSeq);
     r.surahPrev = i > 0 ? { no: noOf(seqOrder[i - 1]), slug: slugOf(seqOrder[i - 1]), name: nameOf(seqOrder[i - 1]) } : null;
     r.surahNext = i < seqOrder.length - 1 ? { no: noOf(seqOrder[i + 1]), slug: slugOf(seqOrder[i + 1]), name: nameOf(seqOrder[i + 1]) } : null;
   });
   // Word-page prev/next always lead to a word, in the app's order (surah number,
   // then the sorted order above); crossing into another surah carries its name.
-  const flat = records.slice().sort((x, y) => x.no - y.no || x.idx - y.idx);
+  const flat = records.slice().sort((x, y) => x.no - y.no);
   flat.forEach((r, k) => {
     const p = flat[k - 1], n = flat[k + 1];
     r.wordPrev = p ? { slug: p.slug, surah: p.no !== r.no ? p.surahShort : "" } : null;
     r.wordNext = n ? { slug: n.slug, surah: n.no !== r.no ? n.surahShort : "" } : null;
+    r.places = r.places.map((p) => { const s = records.find((x) => x.no === p.no); return { ...p, surah: s.surahShort, surahSlug: surahPage(s) }; });
   });
   return records;
 }
@@ -488,14 +510,10 @@ function staticFooter(year, L) {
 // One surah group per surah, in data order, with its words in the same sorted
 // order the word pages use (ascending ayah).
 export function buildSurahs(records) {
-  const out = [];
+  const out = [], rows = surahRows(records);
   records.forEach((r) => {
-    let s = out[out.length - 1];
-    if (!s || s.seq !== r.surahSeq) {
-      s = { seq: r.surahSeq, no: r.no, slug: r.surahSlug, name: r.surahShort, prev: r.surahPrev, next: r.surahNext, words: [] };
-      out.push(s);
-    }
-    s.words.push({ word: r.word, dw: r.dw, slug: r.slug, label: r.label, ayah: r.ayah });
+    if (out.length && out[out.length - 1].seq === r.surahSeq) return;
+    out.push({ seq: r.surahSeq, no: r.no, slug: r.surahSlug, name: r.surahShort, prev: r.surahPrev, next: r.surahNext, words: rows.get(r.no) });
   });
   return out;
 }
@@ -549,6 +567,15 @@ export function wordVideos(pub) {
     }
   }
   return out;
+}
+
+// A word's own video links in front of those of its challenge day. A link of its own has no date, so a YouTube one of its
+// own says nothing to search engines (videoLd needs the day the video came out).
+function ownVideo(ayah, video) {
+  const own = REEL_LINKS.map(([key]) => key).filter((key) => ayah[key]);
+  if (!own.length) return video;
+  const links = REEL_LINKS.map(([key]) => [key, ayah[key] || ((video && video.links.find((l) => l[0] === key)) || [])[1]]).filter((l) => l[1]);
+  return ayah.reelYt || !video ? { id: null, links } : { ...video, links };
 }
 
 const PLATFORM = { reelIg: "ig", reelTt: "tt", reelYt: "yt" };
@@ -611,8 +638,9 @@ export function renderWordPage(r, L = AR) {
     meaningAr: r.meaningAr,
     source: r.source,
     links: v ? v.links.map(([key, url]) => ({ k: PLATFORM[key], url })) : [],
+    places: r.places.map((p) => ({ ...p, surahAttr: 'href="' + L.base + '/surah/' + p.surahSlug + '.html"', ayah: renderAyah(p.no, p), ayat: WordView.ayatOf(p) })),
   });
-  const others = r.others.map((o) => ({ attr: 'href="' + L.base + '/word/' + o.slug + '.html"', html: headword(r.no, o) }));
+  const others = r.others.map((o) => ({ attr: 'href="' + L.base + '/word/' + o.slug + '.html' + o.at + '"', html: headword(r.no, o) }));
   const year = new Date().getFullYear();
   return (
     staticHead({ title, desc, path: page, ogTitle, ogDesc: desc, type: "article", jsonLd: ld, ogImage: SITE + "/og/word/" + r.slug + ".png", ogImageAlt: ogTitle, qcf: true, qcfPages: QCF.ayah(qcfTableData(), r.no, r.ayah).pages }, L) +
@@ -648,7 +676,7 @@ export function renderSurahPage(s, L = AR) {
   const rows = s.words
     .map(
       (w) =>
-        '<a class="row" href="' + L.base + '/word/' + w.slug + '.html">' +
+        '<a class="row" href="' + L.base + '/word/' + w.slug + '.html' + w.at + '">' +
         '<span class="w q">' + headword(s.no, w) + "</span>" +
         '<span class="m">' + L.AYAH + esc(w.label) + "</span>" + ROW_CHEV + "</a>"
     )
@@ -692,7 +720,7 @@ export function renderLegalPage(entry, L = AR) {
     '<script src="/theme-boot.js"></script>\n<script src="/glass.js" defer></script><script src="/cursor.js" defer></script></head>\n' +
     '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +
     '<header><a class="lgx" href="' + L.base + '/"><span class="vh">' + L.LOGO + "</span></a>" + langButton(page, L) + "</header>\n" +
-    '<main class="nar"><h1>' + esc(entry.title) + "</h1>\n" +
+    '<main class="nar"><h1>' + esc(entry.title) + "</h1>\n" + L.view.books(entry.books) +
     '<div class="g card lg2" data-gl="30">' + paras + "</div></main>\n" +
     staticFooter(new Date().getFullYear(), L).replace(installLink(L), "") +
     "</div>" + L.view.nav(-1) + CF_BEACON + "</body></html>"
@@ -707,23 +735,23 @@ export function englishRecords(records) {
   const around = (x) => x && { ...x, name: name(x.name) };
   return records.map((r) => {
     const t = english.meaningOf(r.slug, r.meaning);
-    return { ...r, surahShort: name(r.surahShort), meaning: t || r.meaning, rawMeaning: t || r.rawMeaning, meaningAr: !t, source: english.sourceOf(r.source),
+    return { ...r, surahShort: name(r.surahShort), meaning: t || r.meaning, rawMeaning: t || r.rawMeaning, meaningAr: !t, source: english.sourceOf(r.source), places: r.places.map((p) => ({ ...p, surah: name(p.surah) })),
       wordPrev: near(r.wordPrev), wordNext: near(r.wordNext), surahPrev: around(r.surahPrev), surahNext: around(r.surahNext) };
   });
 }
 const ENGLISH_LEGAL = LEGAL.map((e) => {
   const mail = (e.paras.join(" ").match(EMAIL_RE) || [])[0];
-  return { slug: e.slug, title: english.LEGAL[e.slug].title, paras: english.LEGAL[e.slug].paras.map((p) => p.replace("EMAIL", mail)) };
+  return { slug: e.slug, title: english.LEGAL[e.slug].title, paras: english.LEGAL[e.slug].paras.map((p) => p.replace("EMAIL", mail)), books: english.LEGAL[e.slug].books };
 });
 
-// The files of the English version (en/...); index: the finished Arabic home page.
-function englishFiles(records, index) {
+// The files of the English version (en/...); index: the finished Arabic home page; arabic: the Arabic records.
+function englishFiles(records, index, arabic) {
   const files = {}, surahList = buildSurahs(records);
   const list = '<nav class="sfb" aria-label="Surahs">' + surahLinks(surahList, EN) + "</nav>";
   files["en/index.html"] = english.appPage(index.replace(SURAH_LINKS, () => "<!-- surah-links:begin -->" + list + "<!-- surah-links:end -->"));
   files["en/manifest.json"] = english.manifest(fs.readFileSync(path.join(ROOT, "public", "manifest.json"), "utf8"));
   const translated = records.filter((r) => !r.meaningAr);
-  files["en/meanings.json"] = JSON.stringify({ meanings: Object.fromEntries(translated.map((r) => [r.slug, r.meaning])), sources: Object.fromEntries([english.SOURCE]) }, null, 1) + "\n";
+  files["en/meanings.json"] = JSON.stringify({ meanings: Object.fromEntries(translated.map((r) => [r.slug, r.meaning])), sources: Object.fromEntries([...new Set(arabic.map((r) => r.source))].sort().map((x) => [x, english.sourceOf(x)])) }, null, 1) + "\n";
   for (const r of records) files["en/word/" + r.slug + ".html"] = renderWordPage(r, EN);
   for (const x of surahList) files["en/surah/" + x.slug + ".html"] = renderSurahPage(x, EN);
   for (const e of ENGLISH_LEGAL) files["en/" + e.slug + "/index.html"] = renderLegalPage(e, EN);
@@ -837,12 +865,33 @@ export function publicChallenge(state) {
 // The committed public/words.json: surahs from 114 down, each with exactly these keys in this order.
 export const SURAH_KEYS = ["surah", "words", "meanings", "ayahs", "source"];
 export const AYAH_KEYS = ["label", "segments"];
+// What an ayah entry may also carry for its word: its own source line (else the surah's), the other places where the word
+// occurs ({ no: surah, label, segments }), and its own video links (else those of its challenge day).
+export const WORD_KEYS = ["source", "also", "reelIg", "reelTt", "reelYt"];
+export const PLACE_KEYS = ["no", "label", "segments"];
 export const SEGMENT_KEYS = ["num", "before", "hl", "after"];
 // Hard ceiling on the words one publish may remove, whatever --allow-removals says: 10% of the committed words.
 export const MAX_REMOVAL_SHARE = 0.1;
 
 export const surahNumber = (name) => SURAH_NO[shortSurah(name)];
 const isObj = (v) => v != null && typeof v === "object" && !Array.isArray(v);
+
+// The problems of a label with its segments: an ayah entry, or another place of its word.
+function placeProblems(a, at, keys) {
+  const p = [];
+  for (const k of Object.keys(a)) if (!keys.includes(k)) p.push(at + ": unknown key " + JSON.stringify(k));
+  if (typeof a.label !== "string" || !AYAH_LABEL_RE.test(a.label)) p.push(at + ": the label is not a number or a range");
+  if (!Array.isArray(a.segments) || !a.segments.length) return p.concat(at + ": segments is not a non-empty list");
+  a.segments.forEach((g, n) => {
+    const gw = at + " segment#" + n;
+    if (!isObj(g)) return p.push(gw + ": not an object");
+    for (const k of Object.keys(g)) if (!SEGMENT_KEYS.includes(k)) p.push(gw + ": unknown key " + JSON.stringify(k));
+    if (!Number.isInteger(g.num)) p.push(gw + ": num is not a whole number");
+    for (const k of ["before", "after"]) if (typeof g[k] !== "string") p.push(gw + ": " + k + " is not a string");
+    if (typeof g.hl !== "string" || !g.hl) p.push(gw + ": hl is not a non-empty string");
+  });
+  return p;
+}
 
 // The strict shape of public/data's surah list (Firestore's, which may also carry "no", or the committed file's).
 // Messages name positions and field names only.
@@ -874,16 +923,19 @@ export function validateShape(surahs) {
     s.ayahs.forEach((a, j) => {
       const aw = at + " ayah#" + j;
       if (!isObj(a)) return p.push(aw + ": not an object");
-      for (const k of Object.keys(a)) if (!AYAH_KEYS.includes(k)) p.push(aw + ": unknown key " + JSON.stringify(k));
-      if (typeof a.label !== "string" || !AYAH_LABEL_RE.test(a.label)) p.push(aw + ": the label is not a number or a range");
-      if (!Array.isArray(a.segments) || !a.segments.length) return p.push(aw + ": segments is not a non-empty list");
-      a.segments.forEach((g, n) => {
-        const gw = aw + " segment#" + n;
-        if (!isObj(g)) return p.push(gw + ": not an object");
-        for (const k of Object.keys(g)) if (!SEGMENT_KEYS.includes(k)) p.push(gw + ": unknown key " + JSON.stringify(k));
-        if (!Number.isInteger(g.num)) p.push(gw + ": num is not a whole number");
-        for (const k of ["before", "after"]) if (typeof g[k] !== "string") p.push(gw + ": " + k + " is not a string");
-        if (typeof g.hl !== "string" || !g.hl) p.push(gw + ": hl is not a non-empty string");
+      p.push(...placeProblems(a, aw, AYAH_KEYS.concat(WORD_KEYS)));
+      if ("source" in a && (typeof a.source !== "string" || !a.source.trim())) p.push(aw + ": source is not a non-empty string");
+      for (const [k, hosts] of REEL_LINKS) if (k in a && !reelLinkOk(a[k], hosts)) p.push(aw + ": " + k + " is not a link of its platform");
+      if (!("also" in a)) return;
+      if (!Array.isArray(a.also) || !a.also.length) return p.push(aw + ": also is not a non-empty list");
+      const taken = new Set([no + "-" + a.label]);
+      a.also.forEach((x, n) => {
+        const xw = aw + " also#" + n;
+        if (!isObj(x)) return p.push(xw + ": not an object");
+        p.push(...placeProblems(x, xw, PLACE_KEYS));
+        if (!Number.isInteger(x.no) || x.no < 1 || x.no > 114) p.push(xw + ": no is not a surah number");
+        if (taken.has(x.no + "-" + x.label)) p.push(xw + ": the same place twice");
+        taken.add(x.no + "-" + x.label);
       });
     });
   });
@@ -894,6 +946,13 @@ export function validateShape(surahs) {
 // Every text value is copied exactly as it is; nothing is trimmed or normalised.
 export function normaliseSurahs(surahs) {
   validateShape(surahs);
+  const pick = (o, keys) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
+  const text = (a) => ({ label: a.label, segments: a.segments.map((g) => pick(g, SEGMENT_KEYS)) });
+  const entry = (a) => {
+    const out = { ...text(a), ...pick(a, WORD_KEYS) };
+    if (a.also) out.also = a.also.map((x) => ({ no: x.no, ...text(x) }));
+    return out;
+  };
   return surahs
     .map((s) => ({ s, no: surahNumber(s.surah) }))
     .sort((a, b) => b.no - a.no)
@@ -901,7 +960,7 @@ export function normaliseSurahs(surahs) {
       surah: s.surah,
       words: s.words.slice(),
       meanings: s.meanings.slice(),
-      ayahs: s.ayahs.map((a) => ({ label: a.label, segments: a.segments.map((g) => ({ num: g.num, before: g.before, hl: g.hl, after: g.after })) })),
+      ayahs: s.ayahs.map(entry),
       source: s.source,
     }));
 }
@@ -915,7 +974,7 @@ export function wordIndex(surahs) {
     const no = surahNumber(s.surah);
     s.words.forEach((w, i) => {
       const slug = slugs[k++];
-      out.set(slug, { slug, no, i, id: no + "-" + i, surah: s.surah, word: w, meaning: s.meanings[i], ayah: s.ayahs[i], source: s.source });
+      out.set(slug, { slug, no, i, id: no + "-" + i, surah: s.surah, word: w, meaning: s.meanings[i], ayah: s.ayahs[i], source: s.ayahs[i].source || s.source });
     });
   });
   return out;
@@ -1020,7 +1079,7 @@ export function updateRedirects(redirects, { removedPages, livePages }) {
 // Which share images to make again: new words, and words whose image inputs (the word, its surah, its ayah) changed.
 // The meaning is not on the image, so a meaning-only edit keeps the image as it is.
 export function imagesToMake(before, after) {
-  const key = (w) => JSON.stringify([w.surah, w.word, w.ayah]);
+  const key = (w) => JSON.stringify([w.surah, w.word, w.ayah.label, w.ayah.segments]);
   return [...after.values()].filter((w) => !before.has(w.slug) || key(before.get(w.slug)) !== key(w));
 }
 
@@ -1119,9 +1178,9 @@ export function pageContents(surahs, records, surahList, homeHtml, legal = LEGAL
   const head = String(homeHtml || "");
   const tag = (re) => (head.match(re) || [])[1] || "";
   const c = { "/": [JSON.stringify(surahs), tag(/<title>([^<]*)<\/title>/), tag(/<meta name="description" content="([^"]*)">/)] };
-  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, r.ayah, r.meaning, r.source || "", r.surahShort, r.label].concat(r.video && r.video.id ? [r.video.url] : []);
+  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, { label: r.ayah.label, segments: r.ayah.segments }, r.meaning, r.source || "", r.surahShort, r.label].concat(r.video && r.video.id ? [r.video.url] : [], r.places.length > 1 ? [r.places.map((p) => p.key)] : []);
   for (const x of surahList) c["/surah/" + x.slug + ".html"] = [x.name, x.words.map((w) => [w.dw, w.label])];
-  for (const e of legal) c["/" + e.slug + "/"] = [e.title, e.paras];
+  for (const e of legal) c["/" + e.slug + "/"] = [e.title, e.paras].concat(e.books ? [e.books] : []);
   return c;
 }
 export function sitemapDates(contents, urls, prev, today) {
@@ -1159,7 +1218,7 @@ export function buildSite(surahs, challengeState, opt = {}) {
   const surahList = buildSurahs(records);
   const pub = publicChallenge(challengeState);
   const videos = wordVideos(pub);
-  for (const r of records) r.video = videos.get(r.no + "::" + siteWordKey(r.word)) || null;
+  for (const r of records) r.video = ownVideo(r.ayah, videos.get(r.no + "::" + siteWordKey(r.word)) || null);
   const files = {};
   files["words.json"] = JSON.stringify(surahs, null, 2);
   files["challenge.json"] = JSON.stringify(pub, null, 1);
@@ -1169,7 +1228,7 @@ export function buildSite(surahs, challengeState, opt = {}) {
   for (const s of surahList) files["surah/" + s.slug + ".html"] = renderSurahPage(s);
   for (const entry of LEGAL) files[entry.slug + "/index.html"] = renderLegalPage(entry);
   const enRecords = englishRecords(records);
-  Object.assign(files, englishFiles(enRecords, files["index.html"]));
+  Object.assign(files, englishFiles(enRecords, files["index.html"], records));
   const arabicUrls = ["/"].concat(records.map((r) => "/word/" + r.slug + ".html"), surahList.map((s) => "/surah/" + s.slug + ".html"), LEGAL.map((e) => "/" + e.slug + "/"));
   const prev = opt.dates || readDates(path.join(ROOT, "public", DATES_FILE));
   const urls = arabicUrls.concat(arabicUrls.map((u) => "/en" + u));

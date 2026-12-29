@@ -152,7 +152,7 @@ test("T-32: the removal guard", async () => {
   const committed = words();
   const total = committed.reduce((n, s) => n + s.words.length, 0);
   const ceiling = Math.floor(total * mod.MAX_REMOVAL_SHARE);
-  assert.strictEqual(ceiling, 7, "the ceiling today is 7 words (10% of 73)");
+  assert.strictEqual(ceiling, 27, "the ceiling today is 27 words (10% of 279)");
   const big = committed.findIndex((s) => s.words.length >= 2);
   const one = removeWord(mod, words(), challenge(), big, 0).list;
   assert.throws(() => mod.guardRemovals(committed, one, { allowRemovals: 0 }), /1 words would be removed .* allow-removals is 0/);
@@ -162,7 +162,7 @@ test("T-32: the removal guard", async () => {
   let many = words(), n = 0;
   for (let i = 0; i < many.length && n < ceiling + 1; i++) while (many[i].words.length > 1 && n < ceiling + 1) { for (const k of ["words", "meanings", "ayahs"]) many[i][k].pop(); n++; }
   assert.strictEqual(n, ceiling + 1);
-  assert.throws(() => mod.guardRemovals(committed, many, { allowRemovals: ceiling + 1 }), /more than the ceiling of 7/);
+  assert.throws(() => mod.guardRemovals(committed, many, { allowRemovals: ceiling + 1 }), /more than the ceiling of 27/);
   // a whole surah: refused unless its number is listed (and the word count matches)
   const small = committed.findIndex((s) => s.words.length === 1);
   const no = mod.surahNumber(committed[small].surah);
@@ -175,7 +175,8 @@ test("T-32: the removal guard", async () => {
 
 test("T-33: a removed word's page, image and sitemap entry go, with a 301 to its surah page; a returning word drops it", async () => {
   const mod = await load();
-  const big = words().findIndex((s) => s.words.length >= 2);
+  // a first word that is alone in its ayah: the next word of the same ayah would take over its address
+  const big = words().findIndex((s) => s.words.length >= 2 && s.ayahs.filter((a) => a.label === s.ayahs[0].label).length === 1);
   const idx = mod.wordIndex(words());
   const slug = [...idx.values()].find((w) => w.no === mod.surahNumber(words()[big].surah) && w.i === 0).slug;
   const c = siteCopy();
