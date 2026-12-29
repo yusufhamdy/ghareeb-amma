@@ -235,7 +235,7 @@ console.log("\n== a word added through the form ==");
   const a = WORDS[SI].ayahs[0], w = WORDS[SI].words[0], m = WORDS[SI].meanings[0];
   const form = async (mean) => {
     await tab(p, "w"); await p.selectOption('[data-f="fs"]', String(SI)); await p.click('[data-a="addW"]'); await p.waitForSelector("#e-w");
-    await p.evaluate(([w0, m0, a0]) => { ED.w = w0; ED.m = m0; ED.label = a0.label; ED.segs = a0.segments.map((g) => ({ num: g.num, before: g.before, hl: g.hl, after: g.after })); }, [w, mean, a]);
+    await p.evaluate(([w0, m0, a0]) => { ED.w = w0; ED.m = m0; ED.label = a0.label; ED.segs = a0.segments.map((g) => ({ num: g.num, before: g.before, hl: g.hl, after: g.after })); for (const f of WordMerge.EXTRA) if (a0[f] != null) ED[f] = structuredClone(a0[f]); }, [w, mean, a]);
     await pressSave(p); return seen(p);
   };
   const s = await form(m), d = await raw("public/data");

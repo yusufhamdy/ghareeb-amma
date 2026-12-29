@@ -58,7 +58,9 @@ jobs:
           code=true
           if [ "$EVENT" = pull_request ]; then
             files=$(git diff --name-only HEAD^1 HEAD)
-            if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -qvE '\.md$'; then code=false; fi
+            # grep -c reads the whole list: grep -q stops at the first match, and pipefail then turned a long list into "no match"
+            others=$(printf '%s\n' "$files" | grep -cvE '\.md$' || true)
+            if [ -n "$files" ] && [ "$others" = 0 ]; then code=false; fi
             echo "Changed files: $(printf '%s\n' "$files" | grep -c . || true); only Markdown: $([ "$code" = false ] && echo yes || echo no)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"

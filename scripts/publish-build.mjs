@@ -92,8 +92,6 @@ export function qcfTableData() {
 
 // --- Arabic fragments (escaped so this module stays ASCII-only) ------------
 const A = {
-  // the brand icon before the title: public/favicon.svg, styled by .lgi in index.html (css/app.css); decorative
-  LOGO_ICON: '<img class="lgi" src="/favicon.svg?v=2" alt="" aria-hidden="true" width="32" height="32">',
   LOGO: "\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646", // "Ghareeb Al-Quran"
   T_PRE: "\u0645\u0639\u0646\u0649 ", // "meaning of "
   T_IN: " \u0641\u064a \u0633\u0648\u0631\u0629 ", // " in surah "
@@ -131,8 +129,8 @@ const A = {
 };
 
 // The two languages of the static pages: their texts, their address prefix, and their word view.
-export const AR = { ...A, lang: "ar", dir: "rtl", locale: "ar_AR", base: "", manifest: "/manifest.json?v=2", view: WordView };
-export const EN = { ...A, ...english.STATIC, lang: "en", dir: "ltr", locale: "en_US", base: "/en", manifest: "/en/manifest.json", view: WordView.in("en") };
+export const AR = { ...A, lang: "ar", dir: "rtl", locale: "ar_AR", base: "", image: "/og-2027-01.png", manifest: "/manifest.json?v=3", view: WordView };
+export const EN = { ...A, ...english.STATIC, lang: "en", dir: "ltr", locale: "en_US", base: "/en", image: "/og-2027-01-en.png", manifest: "/en/manifest.json", view: WordView.in("en") };
 
 // The links between a page and the same page in the other language: for search engines, and the button in the header.
 const alternates = (p) =>
@@ -394,7 +392,7 @@ export const INSTALL_FOOTER_LINK = installLink(AR);
 // HTML-escaped here (they come from admin-written data); callers pass raw text.
 function staticHead(o, L) {
   // a page with its own share image (a word) names it and its alt text; every other page has the general image
-  const img = o.ogImage || SITE + "/og-2026-10.png";
+  const img = o.ogImage || SITE + L.image;
   const alt = (k) => (o.ogImageAlt ? '<meta ' + k + ':image:alt" content="' + esc(o.ogImageAlt) + '">' : "");
   return (
     "<!doctype html>\n" +
@@ -406,7 +404,7 @@ function staticHead(o, L) {
     alternates(o.path) +
     '<meta property="og:type" content="' + esc(o.type || "website") + '"><meta property="og:title" content="' + esc(o.ogTitle) + '"><meta property="og:description" content="' + esc(o.ogDesc) + '"><meta property="og:image" content="' + img + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' + alt('property="og') + '<meta property="og:locale" content="' + L.locale + '">\n' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(o.ogTitle) + '"><meta name="twitter:description" content="' + esc(o.ogDesc) + '"><meta name="twitter:image" content="' + img + '">' + alt('name="twitter') + '\n' +
-    '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n' +
+    '<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">\n' +
     installHead(L) +
     '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/css/app.css">\n' +
     // the ayah's Mushaf page fonts (word pages): the layer's stylesheet, and its loader, which fetches only the page
@@ -713,9 +711,9 @@ export function renderLegalPage(entry, L = AR) {
     '<meta name="description" content="' + esc(entry.title) + '">\n' +
     '<link rel="canonical" href="' + SITE + L.base + page + '">\n' +
     alternates(page) +
-    '<meta property="og:type" content="website"><meta property="og:title" content="' + esc(entry.title) + '"><meta property="og:description" content="' + esc(entry.title) + '"><meta property="og:image" content="' + SITE + '/og-2026-10.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="' + L.locale + '">\n' +
-    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(entry.title) + '"><meta name="twitter:description" content="' + esc(entry.title) + '"><meta name="twitter:image" content="' + SITE + '/og-2026-10.png">\n' +
-    '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n' +
+    '<meta property="og:type" content="website"><meta property="og:title" content="' + esc(entry.title) + '"><meta property="og:description" content="' + esc(entry.title) + '"><meta property="og:image" content="' + SITE + L.image + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="' + L.locale + '">\n' +
+    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(entry.title) + '"><meta name="twitter:description" content="' + esc(entry.title) + '"><meta name="twitter:image" content="' + SITE + L.image + '">\n' +
+    '<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">\n' +
     '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/css/app.css">\n' +
     '<script src="/theme-boot.js"></script>\n<script src="/glass.js" defer></script><script src="/cursor.js" defer></script></head>\n' +
     '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +

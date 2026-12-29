@@ -435,7 +435,7 @@ test("static pages: the install additions are the only change, outside every SEO
   const m = await import(pathToFileURL(path.join(__dirname, "..", "scripts", "publish-build.mjs")).href);
   const pages = ["word", "surah"].flatMap((d) => fs.readdirSync(path.join(PUBLIC, d)).filter((f) => f.endsWith(".html")).map((f) => d + "/" + f));
   assert.ok(pages.length > 50);
-  const ICONS = '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n';
+  const ICONS = '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">\n';
   const RIGHTS = '<a href="/rights/">' + "\u0627\u0644\u062D\u0642\u0648\u0642 \u0648\u0627\u0644\u0645\u0635\u0627\u062F\u0631" + "</a>";
   for (const p of pages) {
     const html = fs.readFileSync(path.join(PUBLIC, p), "utf8");

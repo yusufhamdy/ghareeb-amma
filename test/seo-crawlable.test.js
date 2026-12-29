@@ -87,8 +87,8 @@ test("a meaning edit on one word moves only that word's date and the home's (wor
 test("a template-only change (a script tag, CSS, a ?v= string) moves no date", async () => {
   const mod = await loadPublish();
   const tpl = read("index.html");
-  assert.ok(tpl.includes("?v=2") && tpl.includes("</style>") && tpl.includes("</body>"));
-  const changed = tpl.split("?v=2").join("?v=3").replace("</style>", "#zz-test{color:red}</style>").replace("</body>", '<script src="/zz-test.js" defer></script></body>');
+  assert.ok(tpl.includes("?v=3") && tpl.includes("</style>") && tpl.includes("</body>"));
+  const changed = tpl.split("?v=3").join("?v=4").replace("</style>", "#zz-test{color:red}</style>").replace("</body>", '<script src="/zz-test.js" defer></script></body>');
   const { files } = mod.buildSite(WORDS, CHALLENGE, { today: "2099-01-01", template: changed });
   assert.notStrictEqual(files["index.html"], read("index.html"), "the home HTML did change");
   assert.strictEqual(files[mod.DATES_FILE], read(mod.DATES_FILE), "every date and hash is kept");

@@ -428,7 +428,7 @@ try {
     check("S5/S6 delete word prompt: names it, says what happens, lists the days", /^حذف الكلمة «غَاسِقٍ [^»]+»؟$/.test(dw.title) && dw.body.includes("اليوم 1") && dw.body.includes("سجل النسخ"), dw);
     await p.click('[data-a="editW"]'); await p.fill('[data-f="e.w"]', "الصمد2"); await p.click('[data-a="saveW"]'); await p.waitForTimeout(300);
     const rn = await dlg(p); await shot(p, "s6-rename-warning"); if (rn) await p.click('#cd [data-cd="no"]');
-    check("S6 renaming a word used by a day warns and lists the days", !!rn && rn.body.includes("اليوم 2") && (await readData()).surahs.some((s) => s.words.includes("الصَّمَدُ")), rn);
+    check("S6 renaming a word used by a day warns and lists the days", !!rn && rn.body.includes("اليوم 1") && (await readData()).surahs.some((s) => s.words.some((w) => w.startsWith("غَاسِقٍ"))), rn);
     await p.evaluate(() => closeWin(false));
     await tab(p, "s"); await p.click('[data-a="delS"]'); await p.waitForSelector("#cd.open");
     const ds = await dlg(p); await p.click('#cd [data-cd="no"]');

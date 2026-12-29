@@ -21,7 +21,7 @@ const LOOKS = [["glass", "light"], ["glass", "dark"], ["shade", "light"], ["shad
       if (screen === "loading") await ctx.route("**/words.json", () => {}); // never answered: the loading screen stays
       const p = await ctx.newPage();
       await p.goto(base + "/#/", { waitUntil: "domcontentloaded" });
-      const sel = screen === "header" ? "#app header .logo" : "#ld .logo";
+      const sel = screen === "header" ? "#app header .lgx" : "#ld .lgx";
       await p.waitForSelector(sel, { timeout: 20000 });
       await p.evaluate(async () => { await document.fonts.load('700 44px "Amiri"', "\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646"); await document.fonts.ready; });
       await p.waitForTimeout(400);

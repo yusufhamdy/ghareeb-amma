@@ -123,7 +123,7 @@ test("a check run inside a workflow step never writes into the run's step summar
   const dir = path.join(ROOT, "scripts", "checks");
   const spawners = fs.readdirSync(dir).filter((f) => /\.mjs$/.test(f)).map((f) => [f, fs.readFileSync(path.join(dir, f), "utf8")])
     .filter(([, src]) => writers.test(src) && /spawn(Sync)?\(process\.execPath/.test(src));
-  assert.deepStrictEqual(spawners.map(([f]) => f).sort(), ["backup-e2e.mjs", "publish-auto-emulator.mjs", "publish-emulator.mjs"]);
+  assert.deepStrictEqual(spawners.map(([f]) => f).sort(), ["add-words-emulator.mjs", "backup-e2e.mjs", "publish-auto-emulator.mjs", "publish-emulator.mjs"]);
   for (const [f, src] of spawners) {
     assert.ok(src.includes('const CHILD_ENV = { ...process.env, GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "" };'), f + " defines CHILD_ENV");
     assert.ok(!/env:\s*process\.env\b|env:\s*\{\s*\.\.\.process\.env\b/.test(src), f + " passes no child the unfiltered environment");

@@ -26,8 +26,8 @@ const DAY = "#F4F2EC", NIGHT = "#0A0E1D";
 const DEF_LIGHT = [DAY, "#1E6B50"], GREEN_DARK = [NIGHT, "#8EE6B4"], LAV_DARK = [NIGHT, "#B7B2FF"], NEO_DARK = [NIGHT, "#9FB4FF"], NEO_LIGHT = [DAY, "#0B6E8A"];
 // --bl and --g1 at glass 100, night
 const CLEAREST = ["24px", "rgba(255,255,255,.025)"];
-// the manifest keeps its colours with the app icons, until the final logo
-const MANIFEST = "#F2F0E8";
+// the manifest: the night background, the look of a first visit
+const MANIFEST = "#0A0E1D";
 const PAGES = ["/#/", "/word/an-nas-4.html"];
 
 function staticServer(root) {

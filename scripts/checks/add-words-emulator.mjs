@@ -15,7 +15,8 @@ admin.initializeApp({ projectId: PROJECT });
 const db = admin.firestore();
 let bad = 0;
 const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) bad++; };
-const run = (...a) => { const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "add-words-firestore.mjs"), "--project", PROJECT, ...a], { cwd: ROOT, encoding: "utf8" }); return { code: r.status, out: r.stdout + r.stderr }; };
+const CHILD_ENV = { ...process.env, GITHUB_STEP_SUMMARY: "", GITHUB_OUTPUT: "" };
+const run = (...a) => { const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "add-words-firestore.mjs"), "--project", PROJECT, ...a], { cwd: ROOT, encoding: "utf8", env: CHILD_ENV }); return { code: r.status, out: r.stdout + r.stderr }; };
 const data = async () => (await db.doc("public/data").get()).data(), count = async (c) => (await db.collection(c).get()).size;
 
 const owner = fs.readFileSync(path.join(ROOT, "firestore.rules"), "utf8").match(/return mail\(\) == '([^']+)';/)[1];

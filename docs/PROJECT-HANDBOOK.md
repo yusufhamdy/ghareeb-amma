@@ -127,15 +127,17 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
     Brotli (`Content-Encoding: br`): 3.7 MiB for all 23, from 6.6 MiB on disk.
   - The match check `node scripts/qcf-match.mjs` (ids and positions only) runs `--strict` in CI on pull requests; a
     publish build only lists a mismatch in its summary.
-- **Brand icon: one identity everywhere** ("glass, emerald, day"). `public/favicon.svg` (written by
-  `scripts/gen-favicon.py`) is the one source: cream tile, green and gold glows, the eight-pointed star, the circle and
-  the letter ghain in emerald `#1E6B50`, with no dark variant. `node scripts/gen-icons.mjs` renders every PNG from it:
+- **Brand icon: one identity everywhere** (owner decision, 2026-12-30). `public/favicon.svg` (written by
+  `scripts/gen-favicon.py` from `public/logo-night.svg`) is the one source: the tile of the logo, the letter ghain with
+  a gold star for its dot, on navy, with no dark variant. `node scripts/gen-icons.mjs` renders every PNG from it:
   `favicon-32.png`, `favicon.ico` (16, 32, 48), the manifest's "any" icons (`icon-192.png`, `icon-512.png`, rounded
-  tile), its "maskable" icons (`icon-maskable-192.png`, `icon-maskable-512.png`: full bleed, drawing scaled to 0.8 so
+  tile), its "maskable" icons (`icon-maskable-192.png`, `icon-maskable-512.png`: full bleed, drawing scaled to 0.88 so
   it stays in the 80% safe zone), `apple-touch-icon.png` (180, opaque, full bleed) and the old URL
-  `icon_ultra_clean_transparent_1254px.png`. Icon links carry `?v=2`; bump it when the design changes. The same icon
-  (`.lgi`, decorative, `alt=""`) sits before the site name in every header; the word share images hide it, so they
-  stay as they were.
+  `icon_ultra_clean_transparent_1254px.png`. Icon links carry `?v=3`; bump it when the design changes.
+- **Share images.** `node scripts/gen-share-images.js`, in the look of `scripts/share-card.css` (night glass, turquoise):
+  one per word (`og/word/<slug>.png`: surah, headword, ayah) and the general ones, `og-2027-01.png` and, for the English
+  pages, `og-2027-01-en.png`. `og-2026-10.png` stays for links that were shared before. A new design gets a new file
+  name, because apps keep the old picture of an address.
 - **The look: liquid glass.** One style, day and night (`.dk` on `<html>`), five palettes that drive the accent and the
   background glows (`GQ_THEME`, identical in `public/index.html` and `public/theme-boot.js`, which
   the admin loads too). A surface is `.g`: a translucent gradient, a bright rim (`::before`), a hairline (`::after`). In

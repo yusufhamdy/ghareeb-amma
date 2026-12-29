@@ -336,7 +336,6 @@ const APP = [
   ["L='\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646'", "L='Ghareeb Al Quran'"],
   ["'\u0627\u0644\u064a\u0648\u0645 '+(+a)+T", "'Day '+(+a)+T"],
   ["{surahs:'\u0627\u0644\u0633\u0648\u0631',challenge:'\u062a\u062d\u062f\u064a \u063a\u0631\u064a\u0628 \u0639\u0645\u0651',quiz:'\u0627\u062e\u062a\u0628\u0631 \u0646\u0641\u0633\u0643'}", "{surahs:'Surahs',challenge:'Ghareeb Amma Challenge',quiz:'Quiz'}"],
-  [">\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646</div><div class=\"lb\">", ">Ghareeb Al Quran</div><div class=\"lb\">"],
   ["<span class=\"vh\">\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646</span>", "<span class=\"vh\">Ghareeb Al Quran</span>"],
   ["aria-label=\"\u0627\u0644\u0633\u0648\u0631\"", "aria-label=\"Surahs\""],
   ["\u0627\u0644\u062a\u0646\u0642\u0644 \u0627\u0644\u0631\u0626\u064a\u0633\u064a", "Main navigation"],
@@ -598,7 +597,8 @@ function appPage(html) {
   swap('<html lang="ar" dir="rtl"', '<html lang="en" dir="ltr"');
   swap('content="ar_AR"', 'content="en_US"');
   swap('<link rel="canonical" href="' + SITE + '/">', '<link rel="canonical" href="' + SITE + '/en/">');
-  swap('href="/manifest.json?v=2"', 'href="/en/manifest.json"');
+  swap("/og-2027-01.png", "/og-2027-01-en.png");
+  swap('href="/manifest.json?v=3"', 'href="/en/manifest.json"');
   swap("const EN=null,", "const EN=" + JSON.stringify({ surahs: SURAHS }) + ",");
   swap("[GQT.PAL[k].n,", "[(" + JSON.stringify(PALETTES) + ")[k],");
   // the structured data: this page's own address, language and name
