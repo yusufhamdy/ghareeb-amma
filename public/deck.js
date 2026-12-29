@@ -5,8 +5,10 @@
  *                                            still(): motion is off (cards change without moving, and never by themselves)
  *   Deck.advance()  Deck.pause(on)  Deck.paused()
  * It waits while an ayah plays, while a card is touched, hovered or focused, and while the tab or the pile is not seen.
- * A card behind is clipped to the part the card above it does not cover, also while they move, so it never shows
- * through the glass. ASCII-ONLY.
+ * A card behind another is cut along that one's edge, so it never shows through the glass. The cut is an inset() of
+ * the card's frame (.cdw), which turns with the edge: a clip with any other outline is drawn again on every frame and
+ * made the motion stutter. What shows of the pile under the top card is two empty cards (.cde) that never move.
+ * ASCII-ONLY.
  */
 (function () {
   "use strict";
@@ -20,38 +22,45 @@
   function land(t) { return 1 - (1 - t) * (1 - t); }
   function glide(t) { return t * t * (3 - 2 * t); }
 
-  // a card at a depth in the pile (0 is the top), moved x px sideways; one that is out tilts and rises a little
-  function pose(el, depth, x, fade) {
-    var i = Math.min(1, Math.floor(depth)), w = D.w, s = (w - 2 * INSET * depth) / w, out = Math.max(-1, Math.min(1, x / (w * REACH)));
-    el.__box = { s: s, x: x, y: PEEK * depth - RISE * out * out, r: TILT * out };
-    el.style.transform = "translate(" + x.toFixed(2) + "px," + el.__box.y.toFixed(2) + "px) rotate(" + el.__box.r.toFixed(3) + "deg) scale(" + s.toFixed(5) + ")";
-    el.style.opacity = (fade === undefined ? lerp(FADE[i], FADE[i + 1], depth - i) : fade).toFixed(3);
+  // the place of a card at a depth in the pile (0 is the top), moved x px sideways; one that is out tilts and rises a little
+  function place(depth, x) {
+    var out = Math.max(-1, Math.min(1, x / (D.w * REACH)));
+    return { depth: depth, x: x, y: PEEK * depth - RISE * out * out, r: TILT * out, s: (D.w - 2 * INSET * depth) / D.w };
+  }
+  function shade(depth) { var i = Math.min(1, Math.floor(depth)); return lerp(FADE[i], FADE[i + 1], depth - i); }
+  // Put a card at a place. With `above`, the place of the card that covers it, only what is past that one's side edge
+  // shows: the frame stands and turns with the card above, and the card takes that back.
+  function put(c, at, opacity, above) {
+    var f = c.parentNode.style, a = above || { x: 0, y: 0, r: 0 };
+    f.transform = above ? "translate(" + a.x.toFixed(2) + "px," + a.y.toFixed(2) + "px) rotate(" + a.r.toFixed(3) + "deg)" : "none";
+    if (above) {
+      var cut = (D.w * (1 + a.s) / 2).toFixed(2) + "px", far = -(2 * D.w + 60) + "px";
+      f.clipPath = at.x < a.x ? "inset(-60px " + cut + " -60px " + far + ")" : "inset(-60px " + far + " -60px " + cut + ")";
+    } else f.clipPath = "none";
+    c.style.transform = "rotate(" + (-a.r).toFixed(3) + "deg) translate(" + (at.x - a.x).toFixed(2) + "px," + (at.y - a.y).toFixed(2) + "px) rotate(" + at.r.toFixed(3) + "deg) scale(" + at.s.toFixed(5) + ")";
+    c.style.opacity = opacity.toFixed(3);
   }
   // a card on its way out fades with the distance, under a finger too
   function fadeAt(x) { return Math.max(DIM, 1 - (1 - DIM) * Math.abs(x) / (D.w * REACH)); }
-  // hide the part of a card that the card above it covers, and `more` px under that one's bottom edge. Both cards scale
-  // and turn around the middle of their bottom edge; the outline of the one above is written in the space of this one.
-  function clip(el, above, more) {
-    var w = D.w, h = D.h, a = above.__box, b = el.__box, R = D.radius, H = h + (more || 0), turn = (a.r - b.r) * Math.PI / 180, back = -b.r * Math.PI / 180, k = a.s / b.s;
-    var dx = (a.x - b.x) / b.s, dy = (a.y - b.y) / b.s, ox = dx * Math.cos(back) - dy * Math.sin(back) + w / 2, oy = dx * Math.sin(back) + dy * Math.cos(back) + h;
-    var at = function (x, y) {
-      x = (x - w / 2) * k; y = (y - h) * k;
-      return (ox + x * Math.cos(turn) - y * Math.sin(turn)).toFixed(2) + " " + (oy + x * Math.sin(turn) + y * Math.cos(turn)).toFixed(2);
-    };
-    var r = (R * k).toFixed(2), arc = "A" + r + " " + r + " 0 0 1 ";
-    el.style.clipPath = 'path(evenodd,"M-60 -60H' + (w + 60) + "V" + (h + 60) + "H-60ZM" + at(R, 0) + "L" + at(w - R, 0) + arc + at(w, R) + "L" + at(w, H - R) + arc + at(w - R, H) +
-      "L" + at(R, H) + arc + at(0, H - R) + "L" + at(0, R) + arc + at(R, 0) + 'Z")';
+  // the empty cards under the pile: only what the card above each of them does not cover
+  function edges() {
+    D.edges.forEach(function (el, i) {
+      var a = place(i, 0), b = place(i + 1, 0), k = a.s / b.s, x = D.w * (1 - k) / 2, y = D.h * (1 - k) + (a.y - b.y) / b.s, r = D.radius * k, w = D.w * k - 2 * r, h = D.h * k - 2 * r, arc = "a" + r + " " + r + " 0 0 1 ";
+      el.style.transform = "translateY(" + b.y + "px) scale(" + b.s + ")";
+      el.style.opacity = FADE[i + 1];
+      el.style.clipPath = 'path(evenodd,"M-60 -60H' + (D.w + 60) + "V" + (D.h + 60) + "H-60ZM" + (x + r) + " " + y + "h" + w + arc + r + " " + r + "v" + h + arc + -r + " " + r + "h" + -w + arc + -r + " " + -r + "v" + -h + arc + r + " " + -r + 'Z")';
+    });
   }
   function settle() {
     // read once here: reading a size between two moves of a frame is a slow layout each time
     D.w = D.el.offsetWidth;
     D.h = D.el.offsetHeight;
+    edges();
     D.cards.forEach(function (c, i) {
-      pose(c, i, 0);
-      c.style.zIndex = 3 - i;
+      put(c, place(i, 0), FADE[i], i ? place(0, 0) : null);
+      c.parentNode.style.zIndex = 3 - i;
       c.inert = i > 0;
       c.setAttribute("aria-hidden", i > 0 ? "true" : "false");
-      if (i) clip(c, D.cards[i - 1]); else c.style.clipPath = "";
     });
   }
   function pick() { return D.next(D.cards.map(function (x) { return x.__word; })); }
@@ -110,7 +119,7 @@
   function advance(from, dir) {
     if (!D || D.moving) return;
     ready();
-    var d = D, top = d.cards[0], next = d.cards[1], last = d.cards[2], x0 = from || 0, behind = false;
+    var d = D, top = d.cards[0], next = d.cards[1], x0 = from || 0, behind = false;
     if (d.still()) { turn(d); return; }
     d.moving = true;
     top.inert = true;
@@ -119,25 +128,41 @@
       if (D !== d || !top.isConnected) return;
       t0 = t0 || t;
       var p = Math.min(1, (t - t0) / time), s = lerp(s0, 1, x0 ? land(p) : glide(p)), x = edge * Math.sin(Math.PI * s), e = glide((s - s0) / (1 - s0));
-      pose(next, 1 - e, 0);
-      pose(last, 2 - e, 0);
+      var up = place(1 - e, 0), at;
       if (s < 0.5) {
-        pose(top, 0, x, fadeAt(x));
-        clip(next, top);
+        at = place(0, x);
+        put(top, at, fadeAt(x));
+        put(next, up, shade(1 - e), at);
       } else {
         if (!behind) {
           behind = true;
-          top.style.zIndex = 0;
-          next.style.clipPath = "";
+          top.parentNode.style.zIndex = 0;
         }
         var q = glide(2 * s - 1);
-        pose(top, 2 * q, x, lerp(DIM, FADE[2], q));
-        clip(top, next, PEEK);
+        put(top, place(2 * q, x), lerp(DIM, FADE[2], q), up);
+        put(next, up, shade(1 - e));
       }
-      clip(last, next);
       if (p < 1) requestAnimationFrame(frame); else { d.moving = false; turn(d); }
     });
     d.last = performance.now();
+  }
+  // a card that was not pulled far enough goes back to its place
+  function back(x0) {
+    var d = D, t0 = 0;
+    d.moving = true;
+    requestAnimationFrame(function frame(t) {
+      if (D !== d) return;
+      t0 = t0 || t;
+      var p = Math.min(1, (t - t0) / 220);
+      follow(x0 * (1 - land(p)));
+      if (p < 1) requestAnimationFrame(frame); else { d.moving = false; settle(); }
+    });
+  }
+  // the top card at x px, and what it uncovers of the next one
+  function follow(x) {
+    var at = place(0, x);
+    put(D.cards[0], at, fadeAt(x));
+    put(D.cards[1], place(1, 0), FADE[1], at);
   }
   // the top card is now the last one; it gets its new word when the browser is free, not while it lands
   function turn(d) {
@@ -176,8 +201,7 @@
         ready();
         try { el.setPointerCapture(g.id); } catch (err) {}
       }
-      pose(D.cards[0], 0, g.dx, fadeAt(g.dx));
-      clip(D.cards[1], D.cards[0]);
+      follow(g.dx);
     });
     var end = function (e) {
       var g = D.drag;
@@ -189,9 +213,7 @@
       // far enough, or a flick that still moves the same way when the finger leaves
       var first = g.trail[0], speed = (g.dx - first.x) / Math.max(16, e.timeStamp - first.t), way = g.dx < 0 ? -1 : 1;
       if (Math.abs(g.dx) > PULL || (Math.abs(g.dx) > 16 && speed * way > FLICK)) { advance(g.dx, way); return; }
-      var from = { transform: D.cards[0].style.transform, opacity: fadeAt(g.dx) };
-      settle();
-      if (!D.still()) D.cards[0].animate([from, { transform: "none", opacity: 1 }], { duration: 220, easing: "ease-out" });
+      if (D.still()) settle(); else back(g.dx);
     };
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
@@ -213,16 +235,25 @@
   }
   function mount(el, o) {
     unmount();
-    D = { el: el, next: o.next, card: o.card, still: o.still, cards: [], last: performance.now(), seen: true };
+    D = { el: el, next: o.next, card: o.card, still: o.still, cards: [], edges: [], last: performance.now(), seen: true };
     // the glass itself stays in its place under the cards: one that moves is slow to draw, and its tint would jump
     var glass = document.createElement("div");
     glass.className = "cdg";
     glass.setAttribute("data-gl", "34,90,3.5");
     el.appendChild(glass);
+    for (var j = 0; j < 2; j++) {
+      var edge = document.createElement("div");
+      edge.className = "g cde";
+      el.appendChild(edge);
+      D.edges.push(edge);
+    }
     for (var i = 0; i < 3; i++) {
       var c = document.createElement("article");
       c.className = "g cd";
-      el.appendChild(c);
+      var frame = document.createElement("div");
+      frame.className = "cdw";
+      frame.appendChild(c);
+      el.appendChild(frame);
       D.cards.push(c);
     }
     fill(D.cards[0]);

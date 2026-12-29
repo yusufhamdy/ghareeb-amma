@@ -162,8 +162,9 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   font: Safari on the iPhone reads the height tables of the Mushaf fonts in its own way and drew the words too high.
 - **Home deck.** `public/deck.js`: word cards that change every 7 s, on a swipe or with a button. It waits while an ayah
   plays, while it is touched or focused, and when it is not seen.
-  The top card goes round behind the others to the back in one motion without a stop. The glass (`.cdg`) stays still
-  under the cards, and the new word is set after the card has landed: both made the motion stutter. `body` clips what leaves the
+  The top card goes round behind the others to the back in one motion without a stop. The glass (`.cdg`) and the
+  edges of the pile (`.cde`) stay still, the new word is set after the card has landed, and a covered card is cut only
+  with `inset()` on its frame (`.cdw`): a `path()` clip is drawn again on every frame and made the motion stutter. `body` clips what leaves the
   page, because Safari on the iPhone otherwise lets the whole page slide sideways (`test/deck-touch.test.js`).
 - **Card grids: a short row is centred.** In the grids of cards (a surah's words in the app and on the static surah
   pages, the surahs list, quiz options, challenge days), a short row (a grid with fewer cards than columns, or the
