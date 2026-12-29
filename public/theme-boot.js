@@ -19,13 +19,13 @@
     var PAL = {
       neo: { n: "\u0641\u064a\u0631\u0648\u0632\u064a", l: [DAY, "#0B6E8A", "#C2E1EA", "#DDEFE6"], d: [NIGHT, "#9FB4FF", "#24508A", "#1B6670"], sw: ["#0B6E8A", "#9FB4FF"] },
       gold: { n: "\u0630\u0647\u0628\u064a", l: [DAY, "#7A5412", "#F0E2B4", "#F1E3CC"], d: [NIGHT, "#F0CD78", "#5A431A", "#3E3420"], sw: ["#B59045", "#F0CD78"] },
-      def: { n: "\u0632\u0645\u0631\u062f\u064a", l: [DAY, "#1E6B50", "#C6E2D3", "#F3E6CC"], d: [NIGHT, "#9FB4FF", "#2C3A86", "#1C5A63"], sw: ["#56A882", "#8EE6B4"] },
+      def: { n: "\u0632\u0645\u0631\u062f\u064a", l: [DAY, "#1E6B50", "#C6E2D3", "#F3E6CC"], d: [NIGHT, "#8EE6B4", "#1B5A45", "#1C5A63"], sw: ["#56A882", "#8EE6B4"] },
       lav: { n: "\u0628\u0646\u0641\u0633\u062c\u064a", l: [DAY, "#4B3CD8", "#DAD7F8", "#D3DDF8"], d: [NIGHT, "#B7B2FF", "#3A3F8F", "#4A3F78"], sw: ["#8177EC", "#B7B2FF"] },
       sun: { n: "\u063a\u0631\u0648\u0628", l: [DAY, "#A8381F", "#F6D9C6", "#F1DCE8"], d: [NIGHT, "#FFB38A", "#6B2F52", "#6A4229"], sw: ["#D47654", "#FFB38A"] }
     };
-    // DEFAULT: the palette of a first visit (no saved palette), "def" (the green palette) since 2026-11-11; it was neo.
-    // A first-visit record carries sv, so migrate() never takes this "def" for the pre-2026-10-28 one.
-    var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "def", GLASS_DEFAULT = 100, SV = 2;
+    // DEFAULT: the palette of a first visit (no saved palette), "neo" (turquoise).
+    // A first-visit record carries sv, so migrate() never touches it.
+    var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "neo", GLASS_DEFAULT = 100, SV = 2;
     // Glass strength 0..100, piecewise-linear through five levels (0, 25, 50, 75, 100); 50 is the approved look, less is
     // more solid and more is clearer: [blur px, saturate %, fill alpha light (middle, edge), fill alpha dark (middle,
     // edge), refraction].
@@ -75,7 +75,7 @@
     var n = parseInt(h, 16);
     return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
   }
-  // a first visit (no saved choice): the clearest glass, night and the green palette; a saved mode or palette always wins
+  // a first visit (no saved choice): the clearest glass, night and the turquoise palette; a saved mode or palette always wins
   var set = { mode: "dark", pal: DEFAULT, sv: GQ_THEME.SV, gl: GLASS_DEFAULT, gv: 3, cm: false, style: "glass" };
   var hasCm = false, hasGl = false;
   try {
@@ -111,6 +111,7 @@
     document.documentElement.classList.toggle("cm", !!set.cm);
     // .dk marks night: the stylesheet's own night values; set here, before first paint
     document.documentElement.classList.toggle("dk", dark);
+    document.documentElement.dataset.pal = set.pal;
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = c[0];
   }

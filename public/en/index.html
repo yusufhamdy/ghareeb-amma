@@ -31,8 +31,8 @@
 <script src="/qcf-canvas.js" defer></script>
 <script src="/glass.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script><script src="/deck.js" defer></script><script src="/cursor.js" defer></script>
 <style>
-/* the look before (or without) JavaScript is the first visit's: night, the green palette, the clearest glass */
-:root{--bad:color-mix(in srgb,#E53935 50%,var(--tx));--bg:#0A0E1D;--tx:#ECEFFA;--mu:#A3ABC9;--ac:#9FB4FF;--b1:#2C3A86;--b2:#1C5A63;--ln:rgba(255,255,255,.12);--btf:#0A0E1D;--bl:24px;--sat:180%}
+/* the look before (or without) JavaScript is the first visit's: night, the turquoise palette, the clearest glass */
+:root{--bad:color-mix(in srgb,#E53935 50%,var(--tx));--bg:#0A0E1D;--tx:#ECEFFA;--mu:#A3ABC9;--ac:#9FB4FF;--b1:#24508A;--b2:#1B6670;--ln:rgba(255,255,255,.12);--btf:#0A0E1D;--bl:24px;--sat:180%}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Arabic',sans-serif;line-height:1.7;min-height:100vh}
 a{color:inherit;text-decoration:none}
@@ -392,6 +392,7 @@ html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px
 /* ===== The look: liquid glass, day and night ===== */
 :root{--g1:rgba(255,255,255,.14);--g2:rgba(255,255,255,.4);--gk:1;--gb:rgba(255,255,255,.5);--gbr:rgba(255,255,255,.85);--rim:#fff;--edge:rgba(30,70,55,.16);--sh:rgba(28,60,46,.3);--glow:inset 0 0 18px 1px rgba(255,255,255,.35);--hl:color-mix(in srgb,var(--ac) 14%,transparent);--hw:var(--ac);--k1:rgba(255,255,255,.95);--k2:rgba(255,255,255,.55);--kr:#fff;--top:8%;--logo:url(/logo-day.svg);--gut:20px}
 .dk{--g1:rgba(255,255,255,.025);--g2:rgba(255,255,255,.05);--gb:rgba(255,255,255,.1);--gbr:rgba(255,255,255,.16);--rim:rgba(255,255,255,.65);--edge:rgba(255,255,255,.07);--sh:rgba(0,0,0,.75);--glow:inset 0 0 20px rgba(255,255,255,.05);--hw:color-mix(in srgb,var(--ac) 36%,#fff);--k1:rgba(255,255,255,.26);--k2:rgba(255,255,255,.1);--kr:rgba(255,255,255,.55);--top:16%;--logo:url(/logo-night.svg)}
+html.dk[data-pal=def]{--logo:url(/logo-night-green.svg)}
 #bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 #bg i{position:absolute;filter:blur(58px)}
 #bg i:nth-child(1){width:360px;height:300px;left:-150px;top:-40px;background:var(--b1);opacity:.7}
@@ -793,13 +794,13 @@ var GQ_THEME = (function () {
   var PAL = {
     neo: { n: "\u0641\u064a\u0631\u0648\u0632\u064a", l: [DAY, "#0B6E8A", "#C2E1EA", "#DDEFE6"], d: [NIGHT, "#9FB4FF", "#24508A", "#1B6670"], sw: ["#0B6E8A", "#9FB4FF"] },
     gold: { n: "\u0630\u0647\u0628\u064a", l: [DAY, "#7A5412", "#F0E2B4", "#F1E3CC"], d: [NIGHT, "#F0CD78", "#5A431A", "#3E3420"], sw: ["#B59045", "#F0CD78"] },
-    def: { n: "\u0632\u0645\u0631\u062f\u064a", l: [DAY, "#1E6B50", "#C6E2D3", "#F3E6CC"], d: [NIGHT, "#9FB4FF", "#2C3A86", "#1C5A63"], sw: ["#56A882", "#8EE6B4"] },
+    def: { n: "\u0632\u0645\u0631\u062f\u064a", l: [DAY, "#1E6B50", "#C6E2D3", "#F3E6CC"], d: [NIGHT, "#8EE6B4", "#1B5A45", "#1C5A63"], sw: ["#56A882", "#8EE6B4"] },
     lav: { n: "\u0628\u0646\u0641\u0633\u062c\u064a", l: [DAY, "#4B3CD8", "#DAD7F8", "#D3DDF8"], d: [NIGHT, "#B7B2FF", "#3A3F8F", "#4A3F78"], sw: ["#8177EC", "#B7B2FF"] },
     sun: { n: "\u063a\u0631\u0648\u0628", l: [DAY, "#A8381F", "#F6D9C6", "#F1DCE8"], d: [NIGHT, "#FFB38A", "#6B2F52", "#6A4229"], sw: ["#D47654", "#FFB38A"] }
   };
-  // DEFAULT: the palette of a first visit (no saved palette), "def" (the green palette) since 2026-11-11; it was neo.
-  // A first-visit record carries sv, so migrate() never takes this "def" for the pre-2026-10-28 one.
-  var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "def", GLASS_DEFAULT = 100, SV = 2;
+  // DEFAULT: the palette of a first visit (no saved palette), "neo" (turquoise).
+  // A first-visit record carries sv, so migrate() never touches it.
+  var ORDER = ["neo", "gold", "def", "lav", "sun"], DEFAULT = "neo", GLASS_DEFAULT = 100, SV = 2;
   // Glass strength 0..100, piecewise-linear through five levels (0, 25, 50, 75, 100); 50 is the approved look, less is
   // more solid and more is clearer: [blur px, saturate %, fill alpha light (middle, edge), fill alpha dark (middle,
   // edge), refraction].
@@ -845,8 +846,8 @@ const GQT=GQ_THEME,PAL=Object.fromEntries(GQT.ORDER.map(k=>[k,[({"neo":"Turquois
 const rgba=(h,a)=>{h=h.replace('#','');if(h.length===3)h=h.replace(/./g,x=>x+x);const n=parseInt(h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`};
 // Glass strength is continuous, 0..100 (GQT.glass).
 // a record saved before the settings version is moved to it once and saved back (GQ_THEME.upgrade: the old default "def" becomes neo)
-// a first visit (no saved choice): the clearest glass, night and the green palette (GQT.DEFAULT); a saved mode or palette always
-// wins. The defaults carry sv, so migrate() never takes the default "def" for the pre-2026-10-28 one; the saved record is
+// a first visit (no saved choice): the clearest glass, night and the turquoise palette (GQT.DEFAULT); a saved mode or palette always
+// wins. The defaults carry sv, so migrate() never touches them; the saved record is
 // merged as upgraded (also when saving it back failed), so an old saved "def" still becomes neo.
 let set;{const up=GQT.upgrade(LS.get());if(up)LS.set(up);set=Object.assign({mode:'dark',pal:GQT.DEFAULT,sv:GQT.SV,cm:false,snd:true,style:'glass'},up||LS.get())}
 if(LS.get().gl===undefined){set.gl=GQT.GLASS_DEFAULT;set.gv=3}
@@ -858,7 +859,7 @@ const isDark=()=>set.mode==='dark'||(set.mode==='auto'&&matchMedia('(prefers-col
 // the glass variables alone: written on every settings change, and at most once per frame while the slider is dragged
 const glassTo=(st,v,dark)=>{const g=GQT.glass(v,dark);st.setProperty('--g1',rgba('#ffffff',g.g1));st.setProperty('--g2',rgba('#ffffff',g.g2));st.setProperty('--gk',g.gk);st.setProperty('--sat',g.sat);st.setProperty('--bl',g.bl)};
 function glassVars(v,dark){glassTo(document.documentElement.style,v,dark);dispatchEvent(new Event('gq-glass'))}
-function applySet(){const dark=isDark();const p=PAL[set.pal]||PAL[GQT.DEFAULT];const c=dark?p[2]:p[1];const r=document.documentElement.style;r.setProperty('--bg',c[0]);r.setProperty('--ac',c[1]);r.setProperty('--b1',c[2]);r.setProperty('--b2',c[3]);r.setProperty('--tx',dark?'#ECEFFA':'#1D2B25');r.setProperty('--mu',dark?'#A3ABC9':'#55645D');r.setProperty('--ln',dark?'rgba(255,255,255,.12)':'rgba(29,43,37,.12)');r.setProperty('--btf',dark?c[0]:'#fff');[document.body,document.documentElement].forEach(e=>e.classList.toggle('cm',!!set.cm));document.documentElement.classList.toggle('dk',dark);glassVars(set.gl,dark);const t=document.querySelector('meta[name=theme-color]');if(t)t.content=c[0];}
+function applySet(){const dark=isDark();const p=PAL[set.pal]||PAL[GQT.DEFAULT];const c=dark?p[2]:p[1];const r=document.documentElement.style;r.setProperty('--bg',c[0]);r.setProperty('--ac',c[1]);r.setProperty('--b1',c[2]);r.setProperty('--b2',c[3]);r.setProperty('--tx',dark?'#ECEFFA':'#1D2B25');r.setProperty('--mu',dark?'#A3ABC9':'#55645D');r.setProperty('--ln',dark?'rgba(255,255,255,.12)':'rgba(29,43,37,.12)');r.setProperty('--btf',dark?c[0]:'#fff');[document.body,document.documentElement].forEach(e=>e.classList.toggle('cm',!!set.cm));document.documentElement.classList.toggle('dk',dark);document.documentElement.dataset.pal=set.pal;glassVars(set.gl,dark);const t=document.querySelector('meta[name=theme-color]');if(t)t.content=c[0];}
 applySet();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applySet);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

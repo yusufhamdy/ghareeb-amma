@@ -8,7 +8,7 @@
  * record saved before the settings version (sv 2) is moved to it once and saved back: "def" becomes "neo". Cases:
  *   - old def -> neo (painted in neo, saved back with sv 2);
  *   - old neo -> neo; old min -> the green palette ("def"), as before;
- *   - no saved settings -> the first-visit default (night, the green palette "def", the clearest glass; before the 2026 redesign light
+ *   - no saved settings -> the first-visit default (night, the turquoise palette "neo", the clearest glass; before the 2026 redesign light
  *     and medium glass), and nothing is written (test/theme-first-visit.test.js covers the first visit in full);
  *   - def saved after the release (sv 2) -> stays green, also after a reload.
  *
@@ -23,7 +23,7 @@ const path = require("path");
 const PUBLIC = path.resolve(__dirname, "..", "public");
 // the background is the same in every palette; the first glow (--b1) tells the palettes apart
 const DAY = "#F4F2EC", NIGHT = "#0A0E1D";
-const NEO_DARK = { bg: NIGHT, glow: "#24508A" }, GREEN_DARK = { bg: NIGHT, glow: "#2C3A86" };
+const NEO_DARK = { bg: NIGHT, glow: "#24508A" }, GREEN_DARK = { bg: NIGHT, glow: "#1B5A45" };
 const painted = () => { const st = document.documentElement.style, v = (k) => st.getPropertyValue(k).trim().toUpperCase(); return { bg: v("--bg"), glow: v("--b1") }; };
 
 function staticServer(root) {
@@ -43,7 +43,7 @@ const CASES = [
   { name: "old def", saved: { mode: "dark", pal: "def", gl: 3, cm: false, snd: true, style: "glass" }, pal: "neo", look: NEO_DARK, written: true },
   { name: "old neo", saved: { mode: "dark", pal: "neo", gl: 3, gv: 2, cm: false, snd: true, style: "glass" }, pal: "neo", look: NEO_DARK, written: true },
   { name: "old min", saved: { mode: "dark", pal: "min", gl: 3, cm: false, snd: true, style: "glass" }, pal: "def", look: GREEN_DARK, written: true },
-  { name: "no saved settings", saved: null, pal: "def", look: GREEN_DARK, written: false },
+  { name: "no saved settings", saved: null, pal: "neo", look: NEO_DARK, written: false },
   { name: "def saved after the release", saved: { mode: "dark", pal: "def", gl: 50, gv: 3, sv: 2, cm: false, snd: true, style: "glass" }, pal: "def", look: GREEN_DARK, written: false },
 ];
 

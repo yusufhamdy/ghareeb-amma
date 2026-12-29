@@ -9,6 +9,7 @@ const assetsToCache = [
     '/apple-touch-icon.png',
     '/logo-day.svg',
     '/logo-night.svg',
+    '/logo-night-green.svg',
     '/css/app.css',
     '/theme-boot.js',
     '/quiz-core.js',

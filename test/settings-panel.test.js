@@ -79,7 +79,7 @@ test("settings panel: in-place changes, the draggable pill and the slider", { ti
 
       await page.click('#sh [data-a="reset"]');
       assert.equal(await page.inputValue("#gs"), "100", home + " the defaults move the slider back");
-      assert.equal(await page.getAttribute('#sh [data-p="def"]', "aria-checked"), "true");
+      assert.equal(await page.getAttribute('#sh [data-p="neo"]', "aria-checked"), "true");
       await page.keyboard.press("Escape");
       await page.waitForSelector("#sh", { state: "hidden" });
       await page.close();

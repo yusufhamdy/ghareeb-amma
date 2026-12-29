@@ -44,7 +44,7 @@ test("theme definitions: the values, and what every copy must agree on", () => {
   const ref = T[0];
   // the values themselves (so a change has to be made on purpose, in every copy)
   assert.strictEqual(JSON.stringify(ref.ORDER), JSON.stringify(["neo", "gold", "def", "lav", "sun"]));
-  assert.strictEqual(ref.DEFAULT, "def", "a first visit gets the green palette");
+  assert.strictEqual(ref.DEFAULT, "neo", "a first visit gets the turquoise palette");
   assert.strictEqual(ref.SV, 2);
   assert.strictEqual(ref.GLASS_DEFAULT, 100, "a first visit gets the clearest glass");
   assert.strictEqual(JSON.stringify(ref.ORDER.map((k) => ref.PAL[k].n)), JSON.stringify(["فيروزي", "ذهبي", "زمردي", "بنفسجي", "غروب"]));
@@ -53,7 +53,7 @@ test("theme definitions: the values, and what every copy must agree on", () => {
     ["#F4F2EC", "#0B6E8A", "#C2E1EA", "#DDEFE6"], ["#F4F2EC", "#7A5412", "#F0E2B4", "#F1E3CC"], ["#F4F2EC", "#1E6B50", "#C6E2D3", "#F3E6CC"],
     ["#F4F2EC", "#4B3CD8", "#DAD7F8", "#D3DDF8"], ["#F4F2EC", "#A8381F", "#F6D9C6", "#F1DCE8"]]));
   assert.strictEqual(JSON.stringify(ref.ORDER.map((k) => ref.PAL[k].d)), JSON.stringify([
-    ["#0A0E1D", "#9FB4FF", "#24508A", "#1B6670"], ["#0A0E1D", "#F0CD78", "#5A431A", "#3E3420"], ["#0A0E1D", "#9FB4FF", "#2C3A86", "#1C5A63"],
+    ["#0A0E1D", "#9FB4FF", "#24508A", "#1B6670"], ["#0A0E1D", "#F0CD78", "#5A431A", "#3E3420"], ["#0A0E1D", "#8EE6B4", "#1B5A45", "#1C5A63"],
     ["#0A0E1D", "#B7B2FF", "#3A3F8F", "#4A3F78"], ["#0A0E1D", "#FFB38A", "#6B2F52", "#6A4229"]]));
   // glass: the approved look at 50, clearer above it, more solid below it, clamped outside 0..100
   assert.strictEqual(JSON.stringify([ref.glass(50, false), ref.glass(50, true)]), JSON.stringify([
@@ -67,12 +67,14 @@ test("theme definitions: the values, and what every copy must agree on", () => {
   }
   // the picker swatches: a 135deg gradient [start, end] per palette, the same in light and dark
   assert.strictEqual(JSON.stringify(ref.ORDER.map((k) => ref.PAL[k].sw)), JSON.stringify([["#0B6E8A", "#9FB4FF"], ["#B59045", "#F0CD78"], ["#56A882", "#8EE6B4"], ["#8177EC", "#B7B2FF"], ["#D47654", "#FFB38A"]]));
+  // the admin keeps its own default palette, so inputs without a known palette are not compared
+  assert.strictEqual(T[2].DEFAULT, "def", "the admin's default palette");
   const inputs = [];
-  for (const pal of ["gold", "def", "lav", "sun", "neo", "min", "nope", undefined]) for (const sv of [undefined, 1, 2]) for (const [gl, gv] of [[undefined, undefined], [0, undefined], [1, undefined], [2, undefined], [1, 2], [3, 2], [5, 2], [9, 2], [37, 3], [101, 3]]) inputs.push({ pal, sv, gl, gv });
+  for (const pal of ["gold", "def", "lav", "sun", "neo", "min"]) for (const sv of [undefined, 1, 2]) for (const [gl, gv] of [[undefined, undefined], [0, undefined], [1, undefined], [2, undefined], [1, 2], [3, 2], [5, 2], [9, 2], [37, 3], [101, 3]]) inputs.push({ pal, sv, gl, gv });
   const behaviour = (t) => ({
     names: JSON.stringify(t.ORDER.map((k) => [k, t.PAL[k].n, t.PAL[k].sw])),
     keys: Object.keys(t.PAL).join(),
-    order: t.ORDER.join(), def: t.DEFAULT, glassDefault: t.GLASS_DEFAULT, sv: t.SV,
+    order: t.ORDER.join(), glassDefault: t.GLASS_DEFAULT, sv: t.SV,
     upgrade: JSON.stringify(inputs.concat([{}]).map((s) => t.upgrade(Object.assign({}, s)))),
     migrate: JSON.stringify(inputs.map((s) => t.migrate(Object.assign({}, s)))),
   });
