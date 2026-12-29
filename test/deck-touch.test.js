@@ -119,3 +119,32 @@ test("choosing a reciter closes the list; the arrow keys only move the choice", 
   await list.waitFor({ state: "detached" });
   assert.notEqual(await page.evaluate(() => localStorage.getItem("gq-rec")), "husary");
 });
+
+test("a card goes round without a stop, and nothing slow happens on the way", async (t) => {
+  const open = await setup(t);
+  if (!open) return;
+  const page = await open();
+  // time is driven by hand, 10 ms a frame
+  const seen = await page.evaluate(() => {
+    let now = performance.now(), frames = [];
+    Deck.pause(true);
+    window.requestAnimationFrame = (f) => frames.push(f);
+    const top = document.querySelector('.cd[aria-hidden="false"]'), word = top.innerHTML, out = [];
+    let changed = 0;
+    Deck.advance();
+    while (frames.length && out.length < 300) {
+      const run = frames;
+      frames = [];
+      now += 10;
+      run.forEach((f) => f(now));
+      out.push(Math.abs(new DOMMatrix(top.style.transform).e) / top.offsetWidth);
+      if (top.innerHTML !== word) changed++;
+    }
+    return { out, changed, glass: [...document.querySelectorAll(".cd")].map((x) => getComputedStyle(x).backdropFilter) };
+  });
+  const far = Math.max(...seen.out);
+  assert.ok(far > 1, "clear of the pile before it passes behind it");
+  assert.ok(seen.out.filter((x) => x > 0.97 * far).length < 13, "it does not stop at the far end");
+  assert.equal(seen.changed, 0, "the new word waits until the card has landed");
+  assert.deepEqual(seen.glass, ["none", "none", "none"], "the glass under the pile stays still");
+});
