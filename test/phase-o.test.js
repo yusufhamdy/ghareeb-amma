@@ -7,8 +7,8 @@
  *        undo = one note gliding down, fundamental >= 300 Hz).
  *   O1b  one tap on the complete button calls the done sound exactly once and
  *        the next tap calls the undo sound exactly once.
- *   O1c  opening an already completed day, reloading, and sound-off never
- *        create an AudioContext.
+ *   O1c  opening an already completed day and reloading play no note, and
+ *        sound-off never creates an AudioContext.
  *
  * Loads the real public/ files in Chromium. ASCII only (no Arabic here).
  * Each browser test skips cleanly when Chromium is unavailable.
@@ -75,11 +75,11 @@ async function setup(t, opts = {}) {
 
 function nav(page, hash) { return page.evaluate((h) => { location.hash = h; }, hash); }
 
-// counts every AudioContext the page ever creates (installed before page scripts)
+// counts the AudioContexts and the notes the page ever creates (installed before page scripts)
 const ACOUNT =
-  "(function(){var n=0;var O=window.AudioContext||window.webkitAudioContext;" +
-  "if(O){function W(){n++;return new O()}window.AudioContext=W;window.webkitAudioContext=W;}" +
-  "window.__acn=function(){return n};})();";
+  "(function(){var n=0,notes=0;var O=window.AudioContext||window.webkitAudioContext;" +
+  "if(O){var co=O.prototype.createOscillator;O.prototype.createOscillator=function(){notes++;return co.call(this)};function W(){n++;return new O()}window.AudioContext=W;window.webkitAudioContext=W;}" +
+  "window.__acn=function(){return n};window.__notes=function(){return notes};})();";
 
 const BTN = '[data-a="done"][data-d]';
 const CUE_ANALYSE = { sr: 44100, N: 32768 };
@@ -227,7 +227,7 @@ test("O1b: one tap plays done once and the next tap plays undo once", { timeout:
 // ---------------------------------------------------------------------------
 // O1c: silent on open of a completed day, on reload, and with sound off
 // ---------------------------------------------------------------------------
-test("O1c: a completed day on open, a reload, and sound-off never create an AudioContext", { timeout: 300000 }, async (t) => {
+test("O1c: a completed day on open and a reload play nothing; sound-off never creates an AudioContext", { timeout: 300000 }, async (t) => {
   const on = await setup(t, { set: { snd: true }, init: ACOUNT, prog: { done: [1] } });
   if (!on) return;
   try {
@@ -236,15 +236,15 @@ test("O1c: a completed day on open, a reload, and sound-off never create an Audi
     await nav(page, "#/day/1");
     await page.waitForFunction((b) => !!document.querySelector(b), BTN, { timeout: 20000 });
     await page.waitForTimeout(600);
-    const opened = await page.evaluate(() => window.__acn());
-    assert.equal(opened, 0, "opening an already completed day plays nothing (no AudioContext)");
+    const opened = await page.evaluate(() => window.__notes());
+    assert.equal(opened, 0, "opening an already completed day plays nothing");
 
     await page.reload({ waitUntil: "load" });
     await page.evaluate(() => { location.hash = "#/day/1"; });
     await page.waitForFunction((b) => !!document.querySelector(b), BTN, { timeout: 20000 });
     await page.waitForTimeout(400);
-    const reloaded = await page.evaluate(() => window.__acn());
-    assert.equal(reloaded, 0, "reloading plays nothing (no AudioContext)");
+    const reloaded = await page.evaluate(() => window.__notes());
+    assert.equal(reloaded, 0, "reloading plays nothing");
     await page.close();
   } finally { await on.close(); }
 

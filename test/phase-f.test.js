@@ -71,6 +71,7 @@ async function setup(t, opts = {}) {
       let content = "window.__WORDS__=" + words + ";window.__CH__=" + JSON.stringify(chObj) + ";" +
         "try{localStorage.setItem('gq-set',JSON.stringify(" + JSON.stringify(set) + "))}catch(e){}";
       if (prog) content += "try{localStorage.setItem('gq-prog',JSON.stringify(" + JSON.stringify(prog) + "))}catch(e){}";
+      if (opts.init) content += ";" + opts.init;
       await page.addInitScript({ content });
       await page.goto(base + "/index.html", { waitUntil: "load" });
       return page;
@@ -269,37 +270,26 @@ test("F3: the wrong cue is a short descending pair, A-weighted loudness matched 
   } finally { await env.close(); }
 });
 
-test("F3: with sound off no AudioContext is created, with sound on a cue is played", { timeout: 180000 }, async (t) => {
-  const off = await setup(t, { set: { snd: false } });
+test("F3: with sound off no AudioContext is created; with sound on it is open before the first cue", { timeout: 180000 }, async (t) => {
+  const count = `(() => { const O = window.AudioContext; window.__made = []; window.AudioContext = function () { const c = new O(); window.__made.push(c); return c; }; })()`;
+  const off = await setup(t, { set: { snd: false }, init: count });
   if (!off) return;
   try {
     const page = await off.page(400, 900);
     await page.waitForFunction(() => typeof SND !== "undefined");
-    const created = await page.evaluate(() => {
-      let n = 0;
-      const O = window.AudioContext || window.webkitAudioContext;
-      window.AudioContext = function () { n++; return new O(); };
-      window.webkitAudioContext = window.AudioContext;
-      SND.bad(); SND.ok(); SND.tick(); SND.land();
-      return n;
-    });
-    assert.equal(created, 0, "sound off keeps the wrong cue silent (no AudioContext)");
+    await page.mouse.click(5, 500);
+    await page.waitForTimeout(2300); // past the idle limit
+    assert.equal(await page.evaluate(() => { SND.bad(); SND.ok(); SND.tick(); SND.land(); return __made.length; }), 0, "sound off: no AudioContext");
   } finally { await off.close(); }
 
-  const on = await setup(t, { set: { snd: true } });
+  const on = await setup(t, { set: { snd: true }, init: count });
   if (!on) return;
   try {
     const page = await on.page(400, 900);
-    await page.waitForFunction(() => typeof SND !== "undefined");
-    const created = await page.evaluate(() => {
-      let n = 0;
-      const O = window.AudioContext || window.webkitAudioContext;
-      window.AudioContext = function () { n++; return new O(); };
-      window.webkitAudioContext = window.AudioContext;
-      SND.bad();
-      return n;
-    });
-    assert.ok(created >= 1, "sound on creates an AudioContext and plays the wrong cue");
+    await page.waitForFunction(() => window.__made.length === 1, null, { timeout: 10000 });
+    await page.mouse.click(5, 500);
+    await page.waitForFunction(() => window.__made[0].state === "running", null, { timeout: 5000 });
+    assert.equal(await page.evaluate(() => { SND.bad(); return __made.length; }), 1, "the cues use the output that is already open");
   } finally { await on.close(); }
 });
 

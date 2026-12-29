@@ -540,10 +540,17 @@ html,body{overflow-x:clip}
 /* the box went up to make room for the keyboard: the fixed button leaves its place */
 .sup #gear{opacity:0;pointer-events:none}
 .sres:empty{display:none}@keyframes sresin{from{opacity:0;transform:translateY(-8px)}}.cm .sres{animation:none}@media(prefers-reduced-motion:reduce){.sres{animation:none}}
-.srl{overflow:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 45%,transparent) transparent}
-.srl .row{padding:10px 14px;border-radius:20px;border:0;min-height:64px;position:relative}.srl .row+.row::before{content:"";position:absolute;inset:0 14px auto;height:1px;background:var(--ln)}.srl .row:focus-visible{outline-offset:-3px}
-@media(hover:hover){.srl .row:hover{background:color-mix(in srgb,var(--ac) 12%,transparent)}}
-.srs>svg:last-child{margin-inline-start:auto;color:var(--ac);flex:none}.srs b{font-size:17px;font-weight:600}.srs .m{font-size:14px}
+/* a result: the word, its meaning and an arrow in fixed columns; the light under the pointer keeps the panel's own curve */
+.srl .row+.row{margin-top:4px}.srl{overflow:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 45%,transparent) transparent}
+.srl .row{--cw:150px;display:grid;grid-template-columns:var(--cw) minmax(0,1fr) 16px;gap:20px;padding:14px 20px;min-height:76px;border:0;border-radius:22px;transition:background .18s ease-out}
+.srl .row>.w{min-width:0;max-width:none;container-type:inline-size;--fs:29px;--fmin:20px;font-size:29px}.srl .qh{display:block;margin:calc(-1*var(--sa)) 0 calc(-1*var(--sz))}
+.srl .t div:first-child{font-size:16px;line-height:1.6}.srl .t .m{font-size:14px;margin-top:2px}
+.srl .row>svg{color:var(--ac);opacity:.55;transition:opacity .18s ease-out,transform .18s ease-out}
+.srl .srs{grid-template-columns:auto minmax(0,1fr) 16px;gap:14px;min-height:68px;background:color-mix(in srgb,var(--ac) 7%,transparent)}.srs b{font-size:18px;font-weight:600}.srs .m{font-size:14px;font-weight:400;margin-inline-start:10px}
+@media(hover:hover){.srl .row:hover{background:color-mix(in srgb,var(--ac) 13%,transparent)}.srl .row:hover>svg{opacity:1}html:not(.cm) .srl .row:hover>svg{transform:translateX(-3px)}html[dir=ltr]:not(.cm) .srl .row:hover>svg{transform:translateX(3px)}}
+.srl .row:focus-visible{outline:2px solid var(--ac);outline-offset:-2px;background:color-mix(in srgb,var(--ac) 13%,transparent)}.srl .row:active{opacity:1;background:color-mix(in srgb,var(--ac) 20%,transparent)}
+.cm .srl .row,.cm .srl .row>svg{transition:none}@media(prefers-reduced-motion:reduce){.srl .row,.srl .row>svg{transition:none}}
+@media(max-width:600px){.srl .row{--cw:104px;grid-template-columns:var(--cw) minmax(0,1fr);gap:16px;padding:14px 16px}.srl .row:not(.srs)>svg{display:none}.srl .srs{grid-template-columns:auto minmax(0,1fr) 16px;gap:12px}}
 .sht{padding:18px 20px 20px;font-size:16px;line-height:1.7;color:color-mix(in srgb,var(--mu) 60%,var(--tx))}.sht p{margin:0;text-wrap:balance}
 .sgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.sgs button{min-height:44px;padding:0 16px;border:0;border-radius:22px;font:inherit;font-weight:600;color:var(--tx);background:color-mix(in srgb,var(--ac) 14%,transparent);cursor:pointer}@media(hover:hover){.sgs button:hover{background:color-mix(in srgb,var(--ac) 24%,transparent)}}
 .sbx{flex:none;width:44px;height:44px;margin-inline-end:-12px;padding:0;border:0;background:none;color:var(--mu);display:grid;place-items:center;cursor:pointer}.sbx svg{color:inherit}.sb input:placeholder-shown+.sbx{display:none}
@@ -924,7 +931,7 @@ const stem=s=>searchKey(s).replace(EN?/^(surah |surat )/:/^سوره /,'').replac
 function surahsFor(q){const n=stem(q);return n.length<2?[]:S.filter(s=>stem(s.name).startsWith(n))}
 function results(q){const ss=surahsFor(q),l=rank(q);if(ss.length<4)ss.forEach(s=>s.w.forEach(w=>{if(!l.includes(w))l.push(w)}));
 if(!ss.length&&!l.length)return '<div class="sht">لا توجد نتيجة لـ «'+esc(q)+'». جرّب كلمة أخرى. <a href="#/surahs" style="color:var(--ac)">تصفّح بالسورة</a></div>';
-return `<div class="srl">${ss.map(s=>`<a class="row srs" ${SL(s)}>${numRos(s.num,3)}<b>سورة ${esc(s.name)}</b><span class="m">${wc(s.w.length)}</span>${ICO.c}</a>`).join('')}${l.slice(0,30).map(wrow).join('')}</div>`}
+return `<div class="srl">${ss.map(s=>`<a class="row srs" ${SL(s)}>${numRos(s.num,3)}<div><b>سورة ${esc(s.name)}</b><span class="m">${wc(s.w.length)}</span></div>${ICO.c}</a>`).join('')}${l.slice(0,30).map(w=>wrow(w).replace(/<\/a>$/,ICO.c+'</a>')).join('')}</div>`}
 function hints(){const pick=a=>a[Math.floor(Math.random()*a.length)],short=W.filter(w=>w.k.length<8&&!w.k.includes(' ')),eg=[pick(S).name,pick(short).word,pick(S).name,pick(short).word];
 return `<div class="sht"><p>اكتب كلمة أو معناها أو اسم سورة، بالتشكيل أو بدونه.</p><div class="sgs">${[...new Set(eg)].map(x=>`<button type="button" data-sg>${esc(x)}</button>`).join('')}</div></div>`}
 function closeSearch(){clearTimeout(qT);const r=$('res');if(r)r.innerHTML='';setSearching(0)}
@@ -1114,9 +1121,15 @@ function refreshDay(){const c=CH.find(x=>x.d===(DG&&DG.n));if(!c)return;const ws
 const dayBdg=(seen,n)=>`<svg viewBox="0 0 40 40"><use href="#ros" class="r${seen?1:2}"/>${seen?'<path class="rk" d="M13.500 20.500l4.500 4.500 8.500-9"/>':''}</svg>${seen?'':`<b>${n}</b>`}`;
 function dayView(n){const c=CH.find(x=>x.d==n);if(!c)return _view(['word','x']);if(c.d>released())return `${head()}<div class="g card" style="text-align:center"><h1>اليوم ${c.d}</h1><div class="sub" style="margin:8px 0 14px">${esc(lockMsg(c.d))}</div><a class="btn" href="#/challenge">العودة إلى التحدي</a></div>`;const ws=dayWords(c),M=ws.length,ok=done().includes(c.d);if(!DG||DG.n!==c.d)DG={n:c.d,m:M,exp:new Set()};DG.m=M;if(M===1){DG.exp.add(0);markWordOpened(c.d,ws[0])}const opened=VW.get()[c.d]||{},K=ws.filter(w=>opened[dkey(c.d,w)]===true).length,pct=M?Math.round(K/M*100):0;const card=(w,i)=>{const open=DG.exp.has(i),seen=opened[dkey(c.d,w)]===true;return `<div class="dcw"><button type="button" class="dcard${open?' open':''}" data-a="dword" data-i="${i}" aria-expanded="${open?'true':'false'}" style="--d:${i*140}ms"><span class="dhead"><span class="bdg" aria-hidden="true">${dayBdg(seen,i+1)}</span><span class="q dword">${HW(w)}</span><span class="chev">${DCHEV}</span></span><span class="dbody"><span class="ay q">${AY(w)}</span><span class="dmn">${MN(w)}</span><span class="m">${esc(w.s.name)} · آية ${esc(w.ay.label)}</span></span></button>${WordView.play(wordInfo(w))}</div>`};return `${head()}<div class="nar"><div class="dtop dh dprog"><h1>اليوم ${c.d} <span class="m">من ${CH.length}</span></h1><b class="dcount" data-k="${K}" data-mtot="${M}">${K} من ${nc(M,NW)}</b><div class="bar"><i style="width:${pct}%"></i></div></div><div class="cw dnav"><div class="dw dmain"><div id="dw" class="dw">${ws.map((w,i)=>card(w,i)).join('')}</div>${vCard(c)}<div class="acts">${doneBtn(c,ok,viewedAll(c.d))}</div>${c.d===CH.length?`<div id="cmpl" data-on="${allDone()?1:0}">${allDone()?cmplCard():''}</div>`:''}</div>${dayPill(c.d,'pv')}${dayPill(c.d,'nx')}</div></div>`}
 const _rdS4=refreshDay;refreshDay=function(){_rdS4();const n=DG&&DG.n,el=document.querySelector('#app .cw.dnav .nx');if(n&&el){const h=dayPill(n,'nx');if(el.outerHTML!==h)el.outerHTML=h}if(window.markInk)markInk($('dw'))};
-// ---- C3: Web Audio sound module (4 short, theme-aware cues, lazily created) ----
+// ---- C3: Web Audio sound module (short cues) ----
 const SND=(()=>{let ctx=null;
-const ac=()=>{if(!set.snd||(window.GQPlayer&&GQPlayer.playing()))return null;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}catch(e){return null}};
+const ready=()=>{if(!set.snd)return null;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running'){const r=ctx.resume();if(r)r.catch(()=>{})}return ctx}catch(e){return null}};
+const ac=()=>window.GQPlayer&&GQPlayer.playing()?null:ready();
+// Opening the sound output takes about 400 ms: it is opened once the page is idle, and a browser that waits for a
+// gesture starts it on the first one, so the first cue is as quick as the rest.
+const idle=()=>window.requestIdleCallback?requestIdleCallback(ready,{timeout:2000}):setTimeout(ready,300);
+if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true});
+['pointerdown','pointerup','touchend','keydown','click'].forEach(n=>addEventListener(n,()=>{if(!ctx||ctx.state!=='running')ready()},{passive:true}));
 const sch=(c,o)=>{const os=c.createOscillator(),g=c.createGain();os.type=o.t;os.frequency.value=o.f;const t=c.currentTime+(o.at||0);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+(o.sl||o.d));g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.g||.06,t+(o.ak||.012));g.gain.exponentialRampToValueAtTime(.0001,t+o.d);os.connect(g);g.connect(c.destination);os.start(t);os.stop(t+o.d+.03)};
 const BADG=.1045;
 const GDG=.057,GUG=.093;
