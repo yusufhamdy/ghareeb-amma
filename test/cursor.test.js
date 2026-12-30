@@ -51,6 +51,15 @@ test("the pointer and its halo: mouse, text field, reduced motion, touch", async
     await page.evaluate(() => document.documentElement.style.setProperty("--ac", "#123456"));
     await page.waitForFunction((b) => getComputedStyle(document.querySelector("#nv a")).cursor !== b, before);
 
+    // nowhere does the system's own pointer come back, not over the key of the challenge or a button that is off
+    for (const hash of ["#/challenge", "#/day/1", "#/quiz", "#/surahs", "#/word/79-0"]) {
+      await page.evaluate((h) => { location.hash = h; }, hash);
+      await page.waitForFunction((h) => location.hash === h && !document.querySelector("#app .hm"), hash);
+      if (hash === "#/quiz") await page.click("#app .opt");
+      const native = await page.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getClientRects().length && !/^(none|url)/.test(getComputedStyle(e).cursor)).map((e) => e.tagName + "." + e.getAttribute("class")));
+      assert.deepEqual(native, [], hash + " keeps the site's pointer everywhere");
+    }
+
     const still = await open({ reducedMotion: "reduce" });
     await still.mouse.move(300, 300);
     await still.mouse.move(640, 400, { steps: 3 });

@@ -89,6 +89,8 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   or `migrate.js` (deleted), and none talks to Firestore. `test/public-isolation.test.js` checks the code statically
   and in a browser on every route, and `npm run client:verify` checks there are 0 requests to gstatic or Firestore.
 - Visitor settings and progress are kept in `localStorage` under `gq-*` keys (for example `gq-set`, `gq-prog`).
+  `gq-drawn` holds the random words already shown (each word comes up once before any repeats), `gq-miss` the quiz
+  words answered wrong, which come back in the next quizzes until they are answered right.
 - Error tracking: the home page loads the Sentry loader script (added in `789179a`). The CSP allows the Sentry CDN
   and this project's Sentry ingest host.
 - **Visit counts: Cloudflare Web Analytics** (cookieless; the site stays on Firebase Hosting). Every public page (home,
@@ -253,20 +255,24 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
 
 ### 3.2 Service worker (`public/sw.js`)
 
-- Cache name: **`ghareeb-pwa-v60`**. On install it precaches `/`, `/index.html`, `/favicon.svg`, the header logos and the icons, `/css/app.css`,
+- Cache name: `ghareeb-pwa-vN`. On install it precaches `/`, `/index.html`, `/favicon.svg`, the header logos and the icons, `/css/app.css`,
   the interface scripts (`word-view`, `glass`, `player`, `scene`, `deck`, `cursor`), `/headwords.json`,
   `/theme-boot.js`, `/quiz-core.js`, `/word-gap.js`, `/qfont.js`, `/qtext.js`, `/qcf.js`, `/qcf-dom.js`, `/qcf.css`,
   `/qcf-v2.json`, `/fonts/fonts.css`, the Hafs and Amiri font files, `/words.json` and `/challenge.json`. The QCF V2
-  page fonts (`/fonts/qcf-v2/`) are cached on first use and then served from the cache. It calls `skipWaiting()`; on activate it deletes every other
+  page fonts (`/fonts/qcf-v2/`) are cached on first use in `ghareeb-fonts-v1`, which a version bump keeps. It calls `skipWaiting()`; on activate it deletes every other
   `ghareeb-pwa-` cache and calls `clients.claim()`.
 - Fetch handling: only same-origin `GET`. **`/admin` and `/admin/*` are never handled** (always network).
   Navigations are network-first, falling back to the cached page, then `/index.html` (`/en/` for an English page), then a small offline page (503).
   `/en/` and `/en/meanings.json` are cached on install only when an English page is open.
   `words.json`, `challenge.json`, `qcf-v2.json` and any `.js` or `.css` are network-first with `cache: 'no-cache'`, falling back to
-  the cache. Everything else is cache-first.
+  the cache. Slow network: a page or a data file that takes over 3 s is served from the cache when it is there, and the
+  late answer is kept for the next visit; for 20 s after a page came from the cache, its scripts do too, so page and
+  scripts are of one version. Everything else is cache-first.
 - Recitations (`/audio/`) are not precached. The first play keeps the whole file in the separate cache
   `ghareeb-audio-v2`, which survives a version bump (raise its number when a published recitation is corrected), and byte ranges are cut from it, so a played ayah plays offline.
-- `test/public-isolation.test.js` pins the cache name (currently asserts `v60`) and checks the worker precaches no
+  The drawings (`/clips/`) work the same way in `ghareeb-clips-v1`. The oldest files go when there are more than 400
+  recitations or 120 drawing files.
+- `test/public-isolation.test.js` pins the cache name and checks the worker precaches no
   Firebase file. Bump the version on any release that changes cached files (runbook 10.6).
 
 ### 3.3 Content-Security-Policy and headers
@@ -930,7 +936,7 @@ Releases and major changes, newest last. Dates are merge dates on `main`.
 | 2026-11-07 | `77097f1` (#25) | **D-6: automatic publish.** Publish runs every 15 minutes; edits, additions, challenge changes and at most 7 words removed by admin saves are committed to `main` and deployed through Release; larger removals, imports and restores open a PR. A delete in the admin removes its challenge references in the same save; one that would leave a day with no words is blocked, and the build refuses an empty day. A manual run with an exact `allow_removals` always opens a PR and may pass the 10% ceiling. The smoke check takes its word page from `words.json`. Keepalive re-enables Publish and Backup monthly | Owner decision: admin edits and deletions go live without a manual Publish step; saving or confirming a delete in the admin is the approval |
 | 2026-11-12 | `618fc31` (#29) | **QCF V2:** every ayah is drawn with the glyphs of its printed Madinah Mushaf page (KFGQPC page fonts V2, pages 582-604, `public/fonts/qcf-v2/`), from the table `public/qcf-v2.json` and `public/qcf.js`; Hafs v22 stays the fallback; stored text unchanged | Owner decision: the ayat look exactly as printed in the Mushaf |
 | 2026-11-12 | (owner decision) | **QCF V2 font licence: the owner chose to proceed** with serving the page fonts on the live site and committing them to the public repository. The font files carry no licence text, and the Complex's official download could not be reached to compare them (`public/fonts/qcf-v2/SOURCE.md`) | The owner's decision, 2026-11-12, made with that known |
-| not merged | branch `redesign-2026` | New look on every public page (glass, colours, navigation, headwords in Mushaf glyphs), a drawing for 43 words, recitation with a choice of reciter. An English version under `/en/` (section 3.1a). A first visit opens in night, the turquoise palette and the clearest glass (it was day and medium glass); saved settings stay. Preview only until the challenge ends | Owner's redesign brief (SPEC approved 2026-12). `?days=open` on localhost or a preview channel shows the challenge with every day open; it does nothing on the live site |
+| not merged | branch `redesign-2026` | New look on every public page (glass, colours, navigation, headwords in Mushaf glyphs), a drawing for 87 words, recitation with a choice of reciter. An English version under `/en/` (section 3.1a). A first visit opens in night, the turquoise palette and the clearest glass (it was day and medium glass); saved settings stay. Preview only until the challenge ends | Owner's redesign brief (SPEC approved 2026-12). `?days=open` on localhost or a preview channel shows the challenge with every day open; it does nothing on the live site |
 
 Decisions not to do something:
 - **SEC-2 (import skips the ayah check): not fixed as a security issue.** The owner is the only editor and is

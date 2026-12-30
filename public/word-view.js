@@ -70,7 +70,52 @@
     "at-tariq-9": { dark: true },
     "ash-shams-6": {},
     "al-kawthar-3-2": {},
-    "al-kawthar-3": {}
+    "al-kawthar-3": {},
+    "at-takwir-18": {},
+    "at-tin-3": {},
+    "al-mutaffifin-1": {},
+    "al-qariah-4": {},
+    "al-fil-3": {},
+    "al-balad-11": {},
+    "al-balad-4": {},
+    "al-balad-13": {},
+    "al-layl-10": {},
+    "al-ala-8": {},
+    "al-layl-18": {},
+    "al-alaq-17": {},
+    "ash-sharh-7": {},
+    "al-inshiqaq-19": {},
+    "al-bayyinah-3": {},
+    "al-bayyinah-5": {},
+    "al-humazah-2": {},
+    "az-zalzalah-6-2": {},
+    "al-maun-5": {},
+    "al-ghashiyah-3": {},
+    "an-naziat-31": {},
+    "at-tariq-12": {},
+    "an-naba-11": {},
+    "al-mutaffifin-3": {},
+    "an-naba-7": {},
+    "an-naba-10": { dark: true },
+    "an-naba-13": {},
+    "an-naba-14-2": {},
+    "an-naba-16": {},
+    "at-takwir-1": { dark: true },
+    "at-tin-1": {},
+    "al-balad-10": {},
+    // the same meaning as a word that is drawn already: its drawing
+    "an-naziat-29": { f: "al-falaq-3", dark: true },
+    "an-naziat-30": { f: "ash-shams-6" },
+    "al-ghashiyah-20": { f: "ash-shams-6" },
+    "al-infitar-2": { f: "at-takwir-2", dark: true },
+    "al-inshiqaq-4": { f: "az-zalzalah-2" },
+    "al-falaq-1": { f: "at-takwir-18" },
+    "al-layl-2": { f: "at-takwir-18" },
+    "ash-shams-3": { f: "at-takwir-18" },
+    "al-adiyat-8": { f: "al-humazah-2" },
+    "an-naziat-32": { f: "an-naba-7" },
+    "abasa-31": { f: "an-naziat-31" },
+    "al-mutaffifin-3-2": { f: "al-mutaffifin-1" }
   };
   // words that are never drawn (the religious rule in the handbook): their page points to the video instead
   var VIDEO_ONLY = ["al-ikhlas-2", "al-humazah-4", "al-qariah-9", "al-layl-14", "al-layl-11", "al-mutaffifin-7", "al-mutaffifin-19",
@@ -210,6 +255,9 @@
     return card + '<div class="sc' + (c.dark ? " sdk" : "") + '" data-clip="' + src + '.mp4"><div class="scn"><img src="' + src + '.webp" alt="" width="720" height="814" decoding="async"></div><button type="button" class="rp" aria-label="' + T.REPLAY + '">' + ICON.replay + "</button></div>";
   }
 
+  // does the word's page show more than the meaning: a drawing or a video
+  function explains(slug, links) { return Object.prototype.hasOwnProperty.call(CLIPS, slug) || links.length > 0; }
+
   function word(o) {
     var links = o.links || [], drawn = Object.prototype.hasOwnProperty.call(CLIPS, o.slug), list = o.places && o.places.length > 1 ? o.places : [o];
     // what differs from place to place is in the page once for each: show() switches between them
@@ -284,5 +332,5 @@
     return '<nav class="g" id="nv" data-gl="20,44,7" style="--i:' + active + '" aria-label="' + T.NAV + '">' + tabs(T.HOME + "#/", active) + "</nav>";
   }
 
-  return { word: word, related: related, tabs: tabs, nav: nav, TABS: TABS, near: near, play: play, reciter: reciter, playIds: playIds, ayatOf: ayatOf, places: places, byPlace: byPlace, show: show, books: books, RECITED: RECITED, videoCard: videoCard, ICON: ICON, CLIPS: CLIPS, VIDEO_ONLY: VIDEO_ONLY };
+  return { word: word, explains: explains, related: related, tabs: tabs, nav: nav, TABS: TABS, near: near, play: play, reciter: reciter, playIds: playIds, ayatOf: ayatOf, places: places, byPlace: byPlace, show: show, books: books, RECITED: RECITED, videoCard: videoCard, ICON: ICON, CLIPS: CLIPS, VIDEO_ONLY: VIDEO_ONLY };
 });

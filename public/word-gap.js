@@ -87,7 +87,16 @@
   }
   // Exact ink of a text run: drawn right-aligned on the baseline into a scratch canvas at scale s, then scanned.
   // Returns extents from the alignment point (left/right) and from the baseline (asc/desc) in CSS px, or null.
+  // The answer is kept: the same words come back on every page, and reading a canvas is slow.
+  var inks = {};
   function rasterInk(font, size, text, s) {
+    var key = [font, size, s, text].join('|');
+    if (key in inks) return inks[key];
+    var ink = scanInk(font, size, text, s);
+    if (document.fonts.check(font, text)) inks[key] = ink; // drawn in its own font, not in a stand-in
+    return ink;
+  }
+  function scanInk(font, size, text, s) {
     try {
       var c = document.createElement('canvas'), x = c.getContext('2d'), fz = size * s;
       x.font = font.replace(/[\d.]+px/, fz + 'px'); x.direction = 'rtl'; x.textAlign = 'right';

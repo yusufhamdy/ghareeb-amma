@@ -72,5 +72,15 @@
       .replace(/\s+/g, " ").trim();
   }
 
-  return { displayWord: displayWord, markParts: markParts, ayahHtml: ayahHtml, searchNorm: searchNorm };
+  // Is `typed` one slip away from `word`: a letter missing, added, wrong, or swapped with its neighbour?
+  function near(typed, word) {
+    var i = 0, a = typed.length, b = word.length;
+    if (Math.abs(a - b) > 1) return false;
+    while (i < a && i < b && typed[i] === word[i]) i++;
+    if (a !== b) return a > b ? typed.slice(i + 1) === word.slice(i) : typed.slice(i) === word.slice(i + 1);
+    return typed.slice(i + 1) === word.slice(i + 1) ||
+      (typed[i] === word[i + 1] && typed[i + 1] === word[i] && typed.slice(i + 2) === word.slice(i + 2));
+  }
+
+  return { near: near, displayWord: displayWord, markParts: markParts, ayahHtml: ayahHtml, searchNorm: searchNorm };
 });

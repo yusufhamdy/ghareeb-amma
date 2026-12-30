@@ -155,3 +155,11 @@ test("the app: visible headwords, search from both spellings, the challenge, mea
     await new Promise((res) => server.close(res));
   }
 });
+
+test("selecting a word whose waw is masked colours the word only, not a waw-shaped hole", () => {
+  const read = (f) => require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "public", f), "utf8");
+  const slug = Object.keys(JSON.parse(read("headwords.json")).masked)[0];
+  const page = read("word/" + slug + ".html");
+  assert.match(page, /<g class="qsel" clip-path="url\(#hm-[^"]+c\)"><text [^>]*fill="none"/, "the selection colour has its own copy, clipped to the word");
+  assert.match(read("css/app.css"), /\.ql g\[mask\] text::selection\{background:none\}/, "the masked copy takes none");
+});
