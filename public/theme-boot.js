@@ -1,7 +1,7 @@
-/* Shared synchronous theme bootstrap for the static pages.
+/* Shared synchronous theme bootstrap for the static pages and the admin.
  *
  * GQ_THEME holds the theme definitions (palettes, picker order, default, migration, glass mapping); the same block is
- * copied verbatim into index.html and theme.js and test/theme-copies.test.js keeps the copies identical. The bootstrap
+ * copied verbatim into index.html and test/theme-copies.test.js keeps the copies identical. The bootstrap
  * mirrors the app's own applySet(): it reads the saved "gq-set" record and applies the mode, palette, glass strength
  * and style (glass/shade) to <html> before first paint, so a stored theme never flashes. It also mirrors the app's
  * shade variables (--tc/--sf/--sbd/--ln) and the .cm class used by the reduced-motion rules, plus the .dk dark-mode
@@ -9,9 +9,8 @@
  */
 (function () {
   /* GQ_THEME:begin - the theme definitions: palettes (names, light/dark colours, swatch gradient), picker order, default, migration of
-     saved settings, and the continuous glass mapping. Identical copies live in index.html (inline) and theme-boot.js; the
-     admin's theme.js has the same names, order and migration with its own colours and glass (the admin keeps its look).
-     test/theme-copies.test.js checks both. ASCII-only. */
+     saved settings, and the continuous glass mapping. Identical copies live in index.html (inline) and theme-boot.js
+     (static pages and admin); test/theme-copies.test.js checks both. ASCII-only. */
   var GQ_THEME = (function () {
     // [background, accent, glow 1, glow 2] per mode. The background is the same in every palette; a palette drives the
     // accent and the glows. sw: the picker swatch, a 135deg gradient [start, end], the same in light and dark.

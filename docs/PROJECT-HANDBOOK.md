@@ -370,7 +370,7 @@ Every path below is readable by admins only; the public site never reads Firesto
 - **The look:** the site's glass, colours and fonts, day and night (`public/admin/admin.css`; the owner lifted the old
   "the admin keeps its look" condition on 2026-12-30). It follows the theme saved for the site on the device, and its
   day / night button (`gqMode` in `theme-boot.js`) changes that same record. The sections are a bar at the bottom of a
-  phone and in the header from 1024 px. `public/theme.js` and `public/site.css`, the old look, are no longer loaded.
+  phone and in the header from 1024 px.
 - **The word editor** also holds the optional fields of a word: its source, the other places it appears in, and its video
   links (section 4.1).
 - **Sign-in:** Google sign-in through Firebase Auth (`signInWithPopup`, falling back to `signInWithRedirect` when popups

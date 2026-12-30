@@ -1,9 +1,8 @@
 /*
  * theme-copies.test.js - the theme definitions (GQ_THEME: palette names, light/dark colours and swatch gradients, picker order, default,
- * glass default, migration of saved settings, continuous glass mapping) exist in three copies: inline in
- * public/index.html (the app may not load the static pages' bootstrap), public/theme-boot.js (static pages) and
- * public/theme.js (admin). The two public copies must be identical, as text and in behaviour. The admin keeps its own
- * colours and glass, but its palette names, order, default, swatches and migration must agree with the site's.
+ * glass default, migration of saved settings, continuous glass mapping) exist in two copies: inline in
+ * public/index.html (the app may not load the static pages' bootstrap), public/theme-boot.js (static pages and
+ * admin). They must be identical, as text and in behaviour.
  */
 "use strict";
 
@@ -14,7 +13,7 @@ const path = require("path");
 const vm = require("vm");
 
 const PUBLIC = path.resolve(__dirname, "..", "public");
-const FILES = ["index.html", "theme-boot.js", "theme.js"];
+const FILES = ["index.html", "theme-boot.js"];
 
 // the block between the markers, with the indentation of its first line removed from every line
 function block(file) {
@@ -33,9 +32,9 @@ function load(file) {
   return ctx.T;
 }
 
-test("theme definitions: the two public copies are identical text, every copy is ASCII-only", () => {
-  const [app, boot, admin] = FILES.map(block);
-  for (const b of [app, admin]) assert.ok(!/[^\x00-\x7F]/.test(b), "the block is ASCII-only (names as escapes)");
+test("theme definitions: the two copies are identical ASCII-only text", () => {
+  const [app, boot] = FILES.map(block);
+  assert.ok(!/[^\x00-\x7F]/.test(app), "the block is ASCII-only (names as escapes)");
   assert.strictEqual(boot, app, "theme-boot.js differs from index.html");
 });
 
@@ -67,8 +66,6 @@ test("theme definitions: the values, and what every copy must agree on", () => {
   }
   // the picker swatches: a 135deg gradient [start, end] per palette, the same in light and dark
   assert.strictEqual(JSON.stringify(ref.ORDER.map((k) => ref.PAL[k].sw)), JSON.stringify([["#0B6E8A", "#9FB4FF"], ["#B59045", "#F0CD78"], ["#56A882", "#8EE6B4"], ["#8177EC", "#B7B2FF"], ["#D47654", "#FFB38A"]]));
-  // the admin keeps its own default palette, so inputs without a known palette are not compared
-  assert.strictEqual(T[2].DEFAULT, "def", "the admin's default palette");
   const inputs = [];
   for (const pal of ["gold", "def", "lav", "sun", "neo", "min"]) for (const sv of [undefined, 1, 2]) for (const [gl, gv] of [[undefined, undefined], [0, undefined], [1, undefined], [2, undefined], [1, 2], [3, 2], [5, 2], [9, 2], [37, 3], [101, 3]]) inputs.push({ pal, sv, gl, gv });
   const behaviour = (t) => ({
@@ -88,5 +85,5 @@ test("theme definitions: the values, and what every copy must agree on", () => {
   // the app uses the inline copy, and loads no bootstrap file for it (phase K, K1)
   const html = fs.readFileSync(path.join(PUBLIC, "index.html"), "utf8");
   assert.ok(html.includes("const GQT=GQ_THEME,PAL="), "the app takes its palettes from the inline copy");
-  assert.ok(fs.readFileSync(path.join(PUBLIC, "theme.js"), "utf8").includes("const GT=GQ_THEME,PAL="), "the admin takes its palettes from its copy");
+  assert.ok(fs.readFileSync(path.join(PUBLIC, "admin", "index.html"), "utf8").includes("/theme-boot.js"), "the admin loads the shared copy");
 });
