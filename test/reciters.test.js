@@ -9,7 +9,7 @@ const player = fs.readFileSync(path.join(PUB, "player.js"), "utf8");
 const lists = player.slice(player.indexOf("var RECITERS"), player.indexOf("var JOINED")).split("] : [");
 const [english, arabic] = lists.map((l) => [...l.matchAll(/^    \["([a-z-]+)", /gm)].map((m) => m[1]));
 const needed = new Set(fs.readdirSync(path.join(PUB, "word")).flatMap((f) =>
-  [...fs.readFileSync(path.join(PUB, "word", f), "utf8").matchAll(/data-play="([\d,]+)"/g)].flatMap((m) => m[1].split(","))));
+  [...fs.readFileSync(path.join(PUB, "word", f), "utf8").matchAll(/data-(?:play|ids)="([\d,]+)"/g)].flatMap((m) => m[1].split(","))));
 const joined = new Function("return " + player.match(/var JOINED = (\{[\s\S]*?\n  \});/)[1])();
 
 test("both languages list the same reciters, and each has a folder", () => {
