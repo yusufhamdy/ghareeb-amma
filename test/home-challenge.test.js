@@ -1,9 +1,9 @@
 "use strict";
 /*
  * home-challenge.test.js - the challenge card of the home page is a way in, not a picture:
- *   - an open day opens that day, a locked day says when it opens and stays on the page;
- *   - the title and any empty place of the card open the challenge page; the button keeps going to the next day;
- *   - every day is reachable by keyboard and has a name.
+ *   - its ring has one mark per day in the state of that day, and a name that says how many are done;
+ *   - it names the next day and shows that day's words;
+ *   - the title and any place of the card, the ring too, open the challenge page; the button goes to the next day.
  *
  * ASCII only.
  */
@@ -28,7 +28,7 @@ function staticServer(root) {
   });
 }
 
-test("home: the challenge card opens days and the challenge page", { timeout: 120000 }, async (t) => {
+test("home: the challenge card shows the progress and opens the challenge", { timeout: 120000 }, async (t) => {
   let chromium;
   try { ({ chromium } = require("playwright")); } catch (e) { t.skip("playwright not installed"); return; }
   let browser;
@@ -45,29 +45,22 @@ test("home: the challenge card opens days and the challenge page", { timeout: 12
         localStorage.setItem("gq-set", JSON.stringify({ mode: "dark", pal: "neo", gl: 50, gv: 3, sv: 2, cm: true }));
       });
       const page = await context.newPage(), tag = home + " " + width + ": ";
-      const open = async () => { await page.goto(base + home + "#/", { waitUntil: "load" }); await page.waitForSelector("#app .ros .rd"); };
+      const open = async () => { await page.goto(base + home + "#/", { waitUntil: "load" }); await page.waitForSelector("#app .rng svg"); };
       const arrive = (hash) => page.waitForFunction((h) => location.hash === h, hash);
       // some days open and some locked, whatever the date of the test
       await page.clock.setFixedTime(new Date("2026-12-01T12:00:00Z"));
       await open();
-      const days = await page.$$eval(".ros .rd", (all) => all.map((x) => ({ tag: x.tagName, name: x.getAttribute("aria-label"), w: x.offsetWidth, h: x.offsetHeight })));
-      const links = days.filter((d) => d.tag === "A").length;
-      assert.equal(days.length, 30, tag + "every day is there");
-      assert.ok(links > 1 && links < 30, tag + "open and locked days (" + links + ")");
-      assert.ok(days.every((d) => /\d/.test(d.name) && d.w >= 24 && d.h >= 34), tag + "each has a name and room for a finger");
+      const ring = await page.$eval(".rng svg", (svg) => ({ marks: [...svg.querySelectorAll("path")].map((x) => x.className.baseVal).join(" "), name: svg.getAttribute("aria-label") }));
+      assert.match(ring.marks, /^k1 k2( k3)+( k4)+$/, tag + "one done, one next, some open and some locked");
+      assert.equal(ring.marks.split(" ").length, 30, tag + "every day is there");
+      assert.match(ring.name, /1.*30/, tag + "the ring says how many are done");
+      assert.match(await page.textContent(".rng b"), /2/, tag + "the next day is named");
+      const words = JSON.parse(fs.readFileSync(path.join(PUBLIC, "challenge.json"), "utf8")).days.find((d) => d.d === 2).w.length;
+      assert.equal(await page.$$eval(".rng .nw span", (all) => all.filter((x) => x.textContent.trim()).length), words, tag + "with all its words");
 
-      await page.click(".ros .rd:nth-child(2)");
-      await arrive("#/day/2");
+      await page.click(".rng svg", { force: true });
+      await arrive("#/challenge");
       await open();
-      await page.focus(".ros .rd:nth-child(1)");
-      await page.keyboard.press("Enter");
-      await arrive("#/day/1");
-
-      await open();
-      await page.click(".ros .rd:nth-child(30)");
-      await page.waitForSelector(".toast");
-      assert.equal(await page.evaluate(() => location.hash), "#/", tag + "a locked day stays here");
-
       if (home === "/en/") assert.match(await page.textContent(".hcl"), /^[A-Za-z ]+$/, tag + "the title is translated");
       await page.click(".hcl");
       await arrive("#/challenge");

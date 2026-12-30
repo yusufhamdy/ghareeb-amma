@@ -328,7 +328,7 @@ test("H3: the day-tile legend is a 24px swatch + label row", { timeout: 400000 }
                 liTop: Math.round(lr.top * 10) / 10,
                 text: (tn ? tn.textContent : "").trim().length, label: lab,
                 // what the swatch actually looks like (theme-aware)
-                sig: ["fill", "stroke", "strokeWidth", "strokeOpacity"].map((k) => gv(sw.querySelector("use"), k)).join("|"),
+                sig: ["backgroundColor", "backgroundImage", "boxShadow"].map((k) => gv(sw, k)).join("|") + "|" + sw.innerHTML,
               };
             }),
           };

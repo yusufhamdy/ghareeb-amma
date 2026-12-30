@@ -162,7 +162,7 @@ test("B3: a saved shade style shows glass: surah rows are rectangles, day tiles 
     await page.evaluate(() => { location.hash = "#/challenge"; });
     await page.waitForSelector("#app .cg .dy", { timeout: 20000 });
     const tiles = await page.$$eval("#app .cg .dy", (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, w: r.width, h: r.height }; }));
-    assert.ok(tiles.every((r) => r.w >= 44 && Math.abs(r.w - r.h) < 0.5 && Math.abs(r.w - tiles[0].w) < 0.5), "day tiles are equal squares of at least 44px (got " + tiles[0].w + "x" + tiles[0].h + ")");
+    assert.ok(tiles.every((r) => r.w >= 44 && r.h >= 44 && Math.abs(r.h - tiles[0].h) < 0.5 && Math.abs(r.w - tiles[0].w) < 0.5), "days are equal and at least 44px each way (got " + tiles[0].w + "x" + tiles[0].h + ")");
     const steps = tiles.slice(1, 6).map((r, i) => Math.abs(r.x - tiles[i].x));
     assert.ok(Math.max(...steps) - Math.min(...steps) < 1, "day tiles are evenly spaced (" + steps.map((s) => s.toFixed(1)) + ")");
   } finally { await env.close(); }
