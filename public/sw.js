@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ghareeb-pwa-v70';
+const CACHE_NAME = 'ghareeb-pwa-v71';
 const AUDIO_CACHE = 'ghareeb-audio-v2'; // the recitations a visitor has played; kept when CACHE_NAME changes. Bump it when a published file is corrected
 const assetsToCache = [
     '/',
