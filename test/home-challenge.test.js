@@ -56,7 +56,9 @@ test("home: the challenge card shows the progress and opens the challenge", { ti
       assert.match(ring.name, /1.*30/, tag + "the ring says how many are done");
       assert.match(await page.textContent(".rng b"), /2/, tag + "the next day is named");
       const words = JSON.parse(fs.readFileSync(path.join(PUBLIC, "challenge.json"), "utf8")).days.find((d) => d.d === 2).w.length;
-      assert.equal(await page.$$eval(".rng .nw span", (all) => all.filter((x) => x.textContent.trim()).length), words, tag + "with all its words");
+      assert.equal(await page.$$eval(".hmc .nw span", (all) => all.filter((x) => x.textContent.trim()).length), words, tag + "with all its words");
+      const tiles = await page.$$eval(".hmc .nw span", (all) => all.map((x) => ({ w: x.offsetWidth, h: x.offsetHeight, over: x.firstChild.offsetWidth - x.offsetWidth, size: getComputedStyle(x.firstChild).fontSize })));
+      assert.ok(tiles.every((x) => Math.abs(x.w - tiles[0].w) <= 1 && x.h === tiles[0].h && x.size === tiles[0].size && x.over < 0), tag + "in equal tiles, one text size, nothing cut");
 
       await page.click(".rng svg", { force: true });
       await arrive("#/challenge");

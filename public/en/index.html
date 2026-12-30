@@ -38,6 +38,8 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Ar
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+/* after a press (.ptr, set below) no ring until a key moves the focus: a lone Shift must not draw one on the pressed button */
+.ptr :is(a,button,summary,[tabindex]):focus-visible,.ptr .gs input:focus-visible~.gm i{outline:none!important}
 .q{font-family:'KFGQPC Uthmanic Hafs','Amiri Quran',serif;direction:rtl}
 .aq{font-family:'Amiri Quran',serif}.sn{font-family:'Amiri',serif;font-weight:700}
 .m{font-size:13px;color:var(--mu)}
@@ -138,7 +140,7 @@ h1[tabindex="-1"]:focus,#sh .p:focus{outline:none}
 .dy{position:relative;padding:0;font:inherit;font-weight:600;cursor:pointer}.dy.lk{color:var(--mu);cursor:not-allowed;box-shadow:none}.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:22px;font-size:14px;z-index:20;white-space:nowrap;display:flex;align-items:center;gap:8px}.lg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mu)}.lg .li{display:inline-flex;align-items:center;gap:8px}.lg .li .sw{width:24px!important;height:24px!important;border-radius:8px!important;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:default}
 .ld{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s}.ld.gone{opacity:0;pointer-events:none}.ld .lgx{width:245px;height:60px}.lb{width:120px;height:3px;background:var(--ln);border-radius:2px;overflow:hidden}.lb i{display:block;height:100%;width:40%;background:var(--ac);animation:ldm 1.1s ease-in-out infinite}@keyframes ldm{from{transform:translateX(120%)}to{transform:translateX(-260%)}}
 nav.g{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;transition:transform .35s cubic-bezier(.3,.8,.3,1)}nav.g.hide{transform:translateX(-50%) translateY(120px)}
-nav.g .ind{position:absolute;top:6px;bottom:6px;inset-inline-start:6px;width:calc((100% - 12px)/4);border-radius:26px;background:var(--ac);transform:translateX(calc(var(--dir)*var(--i,0)*-100%));transition:transform .45s cubic-bezier(.34,1.4,.64,1),width .45s cubic-bezier(.34,1.4,.64,1)}nav.g.none .ind{opacity:0}
+nav.g .ind{position:absolute;top:6px;bottom:6px;inset-inline-start:6px;width:calc((100% - 12px)/4);border-radius:26px;background:var(--ac);transform:translateX(calc(var(--dir)*var(--i,0)*-100%))}nav.g.none .ind{opacity:0}
 /* during the drag-to-switch the indicator has its own compositing layer, so the nav and its glass are not repainted
    every frame while it moves; at rest nothing changes (scripts/checks/nav-identity.js) */
 nav.g.drag .ind{will-change:transform}
@@ -505,20 +507,25 @@ html,body{overflow-x:clip}
 @media(hover:hover){.hmc:has(.hcl:hover,.hco:hover) .hcl svg{translate:-3px 0}[dir=ltr] .hmc:has(.hcl:hover,.hco:hover) .hcl svg{translate:3px 0}}
 .rng{display:flex;align-items:center;gap:18px;pointer-events:none}.rng svg{flex:none;width:112px;height:112px}.rng path{fill:none;stroke-width:5;stroke-linecap:round;stroke:color-mix(in srgb,var(--ac) 30%,transparent)}.rng circle{fill:url(#rgl);stroke:color-mix(in srgb,var(--tx) 20%,transparent)}.rng .k1{stroke:var(--ac)}.rng .k2{stroke:var(--tx);stroke-width:6.5}.rng .k4{stroke:color-mix(in srgb,var(--tx) 17%,transparent)}
 .rng text{fill:var(--tx);font:700 31px 'IBM Plex Sans Arabic',sans-serif;text-anchor:middle}.rng .of{fill:var(--mu);font-size:12px;font-weight:500}.dk .rng .of{fill:color-mix(in srgb,var(--mu) 70%,var(--tx))}
-.rng b{display:block;font-size:18px;line-height:1.5}[dir=ltr] .rng .nw{justify-content:flex-end}.rng .nw{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:2px;font-size:23px;line-height:1.75;color:var(--hw)}.rng .m{font-size:14.5px;line-height:1.7}
+.rng b{display:block;font-size:18px;line-height:1.5}.rng .m{font-size:14.5px;line-height:1.7}
+/* the words of the next day: equal tiles in one row, one text size for all of them (--c: letters of the longest) */
+.nw{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:8px;color:var(--hw);text-decoration:none}.nw span{container-type:inline-size;display:grid;place-items:center;height:68px;border-radius:22px;background:color-mix(in srgb,var(--ac) 11%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tx) 9%,transparent);transition:background-color .2s}.nw i{font-style:normal;white-space:nowrap;text-align:center;line-height:1.3;translate:0 -.09em;font-size:min(var(--f,25px),calc((100cqw - 16px)/var(--c)*1.85))}.nw:has(br) i{font-size:min(22px,var(--f,25px),calc((100cqw - 16px)/var(--c)*1.85))}.nw i:has(br){line-height:1.22;translate:0 -.17em}@media(max-width:374px){.nw{--f:22px}}@media(max-width:640px){.nw.col{grid-template-columns:1fr}.nw.col span{height:52px}.nw.col br{display:none}.nw.col i{font-size:22px;line-height:1.3;translate:0 -.09em}}@media(hover:hover){.nw:hover span{background:color-mix(in srgb,var(--ac) 20%,transparent)}}
 :root{--rof:rgba(255,255,255,.75);--gs:.3;--ga:42%}.dk{--rof:rgba(255,255,255,.1);--gs:.06;--ga:24%}
 #rog stop:first-child{stop-color:color-mix(in srgb,#fff 24%,var(--ac))}#rog stop:last-child{stop-color:color-mix(in srgb,#000 8%,var(--ac))}
 /* the follow strip: the same glass, inset and capsules as the footer under it */
 .strip.g{backdrop-filter:none;-webkit-backdrop-filter:none}
 .strip{gap:8px;border-radius:34px;padding:12px;padding-inline-start:20px;font-size:15px;font-weight:600}.strip>span:first-child{text-wrap:balance}
 .strip .so{border-radius:23px;width:46px;height:46px;background:color-mix(in srgb,var(--ac) 14%,transparent);transition:background-color .2s}.strip .so:before{display:none}.strip .so svg{flex:none}
-@media(hover:hover){.strip .so:hover{background:color-mix(in srgb,var(--ac) 24%,transparent)}}.strip .so:active{background:color-mix(in srgb,var(--ac) 32%,transparent)}
+
 /* the search: hints, then results, in a panel under the box; the page behind it stays as it is */
 .sbw{position:relative}.searching .hmt{position:relative;z-index:9}
-.sres{position:absolute;inset:calc(100% + 10px) 0 auto;display:flex;flex-direction:column;border-radius:30px;overflow:hidden;background:linear-gradient(180deg,#fff,#FAFBF8);box-shadow:0 24px 60px -18px var(--sh),0 0 0 1px var(--ln);animation:sresin .22s cubic-bezier(.2,.8,.2,1)}.dk .sres{background:linear-gradient(180deg,#222A4E,#141A34)}
+.sres.g{position:absolute;inset:calc(100% + 10px) 0 auto;display:flex;flex-direction:column;border-radius:30px;overflow:hidden;animation:sresin .22s cubic-bezier(.2,.8,.2,1)}
 /* the box went up to make room for the keyboard: the fixed button leaves its place */
 .sup #gear{opacity:0;pointer-events:none}
-.sres:empty{display:none}@keyframes sresin{from{opacity:0;transform:translateY(-8px)}}.cm .sres{animation:none}@media(prefers-reduced-motion:reduce){.sres{animation:none}}
+
+/* the cards' own glass, a little denser so that the page behind does not disturb the text */
+.sres.g{background:linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2)),color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%)}
+.sres.g:empty{display:none}@keyframes sresin{from{opacity:0;transform:translateY(-8px)}}.cm .sres{animation:none}@media(prefers-reduced-motion:reduce){.sres{animation:none}}
 /* a result: the word, its meaning and an arrow in fixed columns; the light under the pointer keeps the panel's own curve */
 .srl .row+.row{margin-top:4px}.srl{overflow:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 45%,transparent) transparent}
 .srl .row{--cw:150px;display:grid;grid-template-columns:var(--cw) minmax(0,1fr) 16px;gap:20px;padding:14px 20px;min-height:76px;border:0;border-radius:22px;transition:background .18s ease-out}
@@ -647,9 +654,13 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .fl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fl a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;border-radius:23px;font-size:14.5px;font-weight:600;color:var(--tx);background:var(--trk);transition:background-color .2s,color .2s}
 .fl .fi{grid-column:1/-1;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}.fl svg{width:17px;height:17px;flex:none}
-@media(hover:hover){.fl a:hover{color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}}.fl a:active{background:color-mix(in srgb,var(--ac) 24%,transparent)}
+.fl a:active{background:color-mix(in srgb,var(--ac) 24%,transparent)}
+/* one hover rule: raised things (cards, glass buttons) lift, flat things (tabs, rows, options, footer links) take a light tint */
+@media(hover:hover){:is(nav.g .t:not(.on),.segi:not(.drag) button:not(.on),#sh .rst,.sl a.row,.fl a:not(.fi)):hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}}
+/* one rule for the tinted pills: the social links, "install as an app" and the video links */
+:is(.strip .so,.fl a.fi,.vri,.dwl){background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);transition:background-color .2s}.dwl{color:var(--tx)!important}@media(hover:hover){:is(.strip .so,.fl a.fi,.vri,.dwl):hover{background:color-mix(in srgb,var(--ac) 26%,transparent)}}:is(.strip .so,.fl a.fi,.vri,.dwl):active{background:color-mix(in srgb,var(--ac) 34%,transparent)}
 @media(max-width:360px){.fl a{padding:0 4px;font-size:12.5px;white-space:nowrap}}
-@media(min-width:768px){.strip,.ft{border-radius:35px;padding:12px;padding-inline-start:32px}.strip{font-size:16px}.strip .so{width:auto;padding:0 18px;gap:8px;font-size:14.5px}.strip .so span{display:inline}.ft{flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:20px}.ft .m{white-space:nowrap;font-size:14.5px}.fl{display:flex;gap:4px}.fl a:not(.fi){background:none;padding:0 clamp(10px,1.6vw,16px);white-space:nowrap}.fl .fi{padding:0 18px}@media(hover:hover){.fl a:not(.fi):hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}}}
+@media(min-width:768px){.strip,.ft{border-radius:35px;padding:12px;padding-inline-start:32px}.strip{font-size:16px}.strip .so{width:auto;padding:0 18px;gap:8px;font-size:14.5px}.strip .so span{display:inline}.ft{flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:20px}.ft .m{white-space:nowrap;font-size:14.5px}.fl{display:flex;gap:4px}.fl a:not(.fi){background:none;padding:0 clamp(10px,1.6vw,16px);white-space:nowrap}.fl .fi{padding:0 18px}}
 /* ===== Settings ===== */
 #sh .p{background:linear-gradient(160deg,var(--pn),var(--pn2));backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:36px;box-shadow:inset 0 0 0 1px var(--gbr),0 24px 60px -18px rgba(0,0,0,.45)}#sh .p::before,#sh .p::after{display:none}
 /* every control is a capsule on the same sunken track, with the tabs' glass pill on it */
@@ -660,12 +671,10 @@ nav.g[style*="--i:-1"] .ind{display:none}
 #sh .grp .m{display:flex;justify-content:space-between;margin-bottom:7px;padding-inline:14px;font-size:14px;font-weight:500}#sh .grp .m b{font-weight:700;color:var(--ac)}
 .seg.segi{position:relative;display:flex;height:var(--rw);padding:5px;border-radius:29px;background:var(--trk);box-shadow:var(--trks);touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .seg.segi::before,.seg.segi::after{display:none}
-.segi .si{position:absolute;inset-block:5px;inset-inline-start:5px;width:calc((100% - 10px)/var(--n));border-radius:24px;background:var(--pill);box-shadow:var(--pills);transform:translateX(calc(var(--dir)*var(--k,0)*-100%));transition:transform .45s cubic-bezier(.3,1.12,.5,1);pointer-events:none}
+.segi .si{position:absolute;inset-block:5px;inset-inline-start:5px;width:calc((100% - 10px)/var(--n));border-radius:24px;background:var(--pill);box-shadow:var(--pills);transform:translateX(calc(var(--dir)*var(--k,0)*-100%));pointer-events:none}
 .segi button{position:relative;z-index:1;flex:1;min-width:0;padding:0;border:0;border-radius:24px;background:none;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:600;color:var(--mu);cursor:pointer;transition:color .25s,transform .15s}
 .segi button:active{transform:scale(.95)}.segi:not(.drag) button.on,.segi.drag button.pv{color:var(--ac);font-weight:700}.dk .segi:not(.drag) button.on,.dk .segi.drag button.pv{color:color-mix(in srgb,var(--ac) 40%,#fff)}
 .segi.drag .si{transition:none;will-change:transform}.segi.drag button:active{transform:none}
-/* a tap moves the pill as the finger does: it stretches on the way and settles */
-.segi.go .si{animation:pillgo .5s ease-out}@keyframes pillgo{30%{scale:1.16 .9}68%{scale:.97 1.03}}
 .segi svg{width:19px;height:19px;flex:none}.segi .mo svg{animation:mdturn .55s cubic-bezier(.2,.8,.3,1)}@keyframes mdturn{from{transform:rotate(-100deg) scale(.6)}}
 /* the glass strength: the native range lies clear on top, its thumb as wide as the drawn one; .gm travels the free
    length, so its own percentage is the value and only transforms move */
@@ -685,7 +694,7 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .tgs{display:flex;justify-content:space-between;gap:8px;padding-inline:10px;border-top:1px solid var(--ln);padding-top:10px}
 .tg{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 4px;border:0;border-radius:23px;background:none;color:var(--tx);font-size:15.5px;font-weight:500;white-space:nowrap;cursor:pointer}
 .tg i{width:54px;height:32px;border-radius:16px;position:relative;flex:none;background:var(--trk);box-shadow:var(--trks);transition:background-color .25s}.tg i::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;background:linear-gradient(180deg,color-mix(in srgb,#fff var(--top),var(--ac)),color-mix(in srgb,#000 8%,var(--ac)));transition:opacity .25s}.tg.on i::before{opacity:1}
-.tg i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:13px;background:linear-gradient(180deg,#fff,#F1F3F6);box-shadow:0 2px 6px -1px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.34,1.3,.64,1),width .2s}
+.tg i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:13px;background:linear-gradient(180deg,#fff,#F1F3F6);box-shadow:0 2px 6px -1px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.34,2.1,.55,1),width .2s}
 .tg.on i:after{transform:translateX(calc(var(--dir)*-22px))}body:not(.cm) .tg:active i:after{width:31px}body:not(.cm) .tg.on:active i:after{transform:translateX(calc(var(--dir)*-17px))}
 @media(max-width:600px){#sh .p:has(.psw){--rw:54px;left:8px;right:8px;bottom:8px;gap:13px;padding:14px 14px calc(8px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:360px){.psw i{width:42px;height:42px}.tgs{padding-inline:0}.tg{font-size:14px;gap:8px}}
@@ -706,7 +715,7 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .sb{height:68px;border-radius:34px;padding:0 26px}.sb input{font-size:19px}
 .hmd h2,.hch{margin-top:20px}.hmd h2,.hch h2{font-size:23px}.hch small{font-size:16px}.dkn{font-size:15.5px}
 .deck{height:440px}.cd,.cdg,.cde{border-radius:42px}.cd{padding:26px 28px}.cd .wd{--fs:calc(125px*var(--k,1));--fw:86cqw}.cd .q2{--fs2:calc(78px*var(--k,1))}.cd .ay{--ay:38px}
-.box{flex-direction:row;align-items:center;gap:28px;padding:24px 26px;border-radius:40px}.rng{flex:1;gap:24px}.rng b{font-size:20px}.rng .nw{font-size:30px;gap:0 26px}.box .btn{flex:none;min-width:160px}
+.box{flex-flow:row wrap;align-items:center;gap:18px 28px;padding:24px 26px;border-radius:40px}.rng{flex:1;gap:20px}.rng b{font-size:19px}.nw{flex:1 0 100%;order:1;--f:30px}.nw span{height:72px}.box .btn{flex:none;min-width:160px}
 nav.g{width:520px;height:72px;border-radius:36px;bottom:max(26px,env(safe-area-inset-bottom))}nav.g .t{font-size:13px;border-radius:31px}nav.g .ind{border-radius:31px}
 .mini{width:520px;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 84px)}
 .wp .wd{--fs:112px;--fw:min(94cqw,320px)}.wp .wd:has(.q2){--fs2:80px;--fw:94cqw}.wp .wd{margin-top:18px}.rcs .rcn{display:none}.rcs .rcf{display:inline}.wpy{gap:22px;margin:28px 0 28px}.wpy .ay{font-size:40px;line-height:1.75}.wpy .ply{width:60px;height:60px}
@@ -741,7 +750,7 @@ nav.g .dt{inset-inline-start:8px;top:8px}
 .hmc,.hm>.strip{grid-column:1/-1}
 .hmd h2{margin-top:0}.deck{height:418px}.cd .wd{--fs:calc(115px*var(--k,1))}.cd .ay{--ay:35px}
 .hmc{position:relative}.hch{position:absolute;z-index:1;inset-block:0;inset-inline-start:32px;margin:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}.hch h2{font-size:21px}.hch small{font-size:15px}
-.box{padding:26px 32px;padding-inline-start:214px;gap:34px}.rng{gap:30px}.rng>div{display:flex;align-items:center;gap:6px 40px;flex-wrap:wrap}.rng .nw{font-size:34px;gap:0 34px;margin:0}.box .btn{min-width:190px}
+.box{flex-wrap:nowrap;padding:26px 32px;padding-inline-start:214px;gap:34px}.rng{flex:none}.nw{flex:1;order:0;--f:32px;gap:12px}.nw span{height:84px;border-radius:26px}.nw.two{--f:24px;gap:8px}.nw.two span{height:64px;border-radius:20px}.box .btn{min-width:190px}
 .strip{max-width:none;margin:-36px 0 0}
 .wp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:clamp(32px,4.2vw,60px);align-items:center}.wpa{text-align:center}
 .wpt{justify-content:center}.bk{height:48px;border-radius:24px;font-size:16px;padding:0 20px}.rcs,.wpy .ply{display:none}
@@ -945,7 +954,7 @@ if(p==='surahs')return `${head()}<div><h1>Surahs</h1><div class="sub">${S.length
 if(p==='surah'){const s=S.find(x=>x.num==a);if(!s)return nf();const si=S.indexOf(s),sp=si>0?S[si-1]:null,sn=si<S.length-1?S[si+1]:null;const sbtn=(o,dir)=>{const label=dir==='pv'?'Previous':'Next';return pnBtn(o?{label:o.name,href:BASE+'/surah/'+o.slug+'.html',r:'#/surah/'+o.num,aria:label+' surah, '+o.name}:{label,dis:true},dir)};return `${head()}<div class="shd"><div class="sht2">${numRos(s.num,2)}<div><h1>${esc(s.name)}</h1><div class="sub">${wc(s.w.length)} in this surah.</div></div></div><div class="cw snav"><div class="list g rs">${s.l.map(srow).join('')}</div>${sbtn(sp,'pv')}${sbtn(sn,'nx')}</div></div><div class="acts v3"><div class="pr pf"><a class="btn o g mib" href="#/surahs">${BI.bk}All surahs</a><button class="btn o" data-a="share" data-u="${BASE}/surah/${s.slug}.html">${BI.sr}Share</button></div></div>`;}
 if(p==='word'){const w=byId(a);if(!w)return nf();return `${head()}${wordPage(w)}<div class="acts v3"><button class="btn o" data-a="rnd">${BI.sh}Draw another word</button><div class="pr"><button class="btn o" data-a="card" data-id="${w.id}">${BI.dl}Save image</button><button class="btn o" data-a="share" data-u="${BASE}/word/${esc(w.slug)}.html">${BI.sr}Share</button></div></div>`;}
 if(p==='challenge'||p==='quiz')return `${head()}<div class="g card"><h1>${p==='quiz'?'Quiz':'Ghareeb Amma Challenge'}</h1><div class="sub" style="margin-top:8px">Coming soon.</div></div>`;
-return `${head()}<div class="hm"><div class="hmt"><h1>Meanings of the words <br>of the Holy Quran</h1><div class="sub">${W.length} words from Juz Amma, with their ayat and sources.</div><div class="sbw"><label class="g sb" data-gl="28">${ICO.s}<input id="q" type="search" enterkeyhint="search" placeholder="Search for a word or surah..." autocomplete="off" aria-label="Search"><button type="button" class="sbx" aria-label="Clear the search">${ICX}</button></label><div id="res" class="sres"></div></div></div><section class="hmd"><h2>From Juz Amma<span class="dkc"><button type="button" class="dkn" data-a="next">${SHUF}Another</button>${deckPause()}</span></h2><div class="deck" id="deck"></div></section>${chBox()}</div>`;
+return `${head()}<div class="hm"><div class="hmt"><h1>Meanings of the words <br>of the Holy Quran</h1><div class="sub">${W.length} words from Juz Amma, with their ayat and sources.</div><div class="sbw"><label class="g sb" data-gl="28">${ICO.s}<input id="q" type="search" enterkeyhint="search" placeholder="Search for a word or surah..." autocomplete="off" aria-label="Search"><button type="button" class="sbx" aria-label="Clear the search">${ICX}</button></label><div id="res" class="g sres"></div></div></div><section class="hmd"><h2>From Juz Amma<span class="dkc"><button type="button" class="dkn" data-a="next">${SHUF}Another</button>${deckPause()}</span></h2><div class="deck" id="deck"></div></section>${chBox()}</div>`;
 function nf(){return `${head()}<div class="g card">Page not found. <a href="#/" style="color:var(--ac)">Back to the home page</a></div>`}}
 const SHUF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>';
 // the home deck (deck.js): random words, each on a card with its ayah
@@ -955,10 +964,14 @@ function deckNext(shown){let w;do{w=W[Math.floor(Math.random()*W.length)]}while(
 function deckStart(){const el=$('deck');if(el&&W.length&&window.Deck)Deck.mount(el,{next:deckNext,card:deckCard,still:()=>set.cm||matchMedia('(prefers-reduced-motion:reduce)').matches})}
 // the challenge on the home page: a ring with one mark per day, then the next day and its words
 const dayRing=(dn,nd,r)=>`<svg viewBox="0 0 120 120" role="img" aria-label="${`${dn.length} of ${CH.length} done`}">${CH.map((c,i)=>{const st=dayState(c.d,dn,nd,r),a=i/CH.length*2*Math.PI,at=q=>(60+q*Math.sin(a)).toFixed(1)+' '+(60-q*Math.cos(a)).toFixed(1);return `<path class="k${st}" d="M${at(st===2?43:46)}L${at(st===2?57:55)}"/>`}).join('')}<circle cx="60" cy="60" r="34"/><text x="60" y="67">${dn.length}</text><text x="60" y="84" class="of">of ${CH.length}</text></svg>`;
-function dayNext(dn,nd,r){if(!r)return `<b>${esc(lockMsg(1))}</b>`;if(dn.includes(nd))return `<b>You finished the open days</b><div class="m">${esc(lockMsg(r+1))}</div>`;return `<b>Day ${nd} is ready</b><div class="nw q" lang="ar" dir="rtl">${dayWords(CH.find(c=>c.d===nd)).map(w=>`<span>${esc(w.dw)}</span>`).join('')}</div>`}
+function dayNext(dn,nd,r){if(!r)return `<b>${esc(lockMsg(1))}</b>`;if(dn.includes(nd))return `<b>You finished the open days</b><div class="m">${esc(lockMsg(r+1))}</div>`;return `<b>Day ${nd} is ready</b><div class="m">${nc(dayWords(CH.find(c=>c.d===nd)).length,NW)}</div>`}
+// a long phrase in a narrow tile takes two lines, split where they are most even
+function dayTiles(dn,nd,r){if(!r||dn.includes(nd))return '';const ws=dayWords(CH.find(c=>c.d===nd)).map(w=>w.dw),n=ws.length,len=t=>t.replace(/[^\u0621-\u064a\u0671]/g,'').length,wide=a=>Math.max(...a.map(len));
+const lines=t=>{const p=t.split(' ');if(n<2||p.length<2||len(t)<9)return [t];return p.slice(1).map((_,k)=>[p.slice(0,k+1).join(' '),p.slice(k+1).join(' ')]).sort((a,b)=>wide(a)-wide(b))[0]};
+const ls=ws.map(lines);return `<a class="nw q${n>3?' two':''}${n>2&&Math.max(...ls.map(wide))>8?' col':''}" lang="ar" dir="rtl" href="#/day/${nd}" style="--w:${n<4?n:n===4?2:3};--c:${Math.max(5,...ls.map(wide))}">${ls.map(l=>`<span><i>${l.map(esc).join(' <br>')}</i></span>`).join('')}</a>`}
 // a surah's number inside a rosette
 const numRos=(n,st)=>`<span class="bd"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ros" class="r${st}"/></svg><b>${n}</b></span>`;
-function chBox(){if(!CH.length)return'';if(allDone())return `<section class="hmc">${cmplCard()}</section>`;const dn=done(),nd=nextDay(),r=released();return `<section class="hmc"><div class="hch"><h2><a class="hcl" href="#/challenge">Ghareeb Amma Challenge<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></a></h2><small>${dn.length?`${nc(CH.length-dn.length,ND)} left`:nc(CH.length,ND)}</small></div><div class="g box" data-gl="30"><a class="hco" href="#/challenge" tabindex="-1" aria-hidden="true"></a><div class="rng">${dayRing(dn,nd,r)}<div>${dayNext(dn,nd,r)}</div></div>${r?`<a class="btn" href="#/day/${nd}">${dn.length?'Continue day '+nd:'Start the challenge'}</a>`:''}</div></section>`}
+function chBox(){if(!CH.length)return'';if(allDone())return `<section class="hmc">${cmplCard()}</section>`;const dn=done(),nd=nextDay(),r=released();return `<section class="hmc"><div class="hch"><h2><a class="hcl" href="#/challenge">Ghareeb Amma Challenge<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></a></h2><small>${dn.length?`${nc(CH.length-dn.length,ND)} left`:nc(CH.length,ND)}</small></div><div class="g box" data-gl="30"><a class="hco" href="#/challenge" tabindex="-1" aria-hidden="true"></a><div class="rng">${dayRing(dn,nd,r)}<div>${dayNext(dn,nd,r)}</div></div>${dayTiles(dn,nd,r)}${r?`<a class="btn" href="#/day/${nd}">${dn.length?'Continue day '+nd:'Start the challenge'}</a>`:''}</div></section>`}
 function route(){const h=location.hash.replace(/^#\/?/,'').split('/');return[h[0]||'home',decodeURIComponent(h[1]||''),h[2]||'']}
 // The home search. Its panel holds hints while the box is empty and results after that; `searching` on <body> says that
 // the panel is open. It closes on Escape, on a press or focus outside, and on every render.
@@ -1052,11 +1065,17 @@ function sheet(){const p=document.querySelector('#sh .p');
  `<div class="tgs">${tgRow('s',set.snd,'Sound')}${tgRow('c',set.cm,'Reduce motion')}</div><button class="rst" data-a="reset">Restore default settings</button>`;
  liquidDrag(p.querySelector('.segi'),{item:'button',pill:'.si',index:'--k',mouse:true})}
 // The open sheet follows the settings in place, so every control moves from where it was.
+// The one motion of every sliding pill (tabs, appearance), for a tap and for the end of a drag: from where it is, 12 px past
+// its place while it swells over the track's edge, then back to its place. The same for every option and distance.
+function pillMove(pill,from){pill.getAnimations().forEach(a=>a.id==='pill'&&a.cancel());if(!pill.animate||document.body.classList.contains('cm')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const to=pill.getBoundingClientRect(),d=(from.left+from.right-to.left-to.right)/2;if(!from.width||!to.width)return;
+const at=(x,sx,sy)=>({transform:`translateX(${x.toFixed(1)}px) scale(${sx},${sy})`});
+pill.animate([{...at(d,from.width/to.width,1),easing:'cubic-bezier(.3,.6,.35,1)'},{...at(Math.abs(d)<1?0:d>0?-12:12,1,1.24),offset:.55,easing:'cubic-bezier(.45,0,.3,1)'},at(0,1,1)],{duration:520,composite:'add',id:'pill'})}
 function sheetSync(){const p=document.querySelector('#sh .p'),seg=p.querySelector('.segi');if(!seg)return;
  [['m',set.mode],['p',set.pal]].forEach(([a,v])=>p.querySelectorAll(`[data-${a}]`).forEach(b=>{const on=b.dataset[a]===v;b.classList.toggle('mo',a==='m'&&on&&!b.classList.contains('on'));b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}));
  [['s',set.snd],['c',set.cm]].forEach(([a,on])=>{const b=p.querySelector(`[data-${a}]`);b.classList.toggle('on',!!on);b.setAttribute('aria-checked',!!on)});
- const k=[...seg.querySelectorAll('button')].findIndex(b=>b.dataset.m===set.mode);
- if(+seg.style.getPropertyValue('--k')!==k){seg.classList.remove('go');void seg.offsetWidth;seg.classList.add('go');seg.style.setProperty('--k',k)}
+ const k=[...seg.querySelectorAll('button')].findIndex(b=>b.dataset.m===set.mode),si=seg.querySelector('.si');
+ if(+seg.style.getPropertyValue('--k')!==k){const from=si.getBoundingClientRect();seg.style.setProperty('--k',k);pillMove(si,from)}
  $('gs').value=set.gl;gsShow()}
 // a toast with an undo action (about 5 seconds)
 function toastUndo(m,undo){document.querySelectorAll('.toast.tu').forEach(t=>t.remove());const t=document.createElement('div');t.className='g toast tu';t.setAttribute('role','status');t.innerHTML=esc(m)+' <button class="tub" type="button">Undo</button>';document.body.appendChild(t);const tm=setTimeout(()=>t.remove(),5000);t.querySelector('.tub').addEventListener('click',()=>{clearTimeout(tm);t.remove();undo()})}
@@ -1079,6 +1098,8 @@ document.addEventListener('touchstart',e=>{if(e.target&&e.target.id==='gs')gsHol
 document.addEventListener('input',e=>{const g=e.target;if(!g||g.id!=='gs')return;set.gl=+g.value;gsShow();if(!gsRaf)gsRaf=requestAnimationFrame(()=>{gsRaf=0;if(gsDrag)glassTo(document.documentElement.style,set.gl,isDark());else glassVars(set.gl,isDark())})});
 document.addEventListener('change',e=>{const g=e.target;if(!g||g.id!=='gs')return;if(gsDrag){gsEnd();return}set.gl=+g.value;set.gv=3;LS.set(set);if(!gsRaf)glassVars(set.gl,isDark())});
 // radio groups in the settings sheet: arrow keys (mirrored for right-to-left), Home and End move the selection
+addEventListener('pointerdown',()=>document.documentElement.classList.add('ptr'),true);
+addEventListener('keydown',e=>{if(/^(Tab|Arrow|Home|End|Page|Enter| $)/.test(e.key))document.documentElement.classList.remove('ptr')},true);
 document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('#sh [role="radio"]');if(!r||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();const g=[...r.parentElement.querySelectorAll('[role="radio"]')],i=g.indexOf(r),rtl=getComputedStyle(r).direction==='rtl',k=e.key;let n=k==='Home'?0:k==='End'?g.length-1:(i+((k==='ArrowDown'||k===(rtl?'ArrowLeft':'ArrowRight'))?1:-1)+g.length)%g.length;if(n===i)return;g[n].focus();g[n].click()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('sh').classList.contains('open')){closeSh();return}const q=$('q');if(q&&document.body.classList.contains('searching')){q.value='';q.focus();closeSearch();return;}}});
 // S2: the settings and save sheets are modal: focus moves into the panel on open, Tab stays inside, and closing returns focus to the opener.
@@ -1341,14 +1362,14 @@ const TABS=WordView.TABS;
 const seenD=()=>{try{return +localStorage.getItem('gq-seen')||0}catch(e){return 0}};
 // The tabs are built once; every later render only moves the active state, so the active tab's icon motion (nvm)
 // and the indicator slide play only when the active tab actually changes (not when the tabs are first built).
-function navBuild(i){const nv=$('nv');nv.style.setProperty('--i',Math.max(0,i));const cn='g'+(nv.classList.contains('hide')?' hide':'')+(nv.classList.contains('drag')?' drag':'')+(i<0?' none':'');if(nv.className!==cn)nv.className=cn;let ts=nv.querySelectorAll('.t'),built=false;if(ts.length!==TABS.length){built=true;nv.innerHTML=WordView.tabs('#/');ts=nv.querySelectorAll('.t');['animationend','animationcancel'].forEach(k=>nv.addEventListener(k,e=>{const t=e.target.closest&&e.target.closest('.t');if(t)t.classList.remove('nvm')}));if(navRO)[nv,...ts].forEach(x=>navRO.observe(x))}
+function navBuild(i){const nv=$('nv'),ind=nv.querySelector('.ind'),was=ind&&i>=0&&!nv.dataset.ix&&!nv.classList.contains('none')&&nv.style.getPropertyValue('--i')!==String(i)&&ind.getBoundingClientRect();nv.style.setProperty('--i',Math.max(0,i));if(was&&!nv.hasAttribute('data-ix'))pillMove(ind,was);const cn='g'+(nv.classList.contains('hide')?' hide':'')+(nv.classList.contains('drag')?' drag':'')+(i<0?' none':'');if(nv.className!==cn)nv.className=cn;let ts=nv.querySelectorAll('.t'),built=false;if(ts.length!==TABS.length){built=true;nv.innerHTML=WordView.tabs('#/');ts=nv.querySelectorAll('.t');['animationend','animationcancel'].forEach(k=>nv.addEventListener(k,e=>{const t=e.target.closest&&e.target.closest('.t');if(t)t.classList.remove('nvm')}));if(navRO)[nv,...ts].forEach(x=>navRO.observe(x))}
 ts.forEach((a,k)=>{const on=k===i;if(a.classList.contains('on')!==on){a.classList.toggle('on',on);a.classList.toggle('nvm',on&&!built&&!document.body.classList.contains('cm')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');const dot=!!(k===2&&CH.length&&released()>seenD()&&i!==2),b=a.querySelector('.dt');if(dot&&!b)a.insertAdjacentHTML('beforeend','<b class="dt"></b>');else if(!dot&&b)b.remove()});navPlace(true)}
 // Desktop: the tabs differ in width, so the indicator takes the active tab's measured place. It glides there when the
 // tab changes, and jumps when it first appears or the layout changes (resize, late fonts).
 let navAt='';
 function navPlace(glide){const nv=$('nv'),ind=nv.querySelector('.ind'),t=nv.querySelector('.t.on');if(!ind||!matchMedia('(min-width:1024px)').matches)return;if(!t){navAt='';return}
-const at=t.offsetLeft+' '+t.offsetWidth;if(at===navAt)return;const jump=!glide||!navAt;navAt=at;if(jump)ind.style.transition='none';
-nv.dataset.ix='';nv.style.setProperty('--ix',t.offsetLeft+'px');nv.style.setProperty('--iw',t.offsetWidth+'px');if(jump){void ind.offsetWidth;ind.style.transition=''}}
+const at=t.offsetLeft+' '+t.offsetWidth;if(at===navAt)return;const jump=!glide||!navAt;navAt=at;const from=ind.getBoundingClientRect();
+nv.dataset.ix='';nv.style.setProperty('--ix',t.offsetLeft+'px');nv.style.setProperty('--iw',t.offsetWidth+'px');if(!jump)pillMove(ind,from)}
 const navRO=window.ResizeObserver&&new ResizeObserver(()=>navPlace(false));
 const _view2=view;view=function(r){const p=r[0];if(['about','privacy','terms','rights'].includes(p))return legal(p)+foot();if(p==='fail')return failView()+foot();if(!['home','surahs','surah','word','challenge','day','quiz'].includes(p))return nf404()+foot();let h=_view2(r);if(h.includes('Page not found.'))return nf404()+foot();if(p==='home')h=h.slice(0,-6)+strip()+'</div>';if(p==='word'){const w=byId(r[1]);if(w)h+=`<a class="m rpt" href="mailto:${MAIL}?subject=${encodeURIComponent('Error report: '+w.word)}">Report an error in this word</a>`;if(w&&w.reel)h=h.replace('<div class="acts">','<a class="btn o" href="'+esc(w.reel)+'" target="_blank" rel="noopener">Watch a short video about this word</a><div class="acts">')}return h+foot()};
 // M3: every route sets the tab title; word and surah titles match their static pages exactly.
@@ -1385,14 +1406,15 @@ const b=h[n-1];if(n<2)return b[1];const a=h[n-2],s=b[0]>a[0]?(b[1]-a[1])/(b[0]-a
 if(e<=ND)return b[1]+s*e;const u=Math.min(1,ND?(e-ND)/ND:1);return b[1]+s*ND*(1-u*u*(3-2*u))};
 const frame=t=>{if(!D||!D.active)return;const dt=Math.max(1,t-D.lt);D.lt=t;const p=posAt(D.h,t-ND-D.c),x=p==null?D.x:p,k=Math.min(4,Math.max(.25,dt/(1000/60))),a=1-Math.pow(.6,k);
 D.v=D.v*(1-a)+(x-D.px)/dt*a;D.px=x;
-const cx=Math.min(D.max,Math.max(D.min,x));let sx=1,sy=1;
+let sx=1,sy=1;
 if(!D.still){const tg=1+Math.min(.25,Math.abs(D.v)*.3);D.sv=D.sv*Math.pow(.72,k)+(tg-D.sx)*.28*k;D.sx+=D.sv*k;sx=Math.min(1.25,D.sx);sy=1-Math.max(0,sx-1)*.32}
+const cx=Math.min(D.max,Math.max(D.min,x));
 D.ind.style.transform='translateX('+(cx-D.w/2-D.rest).toFixed(1)+'px) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')';D.raf=requestAnimationFrame(frame)};
 const preview=k=>{if(k===D.k)return;D.ts.forEach((t,i)=>t.classList.toggle('pv',i===k));if(D.k>=0)buzz();D.k=k};
 const end=open=>{const d=D;D=null;cancelAnimationFrame(d.raf);endT=performance.now();
-const r=d.nr,inside=open&&d.x>r.left-32&&d.x<r.right+32&&d.y>r.top-32&&d.y<r.bottom+32,t=d.ts[d.k];
+const from=d.ind.getBoundingClientRect(),r=d.nr,inside=open&&d.x>r.left-32&&d.x<r.right+32&&d.y>r.top-32&&d.y<r.bottom+32,t=d.ts[d.k];
 if(inside&&t&&d.ind.isConnected)nv.style.setProperty(o.index,d.k);
-nv.classList.remove('drag');d.ts.forEach(x=>x.classList.remove('pv'));d.ind.style.transform='';
+nv.classList.remove('drag');d.ts.forEach(x=>x.classList.remove('pv'));d.ind.style.transform='';pillMove(d.ind,from);
 if(inside&&t&&t.isConnected){syn=true;try{t.click()}finally{syn=false}}};
 nv.addEventListener('pointerdown',e=>{if(!(e.pointerType==='touch'||o.mouse&&e.button===0)||!e.isPrimary||D)return;const ind=nv.querySelector(o.pill),ts=[...nv.querySelectorAll(o.item)];if(!ind||ts.length<2)return;
 const nr=nv.getBoundingClientRect(),tr=ts.map(t=>t.getBoundingClientRect()),w=ind.offsetWidth;
