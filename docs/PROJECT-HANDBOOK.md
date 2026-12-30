@@ -226,6 +226,31 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   10.11). A missing translation never stops a Publish.
 - A text changed in `public/index.html` must be changed in `APP` too (`test/english.test.js` fails otherwise).
 
+### 3.1b Interface rules (permanent; they hold for every change to the site)
+
+New work uses the shared tokens and rules below, never its own numbers. `test/nested-boxes.test.js` checks rule 1.
+
+1. **A box inside a card** (a lit row in the search, the surah list or a surah's words). Tokens in `public/index.html`:
+   `--nr` 36px, `--ng` 10px, `--np` 20px.
+   - The gap between the box and the card's edge is the same on all four sides: `--ng`. It stays between 8 and 12 px:
+     less reads as a double border (the card's rim takes 1.5 px of it), more as a separate element.
+   - The corners are parallel: inner radius = card radius - gap (`calc(var(--nr) - var(--ng))`), never the same number.
+   - The content sits twice the gap from the box's edge (`--np`), the same at the start and at the end.
+   - One border only: the card has the rim, the box is a quiet tint with no border and no shadow.
+   - A pill that slides in its own track (tabs, appearance) keeps 5 px, with the same radius formula.
+2. **Hover.** Raised things (cards, glass buttons) lift; flat things (tabs, rows, options, footer links) take a 14% accent
+   tint; pills that are tinted already go from 14% to 26%. Things that look alike react alike. Every hover is inside
+   `@media(hover:hover)`, and nothing is reachable by hover only.
+3. **Sliding pills** move with `pillMove()` only: 12 px past the place, a swell over the track, then back. The same for
+   every option and every distance.
+4. **Focus.** A key press shows the 2 px accent ring; a mouse or touch press does not (`data-ptr` on `<html>`).
+5. **Touch.** A target is at least 44 px each way, with 8 px between neighbouring buttons.
+6. **Nothing jumps.** A mark, icon or number that appears later has its place kept from the start.
+7. **Text.** One size for equal items, a line is never cut, contrast is WCAG AA (4.5:1, large text 3:1) in all five
+   palettes, day and night.
+8. **Motion** respects "calm motion" (`.cm`) and `prefers-reduced-motion`.
+9. **Before a change is shown:** look at it at 360, 390, 834, 1280 and 1440 px, day and night, Arabic and English.
+
 ### 3.2 Service worker (`public/sw.js`)
 
 - Cache name: **`ghareeb-pwa-v60`**. On install it precaches `/`, `/index.html`, `/favicon.svg`, the header logos and the icons, `/css/app.css`,

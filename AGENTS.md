@@ -52,6 +52,9 @@ the handbook describe what is deployed now.
 
 13. English version (`/en/`): ayat and headwords stay in Arabic. Its texts are in `shared/english.js`; an English meaning
     goes live only after the owner approves it (handbook 3.1a and 10.11).
+14. Interface, permanent rules: every visual change follows handbook 3.1b. In short: a box inside a card has the same gap on
+    every side and its radius is the card's radius minus the gap (tokens `--nr`, `--ng`, `--np`); things that look alike
+    move and react alike; touch targets are at least 44 px; nothing jumps; contrast is WCAG AA.
 
 ## Challenge video links command
 
