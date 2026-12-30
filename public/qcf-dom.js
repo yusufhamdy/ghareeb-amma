@@ -170,10 +170,10 @@
     if (inG) { hit = true; }
     Array.prototype.forEach.call(frag.querySelectorAll(".qcf-t"), function (n) { hit = true; n.parentNode.removeChild(n); });
     Array.prototype.forEach.call(frag.querySelectorAll(".w[data-t]"), function (n) { hit = true; n.parentNode.replaceChild(document.createTextNode(n.getAttribute("data-t")), n); });
-    if (inG && !frag.querySelector(".w")) {
-      // the selection is inside one glyph word: cloneContents gives only its text node
+    if (inG && !frag.querySelector(".w[data-t]")) {
+      // the selection is inside one word: cloneContents gives only its glyphs (a headword's glyphs are .w too, with no data-t)
       var w = anc.nodeType === 1 ? anc : anc.parentElement;
-      w = w && w.closest ? w.closest(".w") : null;
+      w = w && w.closest ? w.closest(".w[data-t]") : null;
       if (w) frag.textContent = w.getAttribute("data-t") || "";
     }
     if (!hit) return;

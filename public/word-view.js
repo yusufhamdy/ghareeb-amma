@@ -117,6 +117,8 @@
     "abasa-31": { f: "an-naziat-31" },
     "al-mutaffifin-3-2": { f: "al-mutaffifin-1" }
   };
+  // raise it (and CLIP_CACHE in sw.js) when a published drawing changes: browsers keep the files for a week
+  var CLIP_SET = "?v=2";
   // words that are never drawn (the religious rule in the handbook): their page points to the video instead
   var VIDEO_ONLY = ["al-ikhlas-2", "al-humazah-4", "al-qariah-9", "al-layl-14", "al-layl-11", "al-mutaffifin-7", "al-mutaffifin-19",
     "al-mutaffifin-27", "al-ghashiyah-15", "al-ghashiyah-16", "al-alaq-18", "ad-duha-3", "at-takwir-24", "al-inshiqaq-11", "al-inshiqaq-14"];
@@ -252,7 +254,7 @@
     var card = '<div class="g mcard">' + meaningText(o) + "</div>";
     if (!c) return card;
     var src = "/clips/" + (c.f || o.slug);
-    return card + '<div class="sc' + (c.dark ? " sdk" : "") + '" data-clip="' + src + '.mp4"><div class="scn"><img src="' + src + '.webp" alt="" width="720" height="814" decoding="async"></div><button type="button" class="rp" aria-label="' + T.REPLAY + '">' + ICON.replay + "</button></div>";
+    return card + '<div class="sc' + (c.dark ? " sdk" : "") + '" data-clip="' + src + '.mp4' + CLIP_SET + '"><div class="scn"><img src="' + src + '.webp' + CLIP_SET + '" alt="" width="720" height="814" decoding="async"></div><button type="button" class="rp" aria-label="' + T.REPLAY + '">' + ICON.replay + "</button></div>";
   }
 
   // does the word's page show more than the meaning: a drawing or a video

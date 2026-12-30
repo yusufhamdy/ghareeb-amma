@@ -409,7 +409,7 @@ body:has(.sc) nav.g{backdrop-filter:blur(var(--bl)) saturate(var(--sat,160%))!im
 .chip{display:inline-flex;align-items:center;justify-content:center;min-height:72px;padding:12px 24px;border-radius:26px;font-size:32px;line-height:1.5;background:linear-gradient(145deg,var(--gb),color-mix(in srgb,var(--gb) 40%,transparent) 50%,var(--gb));box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 calc(6px + 6px*var(--lift,0)) calc(12px + 6px*var(--lift,0)) -10px var(--sh)}
 .chip .qh{display:block;margin:calc(var(--a1,var(--a,0))*-1em) 0 calc(var(--z1,var(--z,0))*-1em)}.chip .qh.q2{font-size:1em}.chip .qh.q2>.qcf-g>.w{white-space:nowrap}
 @media(max-width:600px){.chip{min-height:64px;padding:10px 20px;border-radius:24px;font-size:28px}}
-.rpt{text-align:center;padding:10px}
+.btn.rpt{align-self:center;height:46px;padding:0 20px;font-size:14.5px;font-weight:500}
 nav.g[style*="--i:-1"] .ind{display:none}
 .sub{line-height:1.7}.nar,.chp{display:flex;flex-direction:column;gap:20px}
 .rst2{align-self:center;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mu);font-size:14.5px;font-weight:500;cursor:pointer}

@@ -151,7 +151,8 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   an attached waw to mask, the composed ones, and the empty space above and below each word's letters (`ink`; `line`: the same on one line; a long headword breaks into two lines only where one line would get too small, `--fmin` in index.html), so every
   word keeps the same distance to its ayah. A new word works without an entry.
 - **Drawings.** The drawing is its own card under the meaning (owner decision; it used to lie behind it), cropped from the
-  top to 10:9. `public/clips/<slug>.mp4` and `.webp` (silent H.264, 720 px wide, under 500 KB). `CLIPS` in
+  top to 10:9: the top fifth of a file is never seen, so the subject is framed whole and centred in the part below it,
+  from the first moment of the motion to the last. `public/clips/<slug>.mp4` and `.webp` (silent H.264, 720 px wide, under 500 KB). `CLIPS` in
   `word-view.js` lists the words that have one, `VIDEO_ONLY` the words that show the watch-the-video card instead.
   `public/scene.js` plays a clip once when it is on screen; the poster only with data saver, reduced motion or
   "stop motion".
@@ -270,7 +271,7 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
   scripts are of one version. Everything else is cache-first.
 - Recitations (`/audio/`) are not precached. The first play keeps the whole file in the separate cache
   `ghareeb-audio-v2`, which survives a version bump (raise its number when a published recitation is corrected), and byte ranges are cut from it, so a played ayah plays offline.
-  The drawings (`/clips/`) work the same way in `ghareeb-clips-v1`. The oldest files go when there are more than 400
+  The drawings (`/clips/`) work the same way in `ghareeb-clips-v2`; when a published drawing changes, raise that number and `CLIP_SET` in `word-view.js`. The oldest files go when there are more than 400
   recitations or 120 drawing files.
 - `test/public-isolation.test.js` pins the cache name and checks the worker precaches no
   Firebase file. Bump the version on any release that changes cached files (runbook 10.6).
