@@ -1,8 +1,9 @@
 /*
  * scene.js - the drawing under a word's meaning (.sc, word-view.js). When it comes into view the drawing slides
- * out from under the meaning card, plays once and rests on its poster frame; the small button on it replays it. The
- * poster comes with the page, the video only when it is about to be seen. With data saver, reduced motion or the
- * site's own "stop motion" setting only the poster shows. ASCII-ONLY.
+ * out from under the meaning card, plays once and rests on its last moment; the small button on it replays it. The
+ * page brings the picture of its first moment, which stays until the video plays, so the end never shows first. The
+ * picture of the end (data-end) takes its place when nothing will move: data saver, reduced motion, the site's own
+ * "stop motion" setting, or a video that can't play. ASCII-ONLY.
  */
 (function () {
   "use strict";
@@ -12,6 +13,12 @@
     var c = navigator.connection;
     return (c && c.saveData) || document.documentElement.classList.contains("cm") || document.body.classList.contains("cm") ||
       matchMedia("(prefers-reduced-motion:reduce)").matches;
+  }
+
+  // the drawing without its motion: the picture of its end
+  function rest(sc) {
+    sc.classList.remove("on");
+    sc.querySelector("img").src = sc.getAttribute("data-end");
   }
 
   function play(sc) {
@@ -27,12 +34,12 @@
       v.preload = "auto";
       v.src = sc.getAttribute("data-clip");
       v.addEventListener("playing", function () { sc.classList.add("on"); });
-      v.addEventListener("ended", function () { sc.classList.remove("on"); });
+      v.addEventListener("error", function () { rest(sc); });
       sc.querySelector(".scn").appendChild(v);
     }
     v.currentTime = 0;
     var p = v.play();
-    if (p && p.catch) p.catch(function () { sc.classList.remove("on"); });
+    if (p && p.catch) p.catch(function () { rest(sc); });
   }
 
   // the video waits for the page and its Quran glyphs, so it never slows them down
@@ -71,7 +78,7 @@
   function add(sc) {
     if (sc.__scene) return;
     sc.__scene = true;
-    if (still() || !seen) { sc.classList.add("still"); return; }
+    if (still() || !seen) { sc.classList.add("still"); rest(sc); return; }
     sc.classList.add("wait");
     seen.observe(sc);
   }

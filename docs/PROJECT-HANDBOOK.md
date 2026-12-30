@@ -154,8 +154,9 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   top to 10:9: the top fifth of a file is never seen, so the subject is framed whole and centred in the part below it,
   from the first moment of the motion to the last. `public/clips/<slug>.mp4` and `.webp` (silent H.264, 720 px wide, under 500 KB). `CLIPS` in
   `word-view.js` lists the words that have one, `VIDEO_ONLY` the words that show the watch-the-video card instead.
-  `public/scene.js` plays a clip once when it is on screen; the poster only with data saver, reduced motion or
-  "stop motion".
+  `public/scene.js` plays a clip once when it is on screen and leaves it on its last moment. `<slug>-start.webp` (the
+  first frame of the video) shows until the video plays; `<slug>.webp` (the end) only with data saver, reduced motion,
+  "stop motion" or a video that can't play.
 - **Recitations.** `public/audio/<reciter>/<surah><ayah>.mp3` (three digits each, mono). `public/player.js` holds the
   list of reciters, the picker and the small player; the choice is kept on the device (`gq-rec`).
   When a reciter joins an ayah to the one before or after it, its file holds the whole passage from pause to pause, and

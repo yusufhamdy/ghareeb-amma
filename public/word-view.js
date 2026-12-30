@@ -254,7 +254,7 @@
     var card = '<div class="g mcard">' + meaningText(o) + "</div>";
     if (!c) return card;
     var src = "/clips/" + (c.f || o.slug);
-    return card + '<div class="sc' + (c.dark ? " sdk" : "") + '" data-clip="' + src + '.mp4' + CLIP_SET + '"><div class="scn"><img src="' + src + '.webp' + CLIP_SET + '" alt="" width="720" height="814" decoding="async"></div><button type="button" class="rp" aria-label="' + T.REPLAY + '">' + ICON.replay + "</button></div>";
+    return card + '<div class="sc' + (c.dark ? " sdk" : "") + '" data-clip="' + src + '.mp4' + CLIP_SET + '" data-end="' + src + '.webp' + CLIP_SET + '"><div class="scn"><img src="' + src + '-start.webp' + CLIP_SET + '" alt="" width="720" height="814" decoding="async"></div><button type="button" class="rp" aria-label="' + T.REPLAY + '">' + ICON.replay + "</button></div>";
   }
 
   // does the word's page show more than the meaning: a drawing or a video
