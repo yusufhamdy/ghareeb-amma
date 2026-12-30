@@ -104,6 +104,7 @@ const A = {
   PREV_SURAH: "\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629", // "previous surah"
   NEXT_WORD: "\u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u062a\u0627\u0644\u064a\u0629", // "next word"
   NEXT_SURAH: "\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u062a\u0627\u0644\u064a\u0629", // "next surah"
+  SURAH_OF: "\u0633\u0648\u0631\u0629 ", // "surah " (a pill's second line)
   FROM_SURAH: "\u060c \u0645\u0646 \u0633\u0648\u0631\u0629 ", // ", from surah " (accessible name of a cross-surah prev/next)
   COMMA: "\u060c ", // ", " (accessible name of the surah-page prev/next)
   ALL_SURAS: "\u0643\u0644 \u0627\u0644\u0633\u0648\u0631", // "all surahs"
@@ -440,14 +441,12 @@ const EXT =
 const BOOK =
   '<svg class="im i-bk" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="w" d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/><path class="pt bl" d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path class="pt br" d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>';
 
-// The small book in a pill's second line stays still (only the pill's chevron moves).
-const BOOK_P = BOOK.replace(' class="im i-bk"', "").replace(/<path class="pt[^>]*>/g, "").replace(' class="w"', "");
 
 // The prev/next pill shared by the word and surah pages (same markup as the
 // app's pnBtn): o = { label, href, surah, aria }; no href -> disabled. The
-// surah line (open book + name) shows whenever o.surah is set.
+// second line (the surah's name) shows whenever o.surah is set.
 function navBtn(o, dir) {
-  const ps = o.surah ? '<span class="ps" aria-hidden="true">' + BOOK_P + esc(o.surah) + "</span>" : "";
+  const ps = o.surah ? '<span class="ps" aria-hidden="true">' + esc(o.surah) + "</span>" : "";
   const lb = o.label.replace(/^(\S+) /, '<span class="pl">$1 </span>'); // first word hidden visually at <=340px
   const inner = dir === "pv" ? CHEV_R + " " + lb + ps : lb + " " + CHEV_L + ps;
   const al = o.aria ? ' aria-label="' + esc(o.aria) + '"' : "";
@@ -620,7 +619,7 @@ export function renderWordPage(r, L = AR) {
   if (v && v.id && v.at) ld.push(videoLd(r, v, L));
   const ayah = renderAyah(r.no, r.ayah);
   const link = (w, label) =>
-    w ? { label, href: L.base + "/word/" + w.slug + ".html", surah: w.surah, aria: w.surah ? label + L.FROM_SURAH + w.surah : "" } : { label, href: null };
+    w ? { label, href: L.base + "/word/" + w.slug + ".html", surah: w.surah && L.SURAH_OF + w.surah, aria: w.surah ? label + L.FROM_SURAH + w.surah : "" } : { label, href: null };
   const pv = link(r.wordPrev, L.PREV_WORD);
   const nx = link(r.wordNext, L.NEXT_WORD);
   const word = L.view.word({

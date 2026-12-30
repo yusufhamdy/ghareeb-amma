@@ -136,7 +136,7 @@ test("F1: every surah links to its neighbours and the boundaries are disabled", 
   } finally { await env.close(); }
 });
 
-test("F1: the arrows are a row of two 58px pills below the list (sharing the row at 400px, 250px each at 1440px)", { timeout: 180000 }, async (t) => {
+test("F1: the arrows are a row of two 66px pills below the list (sharing the row at 400px, 250px each at 1440px)", { timeout: 180000 }, async (t) => {
   const env = await setup(t);
   if (!env) return;
   try {
@@ -159,7 +159,7 @@ test("F1: the arrows are a row of two 58px pills below the list (sharing the row
     assert.ok(g.pv.top >= g.list.bottom - 1, "at 400px the previous control sits below the words list");
     assert.ok(g.nx.top >= g.list.bottom - 1, "at 400px the next control sits below the words list");
     assert.ok(Math.abs(g.pv.width - g.nx.width) <= 1 && Math.abs(g.pv.top - g.nx.top) <= 1, "at 400px the two pills share one row equally");
-    assert.ok(Math.abs(g.pv.height - 58) <= 1 && Math.abs(g.nx.height - 58) <= 1, "at 400px both pills are 58px tall");
+    assert.ok(Math.abs(g.pv.height - 66) <= 1 && Math.abs(g.nx.height - 66) <= 1, "at 400px both pills are 66px tall");
     assert.ok(g.pv.height >= 44 && g.nx.height >= 44, "at 400px both controls keep a 44px target");
     assert.ok(g.pv.left >= g.nx.right - 1, "in RTL the previous control is the inline-start (right) one");
     await mob.close();
@@ -176,9 +176,9 @@ test("F1: the arrows are a row of two 58px pills below the list (sharing the row
     assert.ok(sg.pv.left >= sg.nx.right - 1, "at 1440px the previous control is the inline-start (right) one");
     assert.ok(Math.abs((sg.pv.right + sg.nx.left) / 2 - (sg.list.left + sg.list.right) / 2) <= 1, "at 1440px the pill row is centered under the list");
     assert.ok(Math.abs(sg.pv.width - 230) <= 1, "surah previous pill width is 230 (" + sg.pv.width + ")");
-    assert.ok(Math.abs(sg.pv.height - 58) <= 1, "surah previous pill height is 58");
+    assert.ok(Math.abs(sg.pv.height - 66) <= 1, "surah previous pill height is 66");
     assert.ok(Math.abs(sg.nx.width - 230) <= 1, "surah next pill width is 230");
-    assert.ok(Math.abs(sg.nx.height - 58) <= 1, "surah next pill height is 58");
+    assert.ok(Math.abs(sg.nx.height - 66) <= 1, "surah next pill height is 66");
     await desk.close();
   } finally { await env.close(); }
 });

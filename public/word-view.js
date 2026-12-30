@@ -170,16 +170,17 @@
 
   function link(l, cls, text) {
     return '<a class="' + cls + '" href="' + esc(l.url) + '" target="_blank" rel="noopener"' + (text ? "" : ' aria-label="' + T.WATCH + ": " + T[l.k] + '"') + ">" +
-      ICON[l.k] + (text ? "<span>" + T[l.k] + "</span>" : "") + "</a>";
+      ICON[l.k] + "<span>" + T[l.k] + "</span></a>";
   }
+  // the link a play button opens: YouTube when there is one
+  function mainLink(links) { return links.filter(function (l) { return l.k === "yt"; })[0] || links[0]; }
   function videoRow(links) {
     if (!links.length) return "";
-    return '<div class="g vrow"><b>' + T.WATCH + "</b><span>" + links.map(function (l) { return link(l, "vri"); }).join("") + "</span></div>";
+    return '<div class="g vrow"><b><a class="vgo" href="' + esc(mainLink(links).url) + '" target="_blank" rel="noopener">' + T.WATCH + "</a></b><span>" + links.map(function (l) { return link(l, "vri"); }).join("") + "</span></div>";
   }
   function videoCard(links) {
     if (!links.length) return "";
-    var first = links.filter(function (l) { return l.k === "yt"; })[0] || links[0];
-    return '<div class="g vbig"><a class="vplay" href="' + esc(first.url) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + ICON.play +
+    return '<div class="g vbig"><a class="vplay" href="' + esc(mainLink(links).url) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + ICON.play +
       "</a><b>" + T.WATCH_CARD + '</b><div class="vbs" data-n="' + links.length + '">' + links.map(function (l) { return link(l, "vb", true); }).join("") + "</div></div>";
   }
   function meaningText(o) {

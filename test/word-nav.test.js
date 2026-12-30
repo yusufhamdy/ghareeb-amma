@@ -199,7 +199,7 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
           assert.equal(d.pv.tag, "A");
           const pl = bySurah[prevSurah.num];
           assert.equal(d.pv.href, "#/word/" + pl[pl.length - 1].id, "boundary: prev = last word of the neighbouring surah");
-          assert.equal(d.pv.text, AR.prevWord + prevSurah.name);
+          assert.equal(d.pv.text, AR.prevWord + "\u0633\u0648\u0631\u0629 " + prevSurah.name);
           assert.ok(d.pv.chev.indexOf(CHEV_RIGHT) >= 0);
         } else {
           assert.equal(d.pv.tag, "SPAN", "no previous word -> disabled, never hidden");
@@ -219,7 +219,7 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
         } else if (nextSurah) {
           assert.equal(d.nx.tag, "A");
           assert.equal(d.nx.href, "#/word/" + bySurah[nextSurah.num][0].id, "boundary: next = first word of the neighbouring surah");
-          assert.equal(d.nx.text, AR.nextWord + " " + nextSurah.name);
+          assert.equal(d.nx.text, AR.nextWord + " \u0633\u0648\u0631\u0629 " + nextSurah.name);
           assert.ok(d.nx.chev.indexOf(CHEV_LEFT) >= 0);
         } else {
           assert.equal(d.nx.tag, "SPAN", "no next word -> disabled, never hidden");

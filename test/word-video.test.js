@@ -69,7 +69,7 @@ test("a word with a video: its day's links in order, no player, no third-party s
   const html = read("word/" + WITH_VIDEO + ".html");
   const c = block(html);
   assert.ok(c && c.startsWith('<div class="g vrow"'), "the row is there");
-  assert.ok(c.includes("<b>" + WATCH + "</b>"), "title");
+  assert.ok(c.includes('<b><a class="vgo" href="' + day.reelYt + '" target="_blank" rel="noopener">' + WATCH + "</a></b>"), "the title opens the YouTube video");
   assert.deepStrictEqual(hrefs(c), linksOf(day), "the day's links, Instagram, TikTok, YouTube");
   assert.strictEqual((c.match(new RegExp('aria-label="' + WATCH + ": ", "g")) || []).length, linksOf(day).length, "every icon link has a name");
   const { youtubeId } = await build();
