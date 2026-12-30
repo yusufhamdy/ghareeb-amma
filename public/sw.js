@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ghareeb-pwa-v66';
-const AUDIO_CACHE = 'ghareeb-audio-v1'; // the recitations a visitor has played; kept when CACHE_NAME changes
+const CACHE_NAME = 'ghareeb-pwa-v67';
+const AUDIO_CACHE = 'ghareeb-audio-v2'; // the recitations a visitor has played; kept when CACHE_NAME changes. Bump it when a published file is corrected
 const assetsToCache = [
     '/',
     '/index.html',
@@ -96,7 +96,7 @@ async function recitation(req) {
     const cache = await caches.open(AUDIO_CACHE), key = cacheKey(req);
     let res = await cache.match(key);
     if (!res) {
-        res = await fetch(key);
+        res = await fetch(key, { cache: 'no-cache' });
         if (!res.ok || !(res.headers.get('Content-Type') || '').startsWith('audio/')) return res;
         await cache.put(key, res.clone()).catch(() => {});
     }
