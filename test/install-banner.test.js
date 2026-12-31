@@ -211,7 +211,7 @@ test("browser: banner per kind, session show/hide, standalone, footer link", { t
       const s = await state(page);
       checkSteps(s, "ios26");
       assert.strictEqual(s.go, null);
-      assert.match(s.logo, /logo-(day|night)\.svg/, "the mark of the header logo");
+      assert.match(s.logo, /logo-(day|night-neo)\.svg/, "the mark of the header logo");
       checkClose(s);
       assert.deepStrictEqual(s.arrows, ["end"]);
       const a = s.arrowRects[0];
