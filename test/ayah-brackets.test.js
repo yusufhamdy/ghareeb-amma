@@ -67,8 +67,12 @@ test("no ornate parenthesis alone at a line end or start, in the page and on the
   let multi = 0;
   try {
     await Promise.all(WIDTHS.map(async (w) => {
-      const page = await br.newPage({ viewport: { width: w, height: 900 } });
-      await page.addInitScript(() => { try { localStorage.setItem("gq-ld", "1"); localStorage.setItem("gq-set", JSON.stringify({ cm: true, snd: false })); } catch (e) {} });
+      const newPage = async () => {
+        const p = await br.newPage({ viewport: { width: w, height: 900 } });
+        await p.addInitScript(() => { try { localStorage.setItem("gq-ld", "1"); localStorage.setItem("gq-set", JSON.stringify({ cm: true, snd: false })); } catch (e) {} });
+        return p;
+      };
+      let page = await newPage();
       await page.goto(base + "/#/", { waitUntil: "load" });
       await page.waitForFunction(() => typeof W !== "undefined" && W.length > 0, null, { timeout: 20000 });
       await page.evaluate(() => document.fonts.ready);
@@ -97,6 +101,9 @@ test("no ornate parenthesis alone at a line end or start, in the page and on the
         });
         for (const c of cards) badLines(c.lines).forEach(() => bad.push("card " + c.id + ": " + JSON.stringify(c.lines)));
       }
+      // a new tab for the static pages: the app's tab holds the page fonts of every word by now
+      await page.close();
+      page = await newPage();
       for (const [, slug] of words) {
         await page.goto(base + "/word/" + slug + ".html", { waitUntil: "load" });
         await page.waitForFunction(() => !document.querySelector(".ay:not([hidden]) .qcf:not(.on):not(.hafs)"), null, { timeout: 5000 }).catch(() => {});
