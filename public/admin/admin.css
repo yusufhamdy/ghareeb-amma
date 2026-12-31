@@ -14,6 +14,7 @@
 --pn:color-mix(in srgb,var(--b1) 46%,var(--bg));--pn2:color-mix(in srgb,var(--b2) 26%,var(--bg));
 --fld:rgba(255,255,255,.06);--fb:#7681a3;--dgt:#ffb3a3;--dg:#ff9a86;
 --hgb:#1d3a36;--hgt:#7fd6a8;--hab:#3f3322;--hat:#f0c27b;--hrb:#43262c;--hrt:#ff9a86}
+html:not(.dk)[data-pal=neo]{--logo:url(/logo-day-neo.svg)}html:not(.dk)[data-pal=gold]{--logo:url(/logo-day-gold.svg)}html:not(.dk)[data-pal=lav]{--logo:url(/logo-day-lav.svg)}html:not(.dk)[data-pal=sun]{--logo:url(/logo-day-sun.svg)}
 html.dk[data-pal=def]{--logo:url(/logo-night-green.svg)}html.dk[data-pal=gold]{--logo:url(/logo-night-gold.svg)}html.dk[data-pal=lav]{--logo:url(/logo-night-lav.svg)}html.dk[data-pal=sun]{--logo:url(/logo-night-sun.svg)}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}

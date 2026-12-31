@@ -404,7 +404,8 @@ html.gq-inst-on .toast{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 100px
 /* ===== The look: liquid glass, day and night ===== */
 :root{--g1:rgba(255,255,255,.14);--g2:rgba(255,255,255,.4);--gk:1;--gb:rgba(255,255,255,.5);--gbr:rgba(255,255,255,.85);--rim:#fff;--edge:rgba(30,70,55,.16);--sh:rgba(28,60,46,.3);--glow:inset 0 0 18px 1px rgba(255,255,255,.35);--hl:color-mix(in srgb,var(--ac) 14%,transparent);--hw:var(--ac);--k1:rgba(255,255,255,.95);--k2:rgba(255,255,255,.55);--kr:#fff;--top:8%;--logo:url(/logo-day.svg);--gut:20px}
 .dk{--g1:rgba(255,255,255,.025);--g2:rgba(255,255,255,.05);--gb:rgba(255,255,255,.1);--gbr:rgba(255,255,255,.16);--rim:rgba(255,255,255,.65);--edge:rgba(255,255,255,.07);--sh:rgba(0,0,0,.75);--glow:inset 0 0 20px rgba(255,255,255,.05);--hw:color-mix(in srgb,var(--ac) 36%,#fff);--k1:rgba(255,255,255,.26);--k2:rgba(255,255,255,.1);--kr:rgba(255,255,255,.55);--top:16%;--logo:url(/logo-night-neo.svg)}
-/* at night the logo's tile takes the palette's colour */
+/* the logo takes the palette's colour: its tile and the name by day, its tile at night */
+html:not(.dk)[data-pal=neo]{--logo:url(/logo-day-neo.svg)}html:not(.dk)[data-pal=gold]{--logo:url(/logo-day-gold.svg)}html:not(.dk)[data-pal=lav]{--logo:url(/logo-day-lav.svg)}html:not(.dk)[data-pal=sun]{--logo:url(/logo-day-sun.svg)}
 html.dk[data-pal=def]{--logo:url(/logo-night-green.svg)}html.dk[data-pal=gold]{--logo:url(/logo-night-gold.svg)}html.dk[data-pal=lav]{--logo:url(/logo-night-lav.svg)}html.dk[data-pal=sun]{--logo:url(/logo-night-sun.svg)}
 #bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 #bg i{position:absolute;filter:blur(58px)}
