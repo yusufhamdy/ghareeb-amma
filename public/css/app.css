@@ -212,14 +212,14 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 .btn,.opt,.row,.pnb,.dy,.chip,.so,.seg,.toast,.rc{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .cm #gear,.cm .pg>*:not(header),.cm .pgs>*:not(header),.cm nav.g,.cm nav.g .ind,.cm nav.g .t,.cm nav.g .t:active,.cm nav.g .t.on svg,.cm .lb i,.cm .btn,.cm .opt,.cm .pnb,.cm .chip,.cm a.g,.cm button.g,.cm .list.rs .row,.cm .list:not(.sl):not(.rs) .row,.cm .so,.cm .so:before,.cm .acts,.cm .strip,.cm .dcard,.cm .dcard .chev,.cm .ld,.cm .tg i:after,.cm .rou{animation:none;transition:none}
 .cm .dcard.open .chev,.cm nav.g .t:active{transform:none}
-.cm svg.i-cv{transform:none!important;transition:none!important}.cm :is(svg.im,svg.im *,svg.i-lk,svg.rv,svg.rv *,.pnb .ps svg,.dck path,.dlb>span){animation:none!important;transition:none!important}
+.cm :is(svg.i-cv,.dkn svg){transform:none!important;transition:none!important}.cm :is(svg.im,svg.im *,svg.i-lk,svg.rv,svg.rv *,.pnb .ps svg,.dck path,.dlb>span){animation:none!important;transition:none!important}
 .cm :is(a.g,button.g,.btn,.opt,.pnb,.chip,a.row):hover,.cm :is(a.g,button.g,.btn,.opt,.pnb,.chip):active,.cm a.row:hover{transform:none!important}.cm .so:before{transform:none!important}
 .cm .reelstrip{transition:opacity .3s}
 @media(prefers-reduced-motion:reduce){
 nav.g .t svg *{animation:none!important}
 #gear,.pg>*:not(header),.pgs>*:not(header),nav.g,nav.g .ind,nav.g .t,nav.g .t:active,nav.g .t.on svg,.lb i,.btn,.opt,.pnb,.chip,a.g,button.g,.list.rs .row,.list:not(.sl):not(.rs) .row,.so,.so:before,.acts,.strip,.dcard,.dcard .chev,.ld,.tg i:after,.rou{animation:none;transition:none}
 .dcard.open .chev,nav.g .t:active{transform:none}
-svg.i-cv{transform:none!important;transition:none!important}:is(svg.im,svg.im *,svg.i-lk,svg.rv,svg.rv *,.pnb .ps svg,.dck path,.dlb>span){animation:none!important;transition:none!important}
+:is(svg.i-cv,.dkn svg){transform:none!important;transition:none!important}:is(svg.im,svg.im *,svg.i-lk,svg.rv,svg.rv *,.pnb .ps svg,.dck path,.dlb>span){animation:none!important;transition:none!important}
 :is(a.g,button.g,.btn,.opt,.pnb,.chip,a.row):hover,:is(a.g,button.g,.btn,.opt,.pnb,.chip):active,a.row:hover{transform:none!important}.so:before{transform:none!important}
 .reelstrip{transition:opacity .3s}
 }
@@ -329,7 +329,10 @@ nav.g .t svg{width:23px;height:23px}
 .hm h1{--em:9.95;font-size:34px;font-size:calc(min(100cqi,640px)/var(--em));line-height:1.35}[dir=ltr] .hm h1{--em:10.6;line-height:1.2}.hmt{container-type:inline-size;display:flex;flex-direction:column;gap:20px}.hmt .sub{display:none}
 .hmd h2,.hch{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 4px 13px}.hch h2{margin:0}.hch small{font-size:14px;font-weight:500;color:var(--mu)}
 .dkc{display:inline-flex;gap:12px;align-items:center}
-.dkn{display:inline-flex;gap:6px;align-items:center;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;color:color-mix(in srgb,var(--ac) 88%,var(--tx));font-weight:600;font-size:14px;cursor:pointer}
+.dkn{height:46px;margin:-8px 0;padding:0 18px;font-size:14px;transition:--lift .25s ease-out,--lit .25s ease-out,transform .42s cubic-bezier(.3,1.45,.5,1)}.dkn svg{flex:none;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+@property --lit{syntax:"<number>";inherits:true;initial-value:0}
+.dkn:is(:active,:focus-visible){--lit:1}.dkn:is(:active,:focus-visible) svg{transform:rotate(-12deg) scale(1.15)}@media(hover:hover){.dkn:hover{--lit:1}.dkn:hover svg{transform:rotate(-12deg) scale(1.15)}}
+.btn.dkn{background-image:linear-gradient(color-mix(in srgb,var(--ac) calc(22%*var(--lit,0)),transparent) 0 0),linear-gradient(150deg,var(--g2),var(--g1) 45%,var(--g2))}
 .sm{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ac);cursor:pointer}.sm>span{position:absolute;inset:-4px}
 html,body{overflow-x:clip}
 @media(hover:hover){.cd{cursor:grab}.cd:active{cursor:grabbing}}
