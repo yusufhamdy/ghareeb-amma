@@ -9,12 +9,12 @@
 --hgb:#d9ebe1;--hgt:#1f6f4e;--hab:#f3e5cf;--hat:#8a5a10;--hrb:#f5dcd6;--hrt:#a8321f}
 :root.dk{color-scheme:dark;
 --gb:rgba(255,255,255,.1);--gbr:rgba(255,255,255,.16);--rim:rgba(255,255,255,.65);--edge:rgba(255,255,255,.07);--sh:rgba(0,0,0,.75);--glow:inset 0 0 20px rgba(255,255,255,.05);
---k1:rgba(255,255,255,.26);--k2:rgba(255,255,255,.1);--kr:rgba(255,255,255,.55);--top:16%;--hw:color-mix(in srgb,var(--ac) 36%,#fff);--logo:url(/logo-night.svg);--rof:rgba(255,255,255,.1);
+--k1:rgba(255,255,255,.26);--k2:rgba(255,255,255,.1);--kr:rgba(255,255,255,.55);--top:16%;--hw:color-mix(in srgb,var(--ac) 36%,#fff);--logo:url(/logo-night-neo.svg);--rof:rgba(255,255,255,.1);
 --pill:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1));--pills:inset 0 1px 1px rgba(255,255,255,.55);
 --pn:color-mix(in srgb,var(--b1) 46%,var(--bg));--pn2:color-mix(in srgb,var(--b2) 26%,var(--bg));
 --fld:rgba(255,255,255,.06);--fb:#7681a3;--dgt:#ffb3a3;--dg:#ff9a86;
 --hgb:#1d3a36;--hgt:#7fd6a8;--hab:#3f3322;--hat:#f0c27b;--hrb:#43262c;--hrt:#ff9a86}
-html.dk[data-pal=def]{--logo:url(/logo-night-green.svg)}
+html.dk[data-pal=def]{--logo:url(/logo-night-green.svg)}html.dk[data-pal=gold]{--logo:url(/logo-night-gold.svg)}html.dk[data-pal=lav]{--logo:url(/logo-night-lav.svg)}html.dk[data-pal=sun]{--logo:url(/logo-night-sun.svg)}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:16px;line-height:1.7}

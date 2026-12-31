@@ -143,6 +143,7 @@ test("a saved choice wins: dark + lav stays dark + lav; a saved auto still follo
       assert.deepStrictEqual([look(day), day.dk, day.bl], [DEF_LIGHT, false, "17px"], tag + ": a saved day with medium glass stays");
       const green = await load(br, base, where, { scheme, saved: { mode: "dark", pal: "def", sv: 2 } });
       assert.deepStrictEqual([look(green), green.logo], [GREEN_DARK, "logo-night-green.svg"], tag + ": the green palette is green at night, its logo too");
+      assert.strictEqual(st.logo, "logo-night-lav.svg", tag + ": the logo's tile follows the palette at night");
       const auto = await load(br, base, where, { scheme, saved: { mode: "auto", pal: "neo", sv: 2 } });
       assert.deepStrictEqual(look(auto), scheme === "dark" ? NEO_DARK : NEO_LIGHT, tag + ": a saved auto follows the device");
     }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ghareeb-pwa-v79';
+const CACHE_NAME = 'ghareeb-pwa-v80';
 const AUDIO_CACHE = 'ghareeb-audio-v2'; // the recitations a visitor has played; kept when CACHE_NAME changes. Bump it when a published file is corrected
 const CLIP_CACHE = 'ghareeb-clips-v2'; // the drawings a visitor has seen; bump it, and CLIP_SET in word-view.js, when a published drawing is corrected
 const FONT_CACHE = 'ghareeb-fonts-v1'; // the Mushaf page fonts, whose files never change
@@ -13,7 +13,10 @@ const assetsToCache = [
     '/icon-512.png',
     '/apple-touch-icon.png',
     '/logo-day.svg',
-    '/logo-night.svg',
+    '/logo-night-neo.svg',
+    '/logo-night-gold.svg',
+    '/logo-night-lav.svg',
+    '/logo-night-sun.svg',
     '/logo-night-green.svg',
     '/css/app.css',
     '/theme-boot.js',
