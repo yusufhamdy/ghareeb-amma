@@ -167,8 +167,6 @@ test("K4: leaving a route leaves no interval, oscillator or rAF loop alive", { t
     assert.strictEqual(await page.evaluate(() => window.__K4.iv.size), 0, "the deck's timer stops when the home is left");
     for (const [name, hash, sel] of [["day", "#/day/1", "#dw .dcard"], ["challenge", "#/challenge", "#app .card"]]) {
       await goHash(page, hash, sel);
-      // the tab's glass moves for under a second (lens.js) and must then stop by itself
-      await page.waitForFunction(() => !document.querySelector(".lens"), null, { timeout: 5000 });
       const a = await page.evaluate(() => window.__K4.raf);
       await page.waitForTimeout(300);
       const b = await page.evaluate(() => window.__K4.raf);

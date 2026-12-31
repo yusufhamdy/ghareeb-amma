@@ -37,9 +37,6 @@
     return c.toDataURL();
   }
 
-  // the lens of the tabs (lens.js) bends with the same map
-  window.gqRim = map;
-
   function filter(w, h, r, edge, scale, blur) {
     var key = [w, h, r, edge, scale, blur].join("_");
     if (made[key]) return made[key];

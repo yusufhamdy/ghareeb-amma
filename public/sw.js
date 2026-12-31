@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ghareeb-pwa-v85';
+const CACHE_NAME = 'ghareeb-pwa-v86';
 const AUDIO_CACHE = 'ghareeb-audio-v2'; // the recitations a visitor has played; kept when CACHE_NAME changes. Bump it when a published file is corrected
 const CLIP_CACHE = 'ghareeb-clips-v2'; // the drawings a visitor has seen; bump it, and CLIP_SET in word-view.js, when a published drawing is corrected
 const FONT_CACHE = 'ghareeb-fonts-v1'; // the Mushaf page fonts, whose files never change
@@ -35,7 +35,6 @@ const assetsToCache = [
     '/qcf-canvas.js',
     '/word-view.js',
     '/glass.js',
-    '/lens.js',
     '/player.js',
     '/scene.js',
     '/deck.js',

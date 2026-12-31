@@ -29,7 +29,7 @@
 <link rel="preload" href="/words.json" as="fetch" crossorigin><link rel="preload" href="/challenge.json" as="fetch" crossorigin><link rel="preload" href="/headwords.json" as="fetch" crossorigin>
 <script src="/qfont.js"></script>
 <script src="/qcf-canvas.js" defer></script>
-<script src="/glass.js" defer></script><script src="/lens.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script><script src="/deck.js" defer></script><script src="/cursor.js" defer></script>
+<script src="/glass.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script><script src="/deck.js" defer></script><script src="/cursor.js" defer></script>
 <style>
 /* the look before (or without) JavaScript is the first visit's: night, the turquoise palette, the clearest glass */
 :root{--bad:color-mix(in srgb,#E53935 50%,var(--tx));--bg:#0A0E1D;--tx:#ECEFFA;--mu:#A3ABC9;--ac:#9FB4FF;--b1:#24508A;--b2:#1B6670;--ln:rgba(255,255,255,.12);--btf:#0A0E1D;--bl:24px;--sat:180%}
@@ -139,13 +139,13 @@ h1[tabindex="-1"]:focus,#sh .p:focus{outline:none}
 .opt.bad{border-color:var(--bad);color:var(--bad)}
 .dy{position:relative;padding:0;font:inherit;font-weight:600;cursor:pointer}.dy.lk{color:var(--mu);cursor:not-allowed;box-shadow:none}.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:22px;font-size:14px;z-index:20;white-space:nowrap;display:flex;align-items:center;gap:8px}.lg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mu)}.lg .li{display:inline-flex;align-items:center;gap:8px}.lg .li .sw{width:24px!important;height:24px!important;border-radius:8px!important;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:default}
 .ld{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s}.ld.gone{opacity:0;pointer-events:none}.ld .lgx{width:245px;height:60px}.lb{width:120px;height:3px;background:var(--ln);border-radius:2px;overflow:hidden}.lb i{display:block;height:100%;width:40%;background:var(--ac);animation:ldm 1.1s ease-in-out infinite}@keyframes ldm{from{transform:translateX(120%)}to{transform:translateX(-260%)}}
-nav.g{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;transition:transform .35s cubic-bezier(.3,.8,.3,1)}nav.g.hide{transform:translateX(-50%) translateY(120px)}
+nav.g{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;transition:transform .35s cubic-bezier(.3,.8,.3,1),scale .2s cubic-bezier(.3,.7,.3,1)}nav.g.hide{transform:translateX(-50%) translateY(120px)}
 nav.g .ind{position:absolute;top:6px;bottom:6px;inset-inline-start:6px;width:calc((100% - 12px)/4);border-radius:26px;background:var(--ac);transform:translateX(calc(var(--dir)*var(--i,0)*-100%))}nav.g.none .ind{opacity:0}
 /* during the drag-to-switch the indicator has its own compositing layer, so the nav and its glass are not repainted
    every frame while it moves; at rest nothing changes (scripts/checks/nav-identity.js) */
 nav.g.drag .ind{will-change:transform}
-nav.g{touch-action:pan-y pinch-zoom}nav.g.drag .ind{transition:none;opacity:1}nav.g.drag .t:active{transform:none}nav.g.drag .t.on:not(.pv){color:inherit}nav.g.drag .t.pv{color:var(--btf)}
-nav.g .t{position:relative;z-index:1;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:0;min-height:0;font-size:11px;border-radius:26px;transition:transform .15s,color .25s,background-color .2s}nav.g .t.on{background:none;color:var(--btf)}nav.g .t:active{transform:scale(.9)}nav.g .t.on svg{stroke-width:2.3;fill:rgba(255,255,255,.18)}/* nav icon motions, once when the tab becomes active; only the named part moves (transform only) */
+nav.g{touch-action:pan-y pinch-zoom}nav.g.drag .ind{transition:none;opacity:1}nav.g.drag .t:active{transform:none}nav.g.drag .t:is(.on,.hit):not(.pv){color:inherit}nav.g.drag .t.pv{color:var(--btf)}
+nav.g .t{position:relative;z-index:1;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:0;min-height:0;font-size:11px;border-radius:26px;transition:transform .15s,color .25s,background-color .2s}nav.g .t.on{background:none;color:var(--btf)}nav.g .t.on svg{stroke-width:2.3;fill:rgba(255,255,255,.18)}/* nav icon motions, once when the tab becomes active; only the named part moves (transform only) */
 nav.g .t svg :is(.nvh,.nvl,.nvr,.nvo,.nvq){transform-box:view-box}nav.g .t .nvl{transform-origin:11px 19px}nav.g .t .nvr{transform-origin:13px 19px}nav.g .t .nvo{transform-origin:12px 12px}nav.g .t .nvq{transform-origin:12px 13px}
 @keyframes nv-hop{35%{transform:translateY(-3px)}70%{transform:translateY(.4px)}}@keyframes nv-open-l{50%{transform:rotate(-8deg)}}@keyframes nv-open-r{50%{transform:rotate(8deg)}}@keyframes nv-orbit{to{transform:rotate(360deg)}}@keyframes nv-wig{20%{transform:rotate(-10deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-4deg)}}
 nav.g .t.nvm .nvh{animation:nv-hop .4s ease-out}nav.g .t.nvm .nvl{animation:nv-open-l .45s ease-in-out}nav.g .t.nvm .nvr{animation:nv-open-r .45s ease-in-out}nav.g .t.nvm .nvo{animation:nv-orbit .5s ease-in-out}nav.g .t.nvm .nvq{animation:nv-wig .4s ease-in-out}
@@ -485,23 +485,18 @@ mark::before{border-radius:9px;background:var(--hl)}
 /* the selected pill (the tabs, the settings) and the solid panels, tinted by the palette's glows */
 :root{--pill:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5));--pills:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(30,107,80,.12),0 6px 14px -6px var(--sh);--pn:color-mix(in srgb,var(--b1) 16%,#fff);--pn2:color-mix(in srgb,var(--b2) 24%,#fff)}
 .dk{--pill:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1));--pills:inset 0 1px 1px rgba(255,255,255,.55);--pn:color-mix(in srgb,var(--b1) 46%,var(--bg));--pn2:color-mix(in srgb,var(--b2) 26%,var(--bg))}
-/* the lens (lens.js): the chosen pill while it moves. At rest it is the pill; lifted, clear glass with a bright rim that
-   shows the items in their chosen colour, a little larger. Under it the items are plain, and its pill is out of sight */
-.lens{position:absolute;inset:0;z-index:2;pointer-events:none;will-change:transform}
-.lens-rest,.lens-glass,.lens-win,.lens-bent,.lens-row{position:absolute;inset:0;border-radius:999px}.lens-row{transform-origin:0 0}.lens-rest,.lens-glass{inset:auto;left:0;top:0;transform-origin:0 0}
-.lens-glass{background:linear-gradient(170deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 40%,rgba(255,255,255,.3));box-shadow:inset 0 0 0 .75px rgba(255,255,255,.9),inset 1.5px 2px 2px -1px #fff,inset -1.5px -2px 2px -1px #fff,inset 0 -6px 12px -6px rgba(20,60,50,.16),0 0 0 .5px rgba(20,60,50,.14),0 10px 24px -8px rgba(20,50,40,.4)}
-.dk .lens-glass{background:linear-gradient(170deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 42%,rgba(255,255,255,.08));box-shadow:inset 0 0 0 .75px rgba(255,255,255,.3),inset 1.5px 2px 2px -1px rgba(255,255,255,.85),inset -1.5px -2px 2px -1px rgba(255,255,255,.55),inset 0 0 14px rgba(255,255,255,.08),0 10px 26px -8px rgba(0,0,0,.6)}
-.lensing>:is(.ind,.si){visibility:hidden}.lensed>*{transition:none!important}
-.lensing>:is(.t,button){color:inherit!important;background:none!important;transition:none!important}.lensing>.t svg{fill:none!important;stroke-width:1.7!important}.segi.lensing>button{color:var(--mu)!important;font-weight:600!important}
-nav.g.lensing>.t{font-weight:500}@media(min-width:1024px){nav.g.lensing>.t{color:var(--tx)!important;font-weight:600}}
+/* a press (see pointerdown in the script): the bar and all in it 3% larger while the finger is down; not the desktop bar,
+   which is as wide as the page */
+.segi{transition:scale .2s cubic-bezier(.3,.7,.3,1)}.segi.press{scale:1.03}@media(max-width:1023px){nav.g.press{scale:1.03}}
+body.cm :is(nav.g,.segi).press{scale:none}@media(prefers-reduced-motion:reduce){:is(nav.g,.segi).press{scale:none}}
 /* ===== Navigation: a floating capsule (phone, tablet), a bar at the top (desktop) ===== */
 nav.g{bottom:max(20px,env(safe-area-inset-bottom));width:min(440px,calc(100% - 40px));height:66px;border-radius:33px;padding:5px;color:#26332C;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.44))}
 @media(max-width:1023px){.dk nav.g{color:#C6CDE6;background:linear-gradient(180deg,rgba(40,50,92,.55),rgba(20,26,52,.5))}}
 nav.g .ind{top:5px;bottom:5px;inset-inline-start:5px;width:calc((100% - 10px)/4);border-radius:28px;background:var(--pill);box-shadow:var(--pills)}
-.dk nav.g .t.on{color:color-mix(in srgb,var(--ac) 78%,#fff)}
+.dk nav.g .t:is(.on,.hit){color:color-mix(in srgb,var(--ac) 78%,#fff)}
 /* a light drawing can lie behind the bottom bar at night: a deeper glass there keeps the labels readable */
-@media(max-width:1023px){.dk:has(.sc) nav.g{color:#E6EAF8;background:linear-gradient(180deg,rgba(28,36,72,.8),rgba(14,19,42,.8))}.dk:has(.sc) nav.g .ind{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06))}.dk:has(.sc) nav.g .t.on{color:color-mix(in srgb,var(--ac) 45%,#fff)}}
-nav.g .t{border-radius:28px;font-size:11.5px;font-weight:500;line-height:1.5}nav.g .t.on,nav.g.drag .t.pv{color:var(--ac);font-weight:700}nav.g .t.on svg{stroke-width:1.7;fill:var(--hl)}
+@media(max-width:1023px){.dk:has(.sc) nav.g{color:#E6EAF8;background:linear-gradient(180deg,rgba(28,36,72,.8),rgba(14,19,42,.8))}.dk:has(.sc) nav.g .ind{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06))}.dk:has(.sc) nav.g .t:is(.on,.hit){color:color-mix(in srgb,var(--ac) 45%,#fff)}}
+nav.g .t{border-radius:28px;font-size:11.5px;font-weight:500;line-height:1.5}nav.g .t.on,nav.g .t.hit,nav.g.drag .t.pv{color:var(--ac);font-weight:700}nav.g .t:is(.on,.hit) svg{stroke-width:1.7;fill:var(--hl)}
 nav.g .t svg{width:23px;height:23px}
 /* ===== Home ===== */
 /* the title is one line as wide as its column (9.87em; the English one is two lines of 10.4em), up to the width of the search box */
@@ -707,7 +702,7 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .seg.segi::before,.seg.segi::after{display:none}
 .segi .si{position:absolute;inset-block:5px;inset-inline-start:5px;width:calc((100% - 10px)/var(--n));border-radius:24px;background:var(--pill);box-shadow:var(--pills);transform:translateX(calc(var(--dir)*var(--k,0)*-100%));pointer-events:none}
 .segi button{position:relative;z-index:1;flex:1;min-width:0;padding:0;border:0;border-radius:24px;background:none;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:600;color:var(--mu);cursor:pointer;transition:color .25s,transform .15s}
-.segi button:active{transform:scale(.95)}.segi:not(.drag) button.on,.segi.drag button.pv{color:var(--ac);font-weight:700}.dk .segi:not(.drag) button.on,.dk .segi.drag button.pv{color:color-mix(in srgb,var(--ac) 40%,#fff)}
+.segi:not(.drag) button:is(.on,.hit),.segi.drag button.pv{color:var(--ac);font-weight:700}.dk .segi:not(.drag) button:is(.on,.hit),.dk .segi.drag button.pv{color:color-mix(in srgb,var(--ac) 40%,#fff)}
 .segi.drag .si{transition:none;will-change:transform}.segi.drag button:active{transform:none}
 .segi svg{width:19px;height:19px;flex:none}.segi .mo svg{animation:mdturn .55s cubic-bezier(.2,.8,.3,1)}@keyframes mdturn{from{transform:rotate(-100deg) scale(.6)}}
 /* the glass strength: the native range lies clear on top, its thumb as wide as the drawn one; .gm travels the free
@@ -774,7 +769,7 @@ nav.g .ind,nav.g .t svg{display:none}
 /* the bar is as clear as the cards, so its words carry a halo of the page's colour: it shows only when something bright
    (or, by day, dark) scrolls under them */
 nav.g .t{height:48px;padding:0 20px;border-radius:24px;font-size:16px;font-weight:600;color:var(--tx);text-shadow:0 0 2px var(--bg),0 0 4px var(--bg),0 0 6px var(--bg),0 0 10px var(--bg),0 0 16px var(--bg)}
-.dk nav.g .t.on{color:color-mix(in srgb,var(--ac) 35%,#fff)}header .lgx{filter:drop-shadow(0 0 3px var(--bg)) drop-shadow(0 0 8px var(--bg))}
+.dk nav.g .t:is(.on,.hit){color:color-mix(in srgb,var(--ac) 35%,#fff)}header .lgx{filter:drop-shadow(0 0 3px var(--bg)) drop-shadow(0 0 8px var(--bg))}
 nav.g .t.on,nav.g[data-ix] .ind{background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:inset 0 1px 1px var(--kr),0 6px 14px -6px var(--sh)}
 /* the app places the indicator on the active tab (navPlace); the static pages have no script for it, so there the tab itself is lit */
 nav.g[data-ix] .ind{display:block;top:12px;bottom:auto;left:0;right:auto;width:var(--iw);height:48px;border-radius:24px;transform:translateX(var(--ix))}
@@ -1108,15 +1103,28 @@ function sheet(){const p=document.querySelector('#sh .p');
  `<div class="grp"><div class="m"><span id="lbg">Transparency</span><b id="gsv" aria-hidden="true">${glassText(set.gl)}</b></div><div class="gs" style="--v:${set.gl}"><input id="gs" type="range" min="0" max="100" step="1" value="${set.gl}" aria-label="Glass transparency" aria-valuetext="${glassText(set.gl)}"><div class="gm" aria-hidden="true"><i></i></div></div></div>` +
  `<div class="grp"><div class="m" id="lbp">Colour</div><div class="psw" role="radiogroup" aria-labelledby="lbp">${GQT.ORDER.map(k=>{const g=GQT.PAL[k].sw;return radio('p',k,set.pal===k,`<i style="background:linear-gradient(135deg,${g[0]},${g[1]})"></i><span>${PAL[k][0]}</span>`)}).join('')}</div></div>` +
  `<div class="tgs">${tgRow('s',set.snd,'Sound')}${tgRow('c',set.cm,'Reduce motion')}</div><button class="rst" data-a="reset">Restore default settings</button>`;
- liquidDrag(p.querySelector('.segi'),{item:':scope>button',pill:'.si',index:'--k',mouse:true})}
+ liquidDrag(p.querySelector('.segi'),{item:'button',pill:'.si',index:'--k',mouse:true})}
 // The open sheet follows the settings in place, so every control moves from where it was.
-// The one motion of every sliding pill (tabs, appearance), for a tap and for the end of a drag: from where it is to its
-// new place as the lens of lens.js.
-function pillMove(pill,from){if(window.GQLens)GQLens.to(pill.parentNode,pill,null,from)}
+// The one motion of every sliding pill (tabs, appearance), for a tap and for the end of a drag, as in Instagram's bar on
+// iOS 26: one plain pill slides under the items on a spring, passes its place by about 2% of the way and settles, fainter
+// while it travels. The spring (response in seconds, damping ratio) was fitted to a recording of that bar.
+const PILL_MS=420,pillWay=(()=>{const w=2*Math.PI/.33,z=.76,a=w*z,b=w*Math.sqrt(1-z*z);return s=>1-Math.exp(-a*s)*(Math.cos(b*s)+a/b*Math.sin(b*s))})();
+const calmMotion=()=>document.body.classList.contains('cm')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+function pillMove(pill,from){pill.getAnimations().forEach(a=>a.id==='pill'&&a.cancel());if(!pill.animate||calmMotion())return;
+const to=pill.getBoundingClientRect(),d=(from.left+from.right-to.left-to.right)/2,grow=from.width/to.width;if(!from.width||!to.width||Math.abs(d)<1&&Math.abs(grow-1)<.02)return;
+const n=24,way=Array.from({length:n+1},(_,i)=>i===n?1:pillWay(i/n*PILL_MS/1000)),wide=p=>grow+(1-grow)*Math.min(1,p);
+pill.animate(way.map(p=>({transform:`translateX(${(d*(1-p)).toFixed(2)}px) scaleX(${wide(p).toFixed(4)})`})),{duration:PILL_MS,composite:'add',id:'pill'});
+// between tabs of different widths the pill is scaled: its corners are corrected to stay round
+if(Math.abs(grow-1)>=.02){const r=to.height/2;pill.animate(way.map(p=>({borderRadius:`${(r/wide(p)).toFixed(1)}px/${r}px`})),{duration:PILL_MS,id:'pill'})}
+pill.animate([{opacity:1},{opacity:.6,offset:.15},{opacity:.6,offset:.4},{opacity:1}],{duration:PILL_MS,id:'pill'})}
+// A press answers at once: the item takes its chosen colour under the finger, and its bar grows a little until the release
+document.addEventListener('pointerdown',e=>{const item=!e.button&&e.target.closest&&e.target.closest('nav.g .t,.segi button');if(!item)return;
+const bar=item.parentNode,ends=['pointerup','pointercancel'],off=up=>{ends.forEach(k=>removeEventListener(k,off));bar.classList.remove('press');setTimeout(()=>item.classList.remove('hit'),up.type==='pointerup'?200:0)};
+bar.classList.add('press');item.classList.add('hit');ends.forEach(k=>addEventListener(k,off))});
 function sheetSync(){const p=document.querySelector('#sh .p'),seg=p.querySelector('.segi');if(!seg)return;
  [['m',set.mode],['p',set.pal]].forEach(([a,v])=>p.querySelectorAll(`[data-${a}]`).forEach(b=>{const on=b.dataset[a]===v;b.classList.toggle('mo',a==='m'&&on&&!b.classList.contains('on'));b.classList.toggle('on',on);b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}));
  [['s',set.snd],['c',set.cm]].forEach(([a,on])=>{const b=p.querySelector(`[data-${a}]`);b.classList.toggle('on',!!on);b.setAttribute('aria-checked',!!on)});
- const k=[...seg.querySelectorAll(':scope>button')].findIndex(b=>b.dataset.m===set.mode),si=seg.querySelector('.si');
+ const k=[...seg.querySelectorAll('button')].findIndex(b=>b.dataset.m===set.mode),si=seg.querySelector('.si');
  if(+seg.style.getPropertyValue('--k')!==k){const from=si.getBoundingClientRect();seg.style.setProperty('--k',k);pillMove(si,from)}
  $('gs').value=set.gl;gsShow()}
 // a toast with an undo action (about 5 seconds)
@@ -1407,12 +1415,12 @@ const TABS=WordView.TABS;
 const seenD=()=>{try{return +localStorage.getItem('gq-seen')||0}catch(e){return 0}};
 // The tabs are built once; every later render only moves the active state, so the active tab's icon motion (nvm)
 // and the indicator slide play only when the active tab actually changes (not when the tabs are first built).
-function navBuild(i){const nv=$('nv'),ind=nv.querySelector('.ind'),was=ind&&i>=0&&!nv.dataset.ix&&!nv.classList.contains('none')&&nv.style.getPropertyValue('--i')!==String(i)&&ind.getBoundingClientRect();nv.style.setProperty('--i',Math.max(0,i));if(was&&!nv.hasAttribute('data-ix'))pillMove(ind,was);const cn='g'+(nv.classList.contains('hide')?' hide':'')+(nv.classList.contains('drag')?' drag':'')+(i<0?' none':'');if(nv.className!==cn)nv.className=cn;let ts=nv.querySelectorAll(':scope>.t'),built=false;if(ts.length!==TABS.length){built=true;nv.innerHTML=WordView.tabs('#/');ts=nv.querySelectorAll(':scope>.t');['animationend','animationcancel'].forEach(k=>nv.addEventListener(k,e=>{const t=e.target.closest&&e.target.closest('.t');if(t)t.classList.remove('nvm')}));if(navRO)[nv,...ts].forEach(x=>navRO.observe(x))}
+function navBuild(i){const nv=$('nv'),ind=nv.querySelector('.ind'),was=ind&&i>=0&&!nv.dataset.ix&&!nv.classList.contains('none')&&nv.style.getPropertyValue('--i')!==String(i)&&ind.getBoundingClientRect();nv.style.setProperty('--i',Math.max(0,i));if(was&&!nv.hasAttribute('data-ix'))pillMove(ind,was);const cn='g'+(nv.classList.contains('hide')?' hide':'')+(nv.classList.contains('drag')?' drag':'')+(i<0?' none':'');if(nv.className!==cn)nv.className=cn;let ts=nv.querySelectorAll('.t'),built=false;if(ts.length!==TABS.length){built=true;nv.innerHTML=WordView.tabs('#/');ts=nv.querySelectorAll('.t');['animationend','animationcancel'].forEach(k=>nv.addEventListener(k,e=>{const t=e.target.closest&&e.target.closest('.t');if(t)t.classList.remove('nvm')}));if(navRO)[nv,...ts].forEach(x=>navRO.observe(x))}
 ts.forEach((a,k)=>{const on=k===i;if(a.classList.contains('on')!==on){a.classList.toggle('on',on);a.classList.toggle('nvm',on&&!built&&!document.body.classList.contains('cm')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');const dot=!!(k===2&&CH.length&&released()>seenD()&&i!==2),b=a.querySelector('.dt');if(dot&&!b)a.insertAdjacentHTML('beforeend','<b class="dt"></b>');else if(!dot&&b)b.remove()});navPlace(true)}
 // Desktop: the tabs differ in width, so the indicator takes the active tab's measured place. It glides there when the
 // tab changes, and jumps when it first appears or the layout changes (resize, late fonts).
 let navAt='';
-function navPlace(glide){const nv=$('nv'),ind=nv.querySelector('.ind'),t=nv.querySelector(':scope>.t.on');if(!ind||!matchMedia('(min-width:1024px)').matches)return;if(!t){navAt='';return}
+function navPlace(glide){const nv=$('nv'),ind=nv.querySelector('.ind'),t=nv.querySelector('.t.on');if(!ind||!matchMedia('(min-width:1024px)').matches)return;if(!t){navAt='';return}
 const at=t.offsetLeft+' '+t.offsetWidth;if(at===navAt)return;const jump=!glide||!navAt;navAt=at;const from=ind.getBoundingClientRect();
 nv.dataset.ix='';nv.style.setProperty('--ix',t.offsetLeft+'px');nv.style.setProperty('--iw',t.offsetWidth+'px');if(!jump)pillMove(ind,from)}
 const navRO=window.ResizeObserver&&new ResizeObserver(()=>navPlace(false));
@@ -1425,12 +1433,14 @@ const tabOf=r=>({home:0,word:1,surahs:1,surah:1,challenge:2,day:2,quiz:3})[r]??-
 let deckT;const _render2=render;let _rk='\u0000';render=function(){_render2();document.title=pageTitle();if(window.markInk)markInk($('app'));const r=route()[0];clearTimeout(deckT);if(r==='home')deckT=setTimeout(deckStart);navBuild(tabOf(r));if(r==='challenge'||r==='day'){try{localStorage.setItem('gq-seen',released())}catch(e){}}const a=$('app'),key=location.hash||'#/';if(key===_rk){a.classList.remove('pg','pgs');return}_rk=key;a.classList.remove('pg','pgs');void a.offsetWidth;a.classList.add(['word','surah','day'].includes(r)?'pgs':'pg')};
 let ly=0;addEventListener('scroll',()=>{const nv=$('nv');if(!nv)return;const d=scrollY-ly;if(Math.abs(d)>8){nv.classList.toggle('hide',d>0&&scrollY>140);ly=scrollY}},{passive:true});
 document.addEventListener('click',e=>{if(e.target.closest('nav .t')&&navigator.vibrate)navigator.vibrate(8);});
-// Dragging a row of options (the bottom nav, the settings' appearance): the lens (lens.js) follows the finger, and
-// releasing opens the option under it through the same click a tap makes. Keyboard and short taps are
+// Dragging a row of options (the bottom nav, the settings' appearance): the pill follows the finger with a liquid
+// stretch, and releasing opens the option under it through the same click a tap makes. Keyboard and short taps are
 // untouched; the mouse drags only where o.mouse is set. o: item and pill selectors, index (the custom property).
-// The lens is drawn where the finger was ND ms ago, interpolated between its timestamped samples (every coalesced
+// The indicator is drawn where the finger was ND ms ago, interpolated between its timestamped samples (every coalesced
 // sample included), so it moves the same amount every frame however the touches line up with frames (iOS often
-// delivers 0 or 2 per frame); past the newest sample it extrapolates for at most ND ms. The tab under the finger, the preview and the release use the real last finger position.
+// delivers 0 or 2 per frame); past the newest sample it extrapolates for at most ND ms. The stretch takes its speed
+// from that drawn path and the frame time, with steps scaled by the frame time (the same as before at 60fps). The tab
+// under the finger, the preview and the release use the real last finger position.
 // An event's timeStamp is read on the frame clock (performance.now) unless even the freshest event of the drag arrived
 // more than 100ms after it or more than 8ms before it: those timeStamps are not on the frame clock, so the samples are
 // read with that offset (the freshest counts as received at once). Chromium and WebKit stay within a few ms: offset 0.
@@ -1448,27 +1458,32 @@ for(let i=n-1;i>0;i--){const a=h[i-1],b=h[i];if(q>=a[0]&&q<=b[0])return b[0]>a[0
 // stopped), back to the newest sample over the next ND ms (smoothstep), so a still finger has the indicator under it
 const b=h[n-1];if(n<2)return b[1];const a=h[n-2],s=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0,e=q-b[0];
 if(e<=ND)return b[1]+s*e;const u=Math.min(1,ND?(e-ND)/ND:1);return b[1]+s*ND*(1-u*u*(3-2*u))};
-// the middle of the lens at frame time t, kept inside the bar
-const mid=t=>{const p=posAt(D.h,t-ND-D.c);return Math.min(D.max,Math.max(D.min,p==null?D.x:p))-D.nr.left-nv.clientLeft};
-const preview=k=>{if(k===D.k)return;D.ts.forEach((t,i)=>t.classList.toggle('pv',i===k));if(D.k>=0)buzz();D.k=k;if(window.GQLens)GQLens.drag(nv,D.ind,mid,D.ts[k])};
-const end=open=>{const d=D;D=null;endT=performance.now();
-const r=d.nr,inside=open&&d.x>r.left-32&&d.x<r.right+32&&d.y>r.top-32&&d.y<r.bottom+32,t=d.ts[d.k];
+const frame=t=>{if(!D||!D.active)return;const dt=Math.max(1,t-D.lt);D.lt=t;const p=posAt(D.h,t-ND-D.c),x=p==null?D.x:p,k=Math.min(4,Math.max(.25,dt/(1000/60))),a=1-Math.pow(.6,k);
+D.v=D.v*(1-a)+(x-D.px)/dt*a;D.px=x;
+let sx=1,sy=1;
+if(!D.still){const tg=1+Math.min(.06,Math.abs(D.v)*.07);D.sv=D.sv*Math.pow(.72,k)+(tg-D.sx)*.28*k;D.sx+=D.sv*k;sx=Math.min(1.08,D.sx);sy=1-Math.max(0,sx-1)*.32}
+const cx=Math.min(D.max,Math.max(D.min,x));
+D.ind.style.transform='translateX('+(cx-D.w/2-D.rest).toFixed(1)+'px) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')';D.raf=requestAnimationFrame(frame)};
+const preview=k=>{if(k===D.k)return;D.ts.forEach((t,i)=>t.classList.toggle('pv',i===k));if(D.k>=0)buzz();D.k=k};
+const end=open=>{const d=D;D=null;cancelAnimationFrame(d.raf);endT=performance.now();
+const from=d.ind.getBoundingClientRect(),r=d.nr,inside=open&&d.x>r.left-32&&d.x<r.right+32&&d.y>r.top-32&&d.y<r.bottom+32,t=d.ts[d.k];
 if(inside&&t&&d.ind.isConnected)nv.style.setProperty(o.index,d.k);
-nv.classList.remove('drag');d.ts.forEach(x=>x.classList.remove('pv'));if(window.GQLens&&d.ind.isConnected)GQLens.to(nv,d.ind,inside&&t?d.tr[d.k]:null);
+nv.classList.remove('drag');d.ts.forEach(x=>x.classList.remove('pv'));d.ind.style.transform='';pillMove(d.ind,from);
 if(inside&&t&&t.isConnected){syn=true;try{t.click()}finally{syn=false}}};
 nv.addEventListener('pointerdown',e=>{if(!(e.pointerType==='touch'||o.mouse&&e.button===0)||!e.isPrimary||D)return;const ind=nv.querySelector(o.pill),ts=[...nv.querySelectorAll(o.item)];if(!ind||ts.length<2)return;
 const nr=nv.getBoundingClientRect(),tr=ts.map(t=>t.getBoundingClientRect()),w=ind.offsetWidth;
-D={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,ind,ts,tr,nr,k:-1,active:false,h:[[tsOf(e),e.clientX]],md:Infinity,c:0,
-min:Math.min(...tr.map(r=>r.left))+w/2,max:Math.max(...tr.map(r=>r.right))-w/2};rcv(e)});
+D={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,px:e.clientX,v:0,sx:1,sv:0,ind,ts,tr,nr,w,k:-1,active:false,h:[[tsOf(e),e.clientX]],md:Infinity,c:0,
+rest:nr.left+nv.clientLeft+ind.offsetLeft,min:Math.min(...tr.map(r=>r.left))+w/2,max:Math.max(...tr.map(r=>r.right))-w/2,
+still:document.body.classList.contains('cm')||matchMedia('(prefers-reduced-motion: reduce)').matches};rcv(e)});
 nv.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;rcv(e);const cs=e.getCoalescedEvents?e.getCoalescedEvents():null;if(cs&&cs.length)cs.forEach(c=>addS(D.h,tsOf(c),c.clientX));else addS(D.h,tsOf(e),e.clientX);D.x=e.clientX;D.y=e.clientY;if(D.active){preview(tabAt(D.x));return}
 const dx=Math.abs(D.x-D.x0),dy=Math.abs(D.y-D.y0);
-if(dx>=8&&dx>dy){D.active=true;try{nv.setPointerCapture(D.id)}catch(err){}nv.classList.add('drag');preview(tabAt(D.x))}
+if(dx>=8&&dx>dy){D.active=true;try{nv.setPointerCapture(D.id)}catch(err){}nv.classList.add('drag');D.k=-1;const k=tabAt(D.x);D.ts.forEach((t,i)=>t.classList.toggle('pv',i===k));D.k=k;D.lt=performance.now();D.raf=requestAnimationFrame(frame)}
 else if(dy>=8)D=null});
 nv.addEventListener('pointerup',e=>{if(!D||e.pointerId!==D.id)return;if(D.active)end(true);else D=null});
 nv.addEventListener('pointercancel',e=>{if(!D||e.pointerId!==D.id)return;if(D.active)end(false);else D=null});
 nv.addEventListener('touchmove',e=>{if(D&&D.active&&e.cancelable)e.preventDefault()},{passive:false});
 nv.addEventListener('click',e=>{if(!syn&&performance.now()-endT<450){e.preventDefault();e.stopPropagation()}},true)}
-liquidDrag($('nv'),{item:':scope>.t',pill:'.ind',index:'--i'});
+liquidDrag($('nv'),{item:'.t',pill:'.ind',index:'--i'});
 
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{applySet();sheetSync()});
 applySet();
