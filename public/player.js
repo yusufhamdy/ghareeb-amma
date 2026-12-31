@@ -76,8 +76,8 @@
     OFFLINE: "Check your internet connection, then try again." } : { LISTEN: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0622\u064a\u0629", PAUSE: "\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a", CLOSE: "\u0625\u063a\u0644\u0627\u0642", PICK: "\u0627\u062e\u062a\u0631 \u0627\u0644\u0642\u0627\u0631\u0626", EVERYWHERE: "\u064a\u064f\u0633\u062a\u062e\u062f\u0645 \u0641\u064a \u0627\u0644\u0645\u0648\u0642\u0639 \u0643\u0644\u0647", SAMPLE: "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 ", PAIR: "\u0627\u0644\u0622\u064a\u062a\u0627\u0646 ", AND: " \u0648", AYAT: "\u0627\u0644\u0622\u064a\u0627\u062a ", TO: " \u0625\u0644\u0649 ",
     OFFLINE: "\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u062a\u0635\u0627\u0644\u0643 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a \u062b\u0645 \u0623\u0639\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629." };
   var ICON = window.WordView.ICON;
-  var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>';
-  var CROSS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var CROSS = '<svg class="i-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
   var audio = null, now = null, slow = 0, bar = null, dialog = null;
 

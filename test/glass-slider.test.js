@@ -182,8 +182,8 @@ test("glass slider: continuous range, a11y, persistence, no style row", { timeou
     assert.equal(gs.max, "100");
     assert.equal(gs.step, "1");
     assert.equal(gs.value, "50");
-    assert.equal(gs.aria, "شدة الزجاج");
-    assert.equal(gs.text, "متوسط", "value text names the range");
+    assert.equal(gs.aria, "شفافية الزجاج");
+    assert.equal(gs.text, "متوسطة", "value text names the range");
 
     // (b) 0, 25, 50, 75 and 100 write exactly the mapped values
     const bls = [];

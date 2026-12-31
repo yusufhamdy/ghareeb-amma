@@ -173,11 +173,11 @@
   var PAUSE_PATH = '<path class="i-pause" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/>';
   var ICON = {
     play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + PLAY_PATH + PAUSE_PATH + "</svg>",
-    mic: svg(17, 1.9, '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'),
-    down: svg(15, 2.2, '<path d="M7 10l5 5 5-5"/>'),
-    back: svg(18, 1.7, '<path d="M5 12h14M13 6l6 6-6 6"/>', ' class="i-cv i-cr"'),
-    forward: svg(18, 1.7, '<path d="M19 12H5M11 6l-6 6 6 6"/>', ' class="i-cv i-cl"'),
-    replay: svg(16, 2, '<path d="M19 12a7 7 0 1 1-2.200-5.100M19 4v4h-4"/>'),
+    mic: svg(17, 1.9, '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>', ' class="i-mc"'),
+    down: svg(15, 2.2, '<path d="M7 10l5 5 5-5"/>', ' class="i-dn"'),
+    back: svg(18, 1.9, '<path d="M5 12h14M13 6l6 6-6 6"/>', ' class="i-cv i-cr"'),
+    forward: svg(18, 1.9, '<path d="M19 12H5M11 6l-6 6 6 6"/>', ' class="i-cv i-cl"'),
+    replay: svg(16, 2, '<path d="M19.65 12A7.65 7.65 0 1 1 12 4.350c2.140 0 4.190.850 5.730 2.330L19.650 8.600M19.650 4.350v4.250h-4.250"/>', ' class="i-re"'),
     ig: svg(20, 1.7, '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/>', ' class="im i-pf"'),
     tt: svg(20, 1.7, '<path d="M14 4v10.500a3.500 3.500 0 1 1-3.500-3.500M14 4c.4 2.400 2 4 4.500 4.200"/>', ' class="im i-pf"'),
     yt: svg(20, 1.7, '<rect x="2.500" y="5.500" width="19" height="13" rx="4"/><path d="M10 9.500l5 2.500-5 2.500z" fill="currentColor"/>', ' class="im i-pf"')

@@ -253,6 +253,9 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
 7. **Text.** One size for equal items, a line is never cut, contrast is WCAG AA (4.5:1, large text 3:1) in all five
    palettes, day and night.
 8. **Motion** respects "calm motion" (`.cm`) and `prefers-reduced-motion`.
+   **Icons** are one family: a 24 grid, round ends and joins, lines about 1.4 px on screen, one drawing per meaning. Each
+   answers a hover, a key focus or a press with a small move that says what it does (`--m`, or `.im` for drawn ones);
+   it never disappears or cuts on the way.
 9. **Before a change is shown:** look at it at 360, 390, 834, 1280 and 1440 px, day and night, Arabic and English.
 
 ### 3.2 Service worker (`public/sw.js`)

@@ -384,7 +384,7 @@ export function buildRecords(surahs) {
 const installHead = (L) => '<link rel="manifest" href="' + L.manifest + '">\n';
 export const INSTALL_HEAD_LINK = installHead(AR);
 export const INSTALL_SCRIPT = '<script src="/install.js" data-sw defer></script>\n';
-const DOWNLOAD_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+const DOWNLOAD_ICON = '<svg class="im i-dl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="w" d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/><path class="pt ar" d="M12 3v12m0 0-4-4m4 4 4-4"/><path class="pt st" d="M4 21h16"/></svg>';
 const installLink = (L) => '<a href="#" class="fi" role="button">' + DOWNLOAD_ICON + L.F_INSTALL + "</a>";
 export const INSTALL_FOOTER_LINK = installLink(AR);
 
