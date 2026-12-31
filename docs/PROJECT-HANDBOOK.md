@@ -245,8 +245,10 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
 2. **Hover.** Raised things (cards, glass buttons) lift; flat things (tabs, rows, options, footer links) take a 14% accent
    tint; pills that are tinted already go from 14% to 26%. Things that look alike react alike. Every hover is inside
    `@media(hover:hover)`, and nothing is reachable by hover only.
-3. **Sliding pills** move with `pillMove()` only: 12 px past the place, a swell over the track, then back. The same for
-   every option and every distance.
+3. **Sliding pills** move as the lens of `public/lens.js` only (`pillMove()` for a tap, `liquidDrag()` for a drag), like the
+   iOS 26 tab bar: the pill lifts into clear glass 4 px taller than its bar on each side, travels on a spring, stretches with
+   its speed, shows the items under it larger and in their chosen colour, and settles back into the pill. The same for every
+   option and every distance.
 4. **Focus.** A key press shows the 2 px accent ring; a mouse or touch press does not (`data-ptr` on `<html>`).
 5. **Touch.** A target is at least 44 px each way, with 8 px between neighbouring buttons.
 6. **Nothing jumps.** A mark, icon or number that appears later has its place kept from the start.

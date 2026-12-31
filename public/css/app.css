@@ -328,6 +328,13 @@ mark::before{border-radius:9px;background:var(--hl)}
 .row .w,.dword,.reelrow{color:var(--hw)}
 :root{--pill:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5));--pills:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(30,107,80,.12),0 6px 14px -6px var(--sh);--pn:color-mix(in srgb,var(--b1) 16%,#fff);--pn2:color-mix(in srgb,var(--b2) 24%,#fff)}
 .dk{--pill:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1));--pills:inset 0 1px 1px rgba(255,255,255,.55);--pn:color-mix(in srgb,var(--b1) 46%,var(--bg));--pn2:color-mix(in srgb,var(--b2) 26%,var(--bg))}
+.lens{position:absolute;inset:0;z-index:2;pointer-events:none;will-change:transform}
+.lens-rest,.lens-glass,.lens-win,.lens-bent,.lens-row{position:absolute;inset:0;border-radius:999px}.lens-row{transform-origin:0 0}.lens-rest,.lens-glass{inset:auto;left:0;top:0;transform-origin:0 0}
+.lens-glass{background:linear-gradient(170deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 40%,rgba(255,255,255,.3));box-shadow:inset 0 0 0 .75px rgba(255,255,255,.9),inset 1.5px 2px 2px -1px #fff,inset -1.5px -2px 2px -1px #fff,inset 0 -6px 12px -6px rgba(20,60,50,.16),0 0 0 .5px rgba(20,60,50,.14),0 10px 24px -8px rgba(20,50,40,.4)}
+.dk .lens-glass{background:linear-gradient(170deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 42%,rgba(255,255,255,.08));box-shadow:inset 0 0 0 .75px rgba(255,255,255,.3),inset 1.5px 2px 2px -1px rgba(255,255,255,.85),inset -1.5px -2px 2px -1px rgba(255,255,255,.55),inset 0 0 14px rgba(255,255,255,.08),0 10px 26px -8px rgba(0,0,0,.6)}
+.lensing>:is(.ind,.si){visibility:hidden}.lensed>*{transition:none!important}
+.lensing>:is(.t,button){color:inherit!important;background:none!important;transition:none!important}.lensing>.t svg{fill:none!important;stroke-width:1.7!important}.segi.lensing>button{color:var(--mu)!important;font-weight:600!important}
+nav.g.lensing>.t{font-weight:500}@media(min-width:1024px){nav.g.lensing>.t{color:var(--tx)!important;font-weight:600}}
 nav.g{bottom:max(20px,env(safe-area-inset-bottom));width:min(440px,calc(100% - 40px));height:66px;border-radius:33px;padding:5px;color:#26332C;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.44))}
 @media(max-width:1023px){.dk nav.g{color:#C6CDE6;background:linear-gradient(180deg,rgba(40,50,92,.55),rgba(20,26,52,.5))}}
 nav.g .ind{top:5px;bottom:5px;inset-inline-start:5px;width:calc((100% - 10px)/4);border-radius:28px;background:var(--pill);box-shadow:var(--pills)}

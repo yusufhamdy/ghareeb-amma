@@ -58,8 +58,8 @@ const DRAG = async ([pattern, speed, stopAt, release]) => {
   const out = [];
   while (true) {
     t = await raf();
-    const b = ind.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(ind).transform);
-    out.push({ cx: b.left + b.width / 2, sx: m.a, finger: fx(prevT), drag: nv.classList.contains("drag") });
+    const e = nv.querySelector(".lens-glass") || ind, b = e.getBoundingClientRect(), rest = ind.offsetWidth;
+    out.push({ cx: b.left + b.width / 2, sx: b.width / rest, finger: fx(prevT), drag: nv.classList.contains("drag") });
     const n = pattern[i++ % pattern.length];
     for (let k = 0; k < n; k++) { const tk = last + ((k + 1) * (t - last)) / n; x = fx(tk); nv.dispatchEvent(mk("pointermove", x, tk)); }
     if (n) last = t;
@@ -67,7 +67,7 @@ const DRAG = async ([pattern, speed, stopAt, release]) => {
     if (fx(t) === end) break;
   }
   const hold = [];
-  if (stopAt) for (let k = 0; k < 20; k++) { await raf(); const b = ind.getBoundingClientRect(); hold.push(b.left + b.width / 2 - x); } // x: the newest position the page received
+  if (stopAt) for (let k = 0; k < 20; k++) { await raf(); const b = (nv.querySelector(".lens-glass") || ind).getBoundingClientRect(); hold.push(b.left + b.width / 2 - x); } // x: the newest position the page received
   const st = out.filter((o) => o.drag && dir * (o.finger - x0) > 40 && dir * (end - o.finger) > 40);
   const steps = []; for (let k = 1; k < st.length; k++) steps.push(Math.abs(st[k].cx - st[k - 1].cx));
   const mean = (a) => a.reduce((s, v) => s + v, 0) / (a.length || 1), mu = mean(steps), sd = Math.sqrt(mean(steps.map((v) => (v - mu) ** 2)));
@@ -101,7 +101,7 @@ test("nav drag-to-switch: smooth at any touch cadence, rests under a still finge
       assert.ok(r.steps > 20, name + ": enough frames measured (" + r.steps + ")");
       assert.strictEqual(r.stalled, 0, name + ": no frame without movement");
       assert.ok(r.cv <= 0.1, name + ": step-size CV " + r.cv.toFixed(3) + " <= 0.1");
-      assert.ok(r.maxScale > 1.01, name + ": the stretch still shows while moving");
+      assert.ok(r.maxScale > 1.01, name + ": the lens is larger than the pill while it moves");
       await ctx.close();
     }
     {
