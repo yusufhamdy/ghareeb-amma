@@ -13,6 +13,7 @@ const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
+const { transitionsDone } = require("../scripts/ci/settle.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
@@ -175,12 +176,15 @@ test("F2: prev/next are pills with the icon beside the text on desktop and share
 // ---------------------------------------------------------------------------
 const FILLED = "#app .hmc a.btn", OUTLINED = "#app .acts .btn.o";
 const look = (page, sel) => page.$eval(sel, (e) => { const c = getComputedStyle(e); return { bg: c.backgroundColor, img: c.backgroundImage, tr: c.transform, sh: c.boxShadow }; });
+// The hover shadow has started to change; if it never does, the checks after this say so.
+const shadowLeaves = (page, sel, sh) => page.waitForFunction(([s, was]) => getComputedStyle(document.querySelector(s)).boxShadow !== was, [sel, sh], { timeout: 3000 }).catch(() => {});
 async function hoverLook(page, sel) {
   await page.waitForSelector(sel, { timeout: 20000 });
   await page.$eval(sel, (e) => e.scrollIntoView({ block: "center" }));
   const before = await look(page, sel);
   await page.hover(sel);
-  await page.waitForTimeout(340);
+  await shadowLeaves(page, sel, before.sh);
+  await transitionsDone(page, sel);
   return [before, await look(page, sel)];
 }
 

@@ -678,7 +678,9 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .fl .fi{grid-column:1/-1;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}.fl svg{width:17px;height:17px;flex:none}
 .fl a:active{background:color-mix(in srgb,var(--ac) 24%,transparent)}
 /* one hover rule: raised things (cards, glass buttons) lift, flat things (tabs, rows, options, footer links) take a light tint */
-@media(hover:hover){:is(nav.g .t:not(.on),.segi:not(.drag) button:not(.on),#sh .rst,.fl a:not(.fi)):hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}}@media(hover:hover) and (min-width:601px){.sl a.row:hover{--lift:1;transform:translateY(-1.5px)}}
+@media(hover:hover){:is(#sh .rst,.fl a:not(.fi)):hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+/* over a tab or an option only the text answers: a second pill there would be seen beside the one that slides to it */
+:is(nav.g .t:not(.on,.hit),.segi:not(.drag) button:not(.on,.hit)):hover{color:var(--ac)}.dk :is(nav.g .t:not(.on,.hit),.segi:not(.drag) button:not(.on,.hit)):hover{color:color-mix(in srgb,var(--ac) 60%,#fff)}}@media(hover:hover) and (min-width:601px){.sl a.row:hover{--lift:1;transform:translateY(-1.5px)}}
 /* a box inside a card (a lit row): the same gap on every side, its corner parallel to the card's (--nr - --ng), and its
    content twice the gap from its edge. The hairline between two rows is drawn apart from the row, so it stays straight */
 :root{--nr:36px;--ng:10px;--np:20px}
@@ -1106,8 +1108,8 @@ function sheet(){const p=document.querySelector('#sh .p');
  liquidDrag(p.querySelector('.segi'),{item:'button',pill:'.si',index:'--k',mouse:true})}
 // The open sheet follows the settings in place, so every control moves from where it was.
 // The one motion of every sliding pill (tabs, appearance), for a tap and for the end of a drag, as in Instagram's bar on
-// iOS 26: one plain pill slides under the items on a spring, passes its place by about 2% of the way and settles, fainter
-// while it travels. The spring (response in seconds, damping ratio) was fitted to a recording of that bar.
+// iOS 26: one plain pill slides under the items on a spring, passes its place by about 2% of the way and settles.
+// The spring (response in seconds, damping ratio) was fitted to a recording of that bar.
 const PILL_MS=420,pillWay=(()=>{const w=2*Math.PI/.33,z=.76,a=w*z,b=w*Math.sqrt(1-z*z);return s=>1-Math.exp(-a*s)*(Math.cos(b*s)+a/b*Math.sin(b*s))})();
 const calmMotion=()=>document.body.classList.contains('cm')||matchMedia('(prefers-reduced-motion:reduce)').matches;
 function pillMove(pill,from){pill.getAnimations().forEach(a=>a.id==='pill'&&a.cancel());if(!pill.animate||calmMotion())return;
@@ -1115,8 +1117,7 @@ const to=pill.getBoundingClientRect(),d=(from.left+from.right-to.left-to.right)/
 const n=24,way=Array.from({length:n+1},(_,i)=>i===n?1:pillWay(i/n*PILL_MS/1000)),wide=p=>grow+(1-grow)*Math.min(1,p);
 pill.animate(way.map(p=>({transform:`translateX(${(d*(1-p)).toFixed(2)}px) scaleX(${wide(p).toFixed(4)})`})),{duration:PILL_MS,composite:'add',id:'pill'});
 // between tabs of different widths the pill is scaled: its corners are corrected to stay round
-if(Math.abs(grow-1)>=.02){const r=to.height/2;pill.animate(way.map(p=>({borderRadius:`${(r/wide(p)).toFixed(1)}px/${r}px`})),{duration:PILL_MS,id:'pill'})}
-pill.animate([{opacity:1},{opacity:.6,offset:.15},{opacity:.6,offset:.4},{opacity:1}],{duration:PILL_MS,id:'pill'})}
+if(Math.abs(grow-1)>=.02){const r=to.height/2;pill.animate(way.map(p=>({borderRadius:`${(r/wide(p)).toFixed(1)}px/${r}px`})),{duration:PILL_MS,id:'pill'})}}
 // A press answers at once: the item takes its chosen colour under the finger, and its bar grows a little until the release
 document.addEventListener('pointerdown',e=>{const item=!e.button&&e.target.closest&&e.target.closest('nav.g .t,.segi button');if(!item)return;
 const bar=item.parentNode,ends=['pointerup','pointercancel'],off=up=>{ends.forEach(k=>removeEventListener(k,off));bar.classList.remove('press');setTimeout(()=>item.classList.remove('hit'),up.type==='pointerup'?200:0)};

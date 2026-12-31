@@ -487,7 +487,8 @@ nav.g[style*="--i:-1"] .ind{display:none}
 .fl a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;border-radius:23px;font-size:14.5px;font-weight:600;color:var(--tx);background:var(--trk);transition:background-color .2s,color .2s}
 .fl .fi{grid-column:1/-1;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}.fl svg{width:17px;height:17px;flex:none}
 .fl a:active{background:color-mix(in srgb,var(--ac) 24%,transparent)}
-@media(hover:hover){:is(nav.g .t:not(.on),.segi:not(.drag) button:not(.on),#sh .rst,.fl a:not(.fi)):hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}}@media(hover:hover) and (min-width:601px){.sl a.row:hover{--lift:1;transform:translateY(-1.5px)}}
+@media(hover:hover){:is(#sh .rst,.fl a:not(.fi)):hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+:is(nav.g .t:not(.on,.hit),.segi:not(.drag) button:not(.on,.hit)):hover{color:var(--ac)}.dk :is(nav.g .t:not(.on,.hit),.segi:not(.drag) button:not(.on,.hit)):hover{color:color-mix(in srgb,var(--ac) 60%,#fff)}}@media(hover:hover) and (min-width:601px){.sl a.row:hover{--lift:1;transform:translateY(-1.5px)}}
 :root{--nr:36px;--ng:10px;--np:20px}
 @media(max-width:600px){:is(.list.g.sl,.snav>.list.g.rs){padding:var(--ng);border-radius:var(--nr)}
 :is(.list.g.sl,.snav>.list.g.rs) .row{position:relative;padding-inline:var(--np);border:0;border-radius:calc(var(--nr) - var(--ng));transition:background-color .2s}

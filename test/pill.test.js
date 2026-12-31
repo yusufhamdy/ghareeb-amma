@@ -4,6 +4,7 @@
  * on the phone bar, the desktop bar and the settings:
  *   - its way through the move follows the places measured on a recording of that bar;
  *   - it is one pill: nothing else is drawn, it keeps its height, and the page does not shift;
+ *   - the item under the mouse has no pill of its own, so one pill is seen at a time;
  *   - a press gives the item its chosen colour and grows the bar, until the release;
  *   - calm motion and reduced motion: it is in its place at once.
  * The animation is read at set times, so a busy machine does not change the result. ASCII only.
@@ -80,6 +81,8 @@ test("the pill of the tabs and the settings", { timeout: 120000 }, async (t) => 
       const page = await open(390, "/"), box = await page.locator("#nv .t").nth(3).boundingBox();
       const state = () => page.evaluate(() => { const nv = document.getElementById("nv"), c = (e) => getComputedStyle(e).color, t = nv.querySelectorAll(".t"); return { wide: nv.getBoundingClientRect().width / nv.offsetWidth, lit: c(t[3]) === c(t[0]), hash: location.hash }; });
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await transitionsDone(page, "#nv .t:nth-of-type(4)");
+      assert.deepStrictEqual(await page.evaluate(() => { const s = getComputedStyle(document.querySelectorAll("#nv .t")[3]); return [s.backgroundColor, s.backgroundImage, s.boxShadow]; }), ["rgba(0, 0, 0, 0)", "none", "none"], "the tab under the mouse has no second pill");
       await page.mouse.down();
       await transitionsDone(page, "#nv");
       await transitionsDone(page, "#nv .t:nth-of-type(4)");
