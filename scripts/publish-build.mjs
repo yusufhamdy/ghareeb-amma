@@ -637,7 +637,7 @@ export function renderWordPage(r, L = AR) {
     links: v ? v.links.map(([key, url]) => ({ k: PLATFORM[key], url })) : [],
     places: r.places.map((p) => ({ ...p, surahAttr: 'href="' + L.base + '/surah/' + p.surahSlug + '.html"', ayah: renderAyah(p.no, p), ayat: WordView.ayatOf(p) })),
   });
-  const others = r.others.map((o) => ({ attr: 'href="' + L.base + '/word/' + o.slug + '.html' + o.at + '"', html: headword(r.no, o) }));
+  const others = r.others.map((o) => ({ attr: 'href="' + L.base + '/word/' + o.slug + '.html' + o.at + '"', html: headword(r.no, o), label: o.label }));
   const year = new Date().getFullYear();
   return (
     staticHead({ title, desc, path: page, ogTitle, ogDesc: desc, type: "article", jsonLd: ld, ogImage: SITE + "/og/word/" + r.slug + ".png", ogImageAlt: ogTitle, qcf: true, qcfPages: QCF.ayah(qcfTableData(), r.no, r.ayah).pages }, L) +

@@ -214,6 +214,7 @@
     down: svg(15, 2.2, '<path d="M7 10l5 5 5-5"/>', ' class="i-dn"'),
     back: svg(18, 1.9, '<path d="M5 12h14M13 6l6 6-6 6"/>', ' class="i-cv i-cr"'),
     forward: svg(18, 1.9, '<path d="M19 12H5M11 6l-6 6 6 6"/>', ' class="i-cv i-cl"'),
+    row: svg(18, 2, '<path d="M15 5l-7 7 7 7"/>'),
     replay: svg(16, 2, '<path d="M19.65 12A7.65 7.65 0 1 1 12 4.350c2.140 0 4.190.850 5.730 2.330L19.650 8.600M19.650 4.350v4.250h-4.250"/>', ' class="i-re"'),
     ig: svg(20, 1.7, '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/>', ' class="im i-pf"'),
     tt: svg(20, 1.7, '<path d="M14 4v10.500a3.500 3.500 0 1 1-3.500-3.500M14 4c.4 2.400 2 4 4.500 4.200"/>', ' class="im i-pf"'),
@@ -347,10 +348,13 @@
     return rows.filter(function (row, k) { return k !== i && k >= from && k <= from + NEAR; });
   }
 
-  // the other words of the surah: [{ attr, html }] (html: the headword)
+  // the other words of the surah, as the rows of the surah's page: [{ attr, html (the headword), label (the ayah) }]
   function related(list, surahAttr) {
-    return '<div class="g card rel"><h2>' + T.OTHERS + "</h2>" + (list.length ? '<div class="chips">' + list.map(function (o) { return '<a class="chip q" ' + o.attr + ">" + o.html + "</a>"; }).join("") + "</div>" : "") +
-      '<a class="btn o" ' + surahAttr + ">" + T.ALL + "</a></div>";
+    var rows = list.map(function (o) {
+      return '<a class="row" ' + o.attr + '><span class="w q">' + o.html + '</span><span class="m">' + T.AYAH + esc(o.label) + "</span>" + ICON.row + "</a>";
+    });
+    return '<section class="rel snav"><h2>' + T.OTHERS + "</h2>" + (rows.length ? '<div class="list g rs">' + rows.join("") + "</div>" : "") +
+      '<a class="btn o g" ' + surahAttr + ">" + T.ALL + ICON.forward + "</a></section>";
   }
 
   // The tabs: [route, name, icon]. Each moving part of an icon is named (nvh house, nvl/nvr the book's halves, nvo the

@@ -2,7 +2,7 @@
 const L = require("./lib.js"); const PAGES = require("./pages.js"); const fs = require("fs");
 const TYPES = {
   "btn-filled": ".btn:not(.o)", "btn-outlined": ".btn.o", "card": ".card", "pill": "a.pill", "h1": "h1", "sub": ".sub",
-  "muted": ".m", "pnb": ".pnb", "row": ".row", "chip": ".chip", "logo": ".logo", "footer-link": ".fl a", "search": ".sb",
+  "muted": ".m", "pnb": ".pnb", "row": ".row", "logo": ".logo", "footer-link": ".fl a", "search": ".sb",
   "list": ".list", "strip": ".strip", "dcard": ".dcard", "opt": ".opt", "dy": ".dy:not(.sw)", "h2": "h2", "para": "p",
 };
 const PROPS = ["fontSize", "fontWeight", "lineHeight", "fontFamily", "height", "borderRadius", "paddingTop", "paddingInlineStart", "borderTopWidth", "boxShadow", "backgroundColor", "color", "gap", "marginTop"];

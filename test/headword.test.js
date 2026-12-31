@@ -73,7 +73,7 @@ test("static pages: visible headwords in the mushaf spelling, the stored word in
   let n = 0;
   for (const d of ["word", "surah"]) for (const f of fs.readdirSync(path.join(PUBLIC, d)).filter((x) => x.endsWith(".html"))) {
     const html = fs.readFileSync(path.join(PUBLIC, d, f), "utf8");
-    const shown = [...html.matchAll(/<(h1 class="wd q"|a class="chip q"[^>]*|span class="q w"[^>]*)>(?:<span class="qcf qh[^>]*><span class="qcf-t">)?([^<]*)</g)].map((m) => unesc(m[2]));
+    const shown = [...html.matchAll(/<(h1 class="wd q"|span class="w q")>(?:<span class="qcf qh[^>]*><span class="qcf-t">)?([^<]*)</g)].map((m) => unesc(m[2]));
     for (const s of shown) { n++; assert.ok(dws.has(s), d + "/" + f + ": shows a headword that is not dw: " + s); assert.ok(!modern.has(s), d + "/" + f + ": modern spelling shown: " + s); }
     if (d === "word") {
       const title = unesc((html.match(/<title>([^<]*)<\/title>/) || [])[1] || "");
@@ -117,7 +117,7 @@ test("the app: visible headwords, search from both spellings, the challenge, mea
       const shown = [];
       // the official text of a headword; the page glyphs drawn beside it are not text
       const text = (e) => (e.querySelector(".qcf-t") || e).textContent;
-      const grab = () => document.querySelectorAll("#app .wd, #app .w.q, #app .chip.q, #app .dword, #sh .aw").forEach((e) => shown.push(text(e)));
+      const grab = () => document.querySelectorAll("#app .wd, #app .w.q, #app .dword, #sh .aw").forEach((e) => shown.push(text(e)));
       for (const w of W) { location.hash = "#/word/" + w.id; await wait(); grab(); }
       for (const s of S) { location.hash = "#/surah/" + s.num; await wait(); grab(); }
       for (let d = 1; d <= CH.length; d++) { location.hash = "#/day/" + d; await wait(); grab(); }

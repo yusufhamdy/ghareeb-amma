@@ -14,7 +14,7 @@ const ratio = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + 0.0
     const ctx = await br.newContext({ viewport: { width: W, height: 900 }, deviceScaleFactor: 2 });
     await ctx.addInitScript((s) => { localStorage.setItem("gq-set", JSON.stringify(s)); localStorage.setItem("gq-ld", "1"); localStorage.setItem("gq-prog", JSON.stringify({ done: [1] })); }, { style, mode, pal, gl: 3, gv: 2, snd: false, cm: true });
     const p = await ctx.newPage(); await p.goto(base + "/", { waitUntil: "load" }); await p.waitForSelector("#app h1"); await p.evaluate(() => document.fonts.ready);
-    const targets = [["#/word/80-0", ".cw .pnb .ps", "pill line"], ["#/surah/80", ".cw a.pnb .ps", "pill line"], ["#/challenge", ".cg .dy.lk", "locked day"], ["/word/abasa-28.html", ".chips .chip", "static chip"], ["/word/abasa-28.html", ".cw a.pnb .ps", "pill line (static)"]];
+    const targets = [["#/word/80-0", ".cw .pnb .ps", "pill line"], ["#/surah/80", ".cw a.pnb .ps", "pill line"], ["#/challenge", ".cg .dy.lk", "locked day"], ["/word/abasa-28.html", ".rel .row .m", "word card (static)"], ["/word/abasa-28.html", ".cw a.pnb .ps", "pill line (static)"]];
     for (const [where, sel, kind] of targets) {
       if (where.startsWith("#")) { if (!p.url().includes("127.0.0.1") || p.url().includes(".html")) { await p.goto(base + "/", { waitUntil: "load" }); await p.waitForSelector("#app h1"); } await p.evaluate((h) => { location.hash = h; }, where); await p.waitForTimeout(250); }
       else { await p.goto(base + where, { waitUntil: "load" }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); }

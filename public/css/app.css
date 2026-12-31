@@ -128,9 +128,9 @@ nav.g .t.nvm .nvh{animation:nv-hop .4s ease-out}nav.g .t.nvm .nvl{animation:nv-o
 @media(hover:hover){.list:not(.sl):not(.rs) a.row:hover{background:color-mix(in srgb,var(--ac) 10%,transparent);transform:none;box-shadow:none;border-color:var(--ln)}}
 .btn{gap:8px}.btn svg{flex:none}
 @property --lift{syntax:"<number>";inherits:false;initial-value:0}
-.btn,.opt,.pnb,.chip,.ply,.dcard,a.g,button.g{transition:--lift .25s ease-out,transform .2s ease-out}
-@media(hover:hover){:is(a.g,button.g,.btn,.opt,.pnb,.chip,.ply,.dcard,.list.rs a.row):not(:disabled):where(:not([aria-disabled="true"])):hover{--lift:1}}
-:is(a.g,button.g,.btn,.opt,.pnb,.chip):where(:not([aria-disabled="true"])):active{transform:scale(.96)}
+.btn,.opt,.pnb,.ply,.dcard,a.g,button.g{transition:--lift .25s ease-out,transform .2s ease-out}
+@media(hover:hover){:is(a.g,button.g,.btn,.opt,.pnb,.ply,.dcard,.list.rs a.row):not(:disabled):where(:not([aria-disabled="true"])):hover{--lift:1}}
+:is(a.g,button.g,.btn,.opt,.pnb):where(:not([aria-disabled="true"])):active{transform:scale(.96)}
 .opt:active{transform:none!important}
 .ogi{display:inline-block;width:24px;height:16px;vertical-align:-2px}
 .so{position:relative;isolation:isolate}
@@ -217,18 +217,18 @@ svg.i-lk.shk,svg.qx.rv{animation:i-shake .4s ease-in-out}svg.qk.rv path{stroke-d
 .dw [data-a="done"]{min-width:140px}
 @keyframes rise{from{transform:translateY(16px)}to{transform:none}}
 .dw .dcard{animation:rise .5s cubic-bezier(.3,1.2,.5,1) both;animation-delay:var(--d,0ms)}
-.btn,.opt,.row,.pnb,.dy,.chip,.so,.seg,.toast,.rc{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.cm #gear,.cm .pg>*:not(header),.cm .pgs>*:not(header),.cm nav.g,.cm nav.g .ind,.cm nav.g .t,.cm nav.g .t:active,.cm nav.g .t.on svg,.cm .lb i,.cm .btn,.cm .opt,.cm .pnb,.cm .chip,.cm a.g,.cm button.g,.cm .list.rs .row,.cm .list:not(.sl):not(.rs) .row,.cm .so,.cm .so:before,.cm .acts,.cm .strip,.cm .dcard,.cm .dcard .chev,.cm .ld,.cm .tg i:after,.cm .rou{animation:none;transition:none}
+.btn,.opt,.row,.pnb,.dy,.so,.seg,.toast,.rc{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.cm #gear,.cm .pg>*:not(header),.cm .pgs>*:not(header),.cm nav.g,.cm nav.g .ind,.cm nav.g .t,.cm nav.g .t:active,.cm nav.g .t.on svg,.cm .lb i,.cm .btn,.cm .opt,.cm .pnb,.cm a.g,.cm button.g,.cm .list.rs .row,.cm .list:not(.sl):not(.rs) .row,.cm .so,.cm .so:before,.cm .acts,.cm .strip,.cm .dcard,.cm .dcard .chev,.cm .ld,.cm .tg i:after,.cm .rou{animation:none;transition:none}
 .cm .dcard.open .chev,.cm nav.g .t:active{transform:none}
 .cm :is(svg.i-cv,.dkn svg){transform:none!important;transition:none!important}.cm :is(svg.im,svg.im *,svg.i-lk,svg.rv,svg.rv *,.pnb .ps svg,.dck path,.dlb>span){animation:none!important;transition:none!important}
-.cm :is(a.g,button.g,.btn,.opt,.pnb,.chip,a.row):hover,.cm :is(a.g,button.g,.btn,.opt,.pnb,.chip):active,.cm a.row:hover{transform:none!important}.cm .so:before{transform:none!important}
+.cm :is(a.g,button.g,.btn,.opt,.pnb,a.row):hover,.cm :is(a.g,button.g,.btn,.opt,.pnb):active,.cm a.row:hover{transform:none!important}.cm .so:before{transform:none!important}
 .cm .reelstrip{transition:opacity .3s}
 @media(prefers-reduced-motion:reduce){
 nav.g .t svg *{animation:none!important}
-#gear,.pg>*:not(header),.pgs>*:not(header),nav.g,nav.g .ind,nav.g .t,nav.g .t:active,nav.g .t.on svg,.lb i,.btn,.opt,.pnb,.chip,a.g,button.g,.list.rs .row,.list:not(.sl):not(.rs) .row,.so,.so:before,.acts,.strip,.dcard,.dcard .chev,.ld,.tg i:after,.rou{animation:none;transition:none}
+#gear,.pg>*:not(header),.pgs>*:not(header),nav.g,nav.g .ind,nav.g .t,nav.g .t:active,nav.g .t.on svg,.lb i,.btn,.opt,.pnb,a.g,button.g,.list.rs .row,.list:not(.sl):not(.rs) .row,.so,.so:before,.acts,.strip,.dcard,.dcard .chev,.ld,.tg i:after,.rou{animation:none;transition:none}
 .dcard.open .chev,nav.g .t:active{transform:none}
 :is(svg.i-cv,.dkn svg){transform:none!important;transition:none!important}:is(svg.im,svg.im *,svg.i-lk,svg.rv,svg.rv *,.pnb .ps svg,.dck path,.dlb>span){animation:none!important;transition:none!important}
-:is(a.g,button.g,.btn,.opt,.pnb,.chip,a.row):hover,:is(a.g,button.g,.btn,.opt,.pnb,.chip):active,a.row:hover{transform:none!important}.so:before{transform:none!important}
+:is(a.g,button.g,.btn,.opt,.pnb,a.row):hover,:is(a.g,button.g,.btn,.opt,.pnb):active,a.row:hover{transform:none!important}.so:before{transform:none!important}
 .reelstrip{transition:opacity .3s}
 }
 @media(max-width:600px){
@@ -288,7 +288,7 @@ html.dk[data-pal=def]{--logo:url(/logo-night-green.svg)}html.dk[data-pal=gold]{-
 .btn.o svg{color:var(--ac)}
 .ply{width:52px;height:52px;flex:none;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ac);background:linear-gradient(180deg,var(--k1),var(--k2));box-shadow:inset 0 1px 1px var(--kr),0 calc(8px + 3px*var(--lift,0)) calc(16px + 4px*var(--lift,0)) calc(-8px + 2px*var(--lift,0)) var(--sh),0 0 0 .5px var(--edge)}
 .i-pause,.playing .i-play{visibility:hidden}.playing .i-pause{visibility:visible}
-:is(a.g,button.g,.btn,.opt,.pnb,.chip,.ply,.dcard){transition:--lift .25s ease-out,transform .42s cubic-bezier(.3,1.45,.5,1)}:is(a.g,button.g,.btn,.opt,.pnb,.chip,.ply):where(:not([aria-disabled="true"])):active{transform:scale(.95);transition-duration:.25s,.08s}
+:is(a.g,button.g,.btn,.opt,.pnb,.ply,.dcard){transition:--lift .25s ease-out,transform .42s cubic-bezier(.3,1.45,.5,1)}:is(a.g,button.g,.btn,.opt,.pnb,.ply):where(:not([aria-disabled="true"])):active{transform:scale(.95);transition-duration:.25s,.08s}
 .ply :is(.i-play,.i-pause){transform-origin:50% 50%;transition:transform .32s cubic-bezier(.3,1.3,.5,1),opacity .16s,visibility .16s}.i-pause,.playing .i-play{opacity:0;transform:scale(.5) rotate(-40deg)}.playing .i-pause{opacity:1;transform:none}
 .cda .btn svg{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}.cda .btn:active svg{transform:translateX(calc(5px*var(--way,-1)))}@media(hover:hover){.cda .btn:hover svg{transform:translateX(calc(5px*var(--way,-1)))}}[dir=ltr]{--way:1}
 .ply{position:relative}.ply.wait::after,.lb i{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,transparent 25%,var(--ac));-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:ring .95s linear infinite}@keyframes ring{to{transform:rotate(1turn)}}
@@ -324,7 +324,7 @@ mark::before{border-radius:9px;background:var(--hl)}
 .wd .qh.q2.hafs:not(.on)>.qcf-t{white-space:normal;text-wrap:balance}
 .wd .qcf.qh,.wd .qh:not(.hafs){display:block;margin:calc(-1*var(--sa)) 0 calc(-1*var(--sz))}
 .wd{color:var(--hw);container-type:inline-size;width:100%;text-align:center;line-height:1.5;font-size:var(--fs)}h1.wd{font-size:var(--fs);padding:0}
-.row .w,.dword,.reelrow,.chip{color:var(--hw)}
+.row .w,.dword,.reelrow{color:var(--hw)}
 :root{--pill:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5));--pills:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(30,107,80,.12),0 6px 14px -6px var(--sh);--pn:color-mix(in srgb,var(--b1) 16%,#fff);--pn2:color-mix(in srgb,var(--b2) 24%,#fff)}
 .dk{--pill:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1));--pills:inset 0 1px 1px rgba(255,255,255,.55);--pn:color-mix(in srgb,var(--b1) 46%,var(--bg));--pn2:color-mix(in srgb,var(--b2) 26%,var(--bg))}
 nav.g{bottom:max(20px,env(safe-area-inset-bottom));width:min(440px,calc(100% - 40px));height:66px;border-radius:33px;padding:5px;color:#26332C;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.44))}
@@ -416,10 +416,8 @@ body:has(.sc) nav.g{backdrop-filter:blur(var(--bl)) saturate(var(--sat,160%))!im
 .cw .pnb{height:66px;column-gap:12px;padding-inline:14px 18px;font-weight:600}.cw .nx{padding-inline:18px 14px}.cw .pnb>svg{width:38px;height:38px;padding:10px;border-radius:50%;background:color-mix(in srgb,var(--ac) 14%,transparent)}.cw .pnb .ps{font-size:13px;font-weight:500;color:color-mix(in srgb,var(--mu) 60%,var(--tx))}@media(max-width:400px){.cw .pnb{column-gap:8px;padding-inline:12px 10px;font-size:15px}.cw .nx{padding-inline:10px 12px}.cw .pnb>svg{width:32px;height:32px;padding:8px}}
 .dk :is(.mcard .msr,.hch small,.sl .m,.snav .m,.dbody .m){color:color-mix(in srgb,var(--mu) 70%,var(--tx))}
 .cw.wnv{grid-template-areas:"p n";margin-top:4px}
-.rel{display:flex;flex-direction:column;gap:22px;align-items:center}.chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.chip{display:inline-flex;align-items:center;justify-content:center;min-height:72px;padding:12px 24px;border-radius:26px;font-size:32px;line-height:1.5;background:linear-gradient(145deg,var(--gb),color-mix(in srgb,var(--gb) 40%,transparent) 50%,var(--gb));box-shadow:inset 0 0 0 1px var(--gbr),0 0 0 .5px var(--edge),0 calc(6px + 6px*var(--lift,0)) calc(12px + 6px*var(--lift,0)) -10px var(--sh)}
-.chip .qh{display:block;margin:calc(var(--a1,var(--a,0))*-1em) 0 calc(var(--z1,var(--z,0))*-1em)}.chip .qh.q2{font-size:1em}.chip .qh.q2>.qcf-g>.w{white-space:nowrap}
-@media(max-width:600px){.chip{min-height:64px;padding:10px 20px;border-radius:24px;font-size:28px}}
+.rel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px 12px;margin-top:20px}.rel h2{margin:0 4px}.rel>.list{grid-area:2/1/auto/-1}
+@media(max-width:600px){.rel{grid-template-columns:1fr}.rel>.list{grid-area:auto}.rel>.btn{justify-self:center}.rel.snav .list.rs .row{min-height:74px}.rel.snav .row>.w{--fs:36px;font-size:36px}}
 .btn.rpt{align-self:center;height:46px;padding:0 20px;font-size:14.5px;font-weight:500}
 nav.g[style*="--i:-1"] .ind{display:none}
 .sub{line-height:1.7}.nar,.chp{display:flex;flex-direction:column;gap:20px}
@@ -618,6 +616,7 @@ header>.lng:last-child{margin-inline-end:0}#app header>.lng{margin-inline-end:58
 @media(max-width:480px){[dir=ltr] :is(.pickr b,.setr .rcn){font-size:15px}[dir=ltr] .hmd h2{font-size:19px}}
 @media(max-width:430px){[dir=ltr] .hch h2{font-size:18px;white-space:nowrap}}@media(min-width:1024px){[dir=ltr] .hch h2{max-width:165px;line-height:1.3}[dir=ltr] .snav>.list.rs{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1024px) and (max-width:1199px){.snav>.list.rs{grid-template-columns:repeat(3,1fr)}[dir=ltr] .snav>.list.rs{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){[dir] .rel.snav>.list.rs{grid-template-columns:repeat(4,1fr)}}@media(min-width:1024px) and (max-width:1199px){[dir] .rel.snav>.list.rs{grid-template-columns:1fr 1fr}}
 [dir=ltr] :is(.mn,.dmn,.opt,.row .t>div){unicode-bidi:plaintext}
 .para{font-size:17px;line-height:1.95;margin:0 0 14px}
 .legal{max-width:680px;margin:0 auto;padding:22px 18px 60px}
