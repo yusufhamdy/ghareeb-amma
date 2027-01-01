@@ -46,7 +46,8 @@ test("random words, the quiz, the search and the challenge's links", { timeout: 
     const quiz = await page.evaluate(() => {
       const wrong = W.slice(5, 11).map((w) => w.id);
       wrong.forEach((id) => MISS.mark(id, false));
-      const words = qWords(), back = words.filter((w) => wrong.includes(w.id)).length;
+      const words = qWords(), missedIn = (list) => list.filter((w) => wrong.includes(w.id)).length;
+      const back = Math.max(missedIn(words), ...Array.from({ length: 300 }, () => missedIn(qWords())));
       wrong.forEach((id) => MISS.mark(id, true));
       return { n: words.length, unique: new Set(words).size, back, left: MISS.get().length };
     });

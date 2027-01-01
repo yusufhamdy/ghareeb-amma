@@ -247,7 +247,7 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
    `@media(hover:hover)`, and nothing is reachable by hover only.
 3. **Sliding pills** move with `pillMove()` only, like Instagram's bar on iOS 26: one plain pill slides under the items on a
    spring (0.42 s), passes its place by about 2% of the way and settles. No lens, no magnified copy of the labels, no second
-   look on the way, and no background on the item under the mouse (only its text changes colour): one pill is seen at a time. A press gives the item its chosen colour at once and grows the bar by 3% until the release. The same for
+   look on the way, and no background on the item under the mouse (only its text changes colour): one pill is seen at a time. A press gives the item its chosen colour at once; the bar itself never moves or changes size on a touch, and a label keeps its weight when it is chosen, so its width stays the same. The same for
    every option and every distance.
 4. **Focus.** A key press shows the 2 px accent ring; a mouse or touch press does not (`data-ptr` on `<html>`).
 5. **Touch.** A target is at least 44 px each way, with 8 px between neighbouring buttons.

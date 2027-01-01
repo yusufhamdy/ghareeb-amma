@@ -183,6 +183,11 @@
     "an-naziat-25": {},
     "an-naziat-33": {},
     "an-naziat-38": {},
+    "al-ghashiyah-11": {},
+    "al-inshiqaq-23": {},
+    "an-naziat-17": {},
+    "al-fil-2": {},
+    "al-fajr-18": {},
     // the same meaning as a word that is drawn already: its drawing
     "an-naziat-29": { f: "al-falaq-3", dark: true },
     "an-naziat-30": { f: "ash-shams-6" },
@@ -196,6 +201,8 @@
     "an-naziat-32": { f: "an-naba-7" },
     "al-mutaffifin-3-2": { f: "al-mutaffifin-1" },
     "ash-shams-8": { f: "al-balad-10" },
+    "an-naba-14": { f: "an-naba-14-2" },
+    "an-naba-35": { f: "al-ghashiyah-11" },
     "an-naziat-18": { f: "abasa-3" }
   };
   // raise it (and CLIP_CACHE in sw.js) when a published drawing changes: browsers keep the files for a week

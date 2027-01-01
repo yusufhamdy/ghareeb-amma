@@ -5,7 +5,7 @@
  *   - its way through the move follows the places measured on a recording of that bar;
  *   - it is one pill: nothing else is drawn, it keeps its height, and the page does not shift;
  *   - the item under the mouse has no pill of its own, so one pill is seen at a time;
- *   - a press gives the item its chosen colour and grows the bar, until the release;
+ *   - a press gives the item its chosen colour; the bar and its labels stay still from the press to after the release;
  *   - calm motion and reduced motion: it is in its place at once.
  * The animation is read at set times, so a busy machine does not change the result. ASCII only.
  */
@@ -77,23 +77,26 @@ test("the pill of the tabs and the settings", { timeout: 120000 }, async (t) => 
       assert.ok(r.off < 1.5, name + ": it ends on the chosen item (" + r.off + ")");
       await page.context().close();
     }
-    {
-      const page = await open(390, "/"), box = await page.locator("#nv .t").nth(3).boundingBox();
-      const state = () => page.evaluate(() => { const nv = document.getElementById("nv"), c = (e) => getComputedStyle(e).color, t = nv.querySelectorAll(".t"); return { wide: nv.getBoundingClientRect().width / nv.offsetWidth, lit: c(t[3]) === c(t[0]), hash: location.hash }; });
+    for (const width of [360, 390, 834, 1280]) {
+      const page = await open(width, "/"), box = await page.locator("#nv .t").nth(3).boundingBox();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await transitionsDone(page, "#nv .t:nth-of-type(4)");
-      assert.deepStrictEqual(await page.evaluate(() => { const s = getComputedStyle(document.querySelectorAll("#nv .t")[3]); return [s.backgroundColor, s.backgroundImage, s.boxShadow]; }), ["rgba(0, 0, 0, 0)", "none", "none"], "the tab under the mouse has no second pill");
+      await transitionsDone(page, "#nv");
+      assert.deepStrictEqual(await page.evaluate(() => { const s = getComputedStyle(document.querySelectorAll("#nv .t")[3]); return [s.backgroundColor, s.backgroundImage, s.boxShadow]; }), ["rgba(0, 0, 0, 0)", "none", "none"], width + ": the tab under the mouse has no second pill");
+      await page.evaluate(() => {
+        const places = () => [document.getElementById("nv"), ...document.querySelectorAll("#nv .t,#nv .t svg,#nv .t span")].flatMap((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+        const first = places();
+        window.barMoved = 0;
+        (function look() { places().forEach((v, i) => { window.barMoved = Math.max(window.barMoved, Math.abs(v - first[i])); }); requestAnimationFrame(look); })();
+      });
       await page.mouse.down();
       await transitionsDone(page, "#nv");
-      await transitionsDone(page, "#nv .t:nth-of-type(4)");
-      const down = await state();
-      assert.ok(Math.abs(down.wide - 1.03) < 0.004, "a press grows the bar by 3% (" + down.wide + ")");
-      assert.ok(down.lit, "the pressed tab has its chosen colour before the release");
-      assert.notStrictEqual(down.hash, "#/quiz", "nothing opens before the release");
+      const down = await page.evaluate(() => { const c = (e) => getComputedStyle(e).color, t = document.querySelectorAll("#nv .t"); return { lit: c(t[3]) === c(t[0]), hash: location.hash }; });
+      assert.ok(down.lit, width + ": the pressed tab has its chosen colour before the release");
+      assert.notStrictEqual(down.hash, "#/quiz", width + ": nothing opens before the release");
       await page.mouse.up();
       await page.waitForFunction(() => location.hash === "#/quiz");
       await transitionsDone(page, "#nv");
-      assert.ok(Math.abs((await state()).wide - 1) < 0.004, "the release brings the bar back");
+      assert.ok(await page.evaluate(() => window.barMoved) < 0.5, width + ": the bar and its labels stay still");
       await page.context().close();
     }
     for (const [name, set, motion] of [["calm motion", { cm: true }], ["reduced motion", {}, "reduce"]]) {
