@@ -277,7 +277,7 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
   scripts are of one version. Everything else is cache-first.
 - Recitations (`/audio/`) are not precached. The first play keeps the whole file in the separate cache
   `ghareeb-audio-v2`, which survives a version bump (raise its number when a published recitation is corrected), and byte ranges are cut from it, so a played ayah plays offline.
-  The drawings (`/clips/`) work the same way in `ghareeb-clips-v2`; when a published drawing changes, raise that number and `CLIP_SET` in `word-view.js`. The oldest files go when there are more than 400
+  The drawings (`/clips/`) work the same way in `ghareeb-clips-v3`; when a published drawing changes, raise that number and `CLIP_SET` in `word-view.js`. The oldest files go when there are more than 400
   recitations or 120 drawing files.
 - `test/public-isolation.test.js` pins the cache name and checks the worker precaches no
   Firebase file. Bump the version on any release that changes cached files (runbook 10.6).

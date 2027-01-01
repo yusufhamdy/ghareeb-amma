@@ -206,7 +206,7 @@
     "an-naziat-18": { f: "abasa-3" }
   };
   // raise it (and CLIP_CACHE in sw.js) when a published drawing changes: browsers keep the files for a week
-  var CLIP_SET = "?v=2";
+  var CLIP_SET = "?v=3";
   // words that are never drawn (the religious rule in the handbook): their page points to the video instead
   var VIDEO_ONLY = ["al-ikhlas-2", "al-humazah-4", "al-qariah-9", "al-layl-14", "al-layl-11", "al-mutaffifin-7", "al-mutaffifin-19",
     "al-mutaffifin-27", "al-ghashiyah-15", "al-ghashiyah-16", "al-alaq-18", "ad-duha-3", "at-takwir-24", "al-inshiqaq-11", "al-inshiqaq-14"];
