@@ -155,7 +155,7 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   from the first moment of the motion to the last. `public/clips/<slug>.mp4` and `.webp` (silent H.264, 720 px wide, under 500 KB). `CLIPS` in
   `word-view.js` lists the words that have one, `VIDEO_ONLY` the words that show the watch-the-video card instead.
   `public/scene.js` plays a clip once when it is on screen and leaves it on its last moment. `<slug>-start.webp` (the
-  first frame of the video) shows until the video plays; `<slug>.webp` (the end) only with data saver, reduced motion,
+  first frame of the video) shows until the video plays, so a clip has no still start: its motion begins within about a third of a second; `<slug>.webp` (the end) only with data saver, reduced motion,
   "stop motion" or a video that can't play.
 - **Recitations.** `public/audio/<reciter>/<surah><ayah>.mp3` (three digits each, mono). `public/player.js` holds the
   list of reciters, the picker and the small player; the choice is kept on the device (`gq-rec`).
@@ -277,7 +277,7 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
   scripts are of one version. Everything else is cache-first.
 - Recitations (`/audio/`) are not precached. The first play keeps the whole file in the separate cache
   `ghareeb-audio-v2`, which survives a version bump (raise its number when a published recitation is corrected), and byte ranges are cut from it, so a played ayah plays offline.
-  The drawings (`/clips/`) work the same way in `ghareeb-clips-v4`; when a published drawing changes, raise that number and `CLIP_SET` in `word-view.js`. The oldest files go when there are more than 400
+  The drawings (`/clips/`) work the same way in `ghareeb-clips-v5`; when a published drawing changes, raise that number and `CLIP_SET` in `word-view.js`. The oldest files go when there are more than 400
   recitations or 120 drawing files.
 - `test/public-isolation.test.js` pins the cache name and checks the worker precaches no
   Firebase file. Bump the version on any release that changes cached files (runbook 10.6).
