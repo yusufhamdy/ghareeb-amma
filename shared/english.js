@@ -213,7 +213,7 @@ const MEANINGS = {
   "al-inshiqaq-18": ["e5450bbb", "Its light became full."],
   "al-inshiqaq-19": ["c527a7d4", "Successive stages and states: from the drop of fluid (nutfah) to death, then the resurrection."],
   "al-inshiqaq-23": ["9ca82691", "They hide in their hearts."],
-  "al-inshiqaq-25": ["2397f2c9", "Cut off."],
+  "al-inshiqaq-25": ["617c03ae", "Neither cut off nor reduced."],
   "al-mutaffifin-1": ["03fe0bfc", "Those who give less than the due measure and weight."],
   "al-mutaffifin-2": ["065597fe", "They take their right in full."],
   "al-mutaffifin-3": ["6b4591b0", "They sold to people by measure."],
