@@ -34,7 +34,7 @@ const LOOK = () => {
   const patch = nv.querySelector(".npatch"), n = (k) => +patch.getAttribute(k);
   return { fixed: [nv, ...nv.querySelectorAll(".t,.t svg")].flatMap(box), patch: { mid: n("x") + n("width") / 2 - 16, w: n("width"), h: n("height"), top: n("y") },
     bar: nv.offsetHeight, barWidth: nv.offsetWidth, lift: +getComputedStyle(nv.querySelector(".glv")).getPropertyValue("--p"),
-    outline: nv.querySelector(".nglow").getBBox().height, room: nv.querySelector(".gls").offsetHeight, hash: location.hash };
+    outline: nv.querySelectorAll(".nedge")[1].getBBox().height, room: nv.querySelector(".glv").clientHeight, hash: location.hash };
 };
 // what the lens shows, read from its canvas: how many pixels are painted, how many of them by colours that part (they are
 // neither the colour of a chosen tab nor a grey), and how large the picture is
@@ -94,6 +94,7 @@ test("the bottom bar's lens", { timeout: 240000 }, async (t) => {
           const through = await page.evaluate(LENS);
           assert.ok(through.cut[0] && !through.cut[2] && !through.cut[3], name + ": the tab under the lens is seen only through it, the others are untouched");
           assert.ok(through.painted > 300, name + ": the lens shows the tab");
+          assert.ok(await page.evaluate(() => { const c = [...document.querySelectorAll("#nv .t")]; return document.getElementById("nv").hasAttribute("data-held") && c.every((t) => getComputedStyle(t.querySelector("svg")).fill === "none"); }), name + ": only what the lens shows is chosen");
           for (const k of [0.1, 0.2, 0.3, 0.4, 0.5]) await page.evaluate(TOUCH, ["pointermove", k]);
           const half = (rest.fixed[4] + rest.fixed[6] / 2 + rest.fixed[12] + rest.fixed[14] / 2) / 2 - rest.fixed[0];
           await page.waitForFunction((x) => { const e = document.querySelector("#nv .npatch"); return Math.abs(+e.getAttribute("x") + e.getAttribute("width") / 2 - 16 - x) < 1.5; }, half);

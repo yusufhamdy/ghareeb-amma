@@ -91,8 +91,8 @@ test("the pill of the tabs and the settings", { timeout: 120000 }, async (t) => 
       });
       await page.mouse.down();
       await transitionsDone(page, "#nv");
-      const down = await page.evaluate(() => { const c = (e) => getComputedStyle(e).color, t = document.querySelectorAll("#nv .t"); return { lit: c(t[3]) === c(t[0]), hash: location.hash }; });
-      assert.ok(down.lit, width + ": the pressed tab has its chosen colour before the release");
+      const down = await page.evaluate(() => { const c = (e) => getComputedStyle(e).color, t = document.querySelectorAll("#nv .t"); return { lit: innerWidth < 1024 ? document.getElementById("nv").hasAttribute("data-held") : c(t[3]) === c(t[0]), hash: location.hash }; });
+      assert.ok(down.lit, width + ": the pressed tab is shown as chosen before the release (phone and tablet: by the lens, nav-glass.test.js)");
       assert.notStrictEqual(down.hash, "#/quiz", width + ": nothing opens before the release");
       await page.mouse.up();
       await page.waitForFunction(() => location.hash === "#/quiz");
