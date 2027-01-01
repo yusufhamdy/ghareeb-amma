@@ -1,8 +1,8 @@
 {
  "meta": {
   "version": 2,
-  "generatedAtUtc": "2026-12-29T21:57:49.073Z",
-  "headCommit": "2da2d53592f171e2fd158abda3b883d8eca94a1b",
+  "generatedAtUtc": "2027-01-01T12:25:08.840Z",
+  "headCommit": "8f3c4fef18fdb391ce77e7ca0d9d2088383be3c5",
   "method": "sha256 of every JSON leaf (fields) or of the raw bytes (hashes); committed files only; no normalization"
  },
  "fields": {
@@ -1121,8 +1121,8 @@
    "[24].ayahs[12].source": "3e5889bb85763d21cf99f7b60afc9c282e43fc8d89d46b2b98376bc045b27fca",
    "[24].ayahs[13].label": "0234a350f4d56ae45c5ece57b08c54496f372bc570bd83a465fb6d2d85531479",
    "[24].ayahs[13].segments[0].after": "6f3413c0396da64fc1e5ec1af60f2511a94958081e3d82b5a21f798f3a203818",
-   "[24].ayahs[13].segments[0].before": "884f6a4a468e784da32ed53430da78376a4972bc582bc467daed4c3ed7df242d",
-   "[24].ayahs[13].segments[0].hl": "e2a2b339b98517a7132a63597ddb9ce85db07601f667130a1a7ce6c1d8e45a10",
+   "[24].ayahs[13].segments[0].before": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+   "[24].ayahs[13].segments[0].hl": "ce6ebfba63ef5252973dc903373770c8656e6c637f587925219ba3fc923e7474",
    "[24].ayahs[13].segments[0].num": "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a",
    "[24].ayahs[13].source": "3e5889bb85763d21cf99f7b60afc9c282e43fc8d89d46b2b98376bc045b27fca",
    "[24].ayahs[14].label": "046419ca5ecebeb34fdfe9dde8106ccee5ce39f8e4dd115e8ef20b869f8bed82",
@@ -1156,7 +1156,7 @@
    "[24].meanings[10]": "ad2f192ec363f27b6e0f0b8e7d912cc250eba368a2077fc28f5d31874cdaba5d",
    "[24].meanings[11]": "f7343a26fbadc9fc33bae7387b9a5dc5d80a1d8a74adaf53c53c54fd3c91b25e",
    "[24].meanings[12]": "648aa16026473a8c576177b211385af1e6936cdbf478477d775070a047b60c2f",
-   "[24].meanings[13]": "040643d603513da29cbcd0298000b120dcd47d354985eb859555baf73cf5d15a",
+   "[24].meanings[13]": "0c2d0db4fa9062db71cc5b7fb747594a7af4de2e9adbe3f6e13cc9f18d0d991c",
    "[24].meanings[14]": "6df97ea6f1d060b86a7fd192dbeef4449e371fd2cc56ee42522687663bbbf137",
    "[24].meanings[15]": "6732cb4f55e65dd82f072db39862bfda66e74c023767efc4f1076028279cddc3",
    "[24].meanings[16]": "0f244c6d453a19a0a8471b9ad88f4e2a7040f4409748ba634bfafef39265f213",
@@ -1175,7 +1175,7 @@
    "[24].words[10]": "e8d1a2a67de02e650312d9a50b4a4923a4ce487b009c77f99200c54be450f5ea",
    "[24].words[11]": "c42d4aa7603f85ad837fe0ac1d87f250124f4bf5f4c7ddbcd547f553477ce093",
    "[24].words[12]": "cc42cac862ab73e3b527201eb5f8dc8f9498b785c8ebaeb4663a202d6cbcc701",
-   "[24].words[13]": "a3bab0243b3a212f2eb6d355b853488d34cc3db1f55b6899de814e5494f901f4",
+   "[24].words[13]": "8fa25fd29966a56406072085164b3e4212b505b5af7623f189cc28db6c4bcad0",
    "[24].words[14]": "20e8371e1302560e7e9cbe985f821d49712c6a3a2c67070abe7e78765aa1241f",
    "[24].words[15]": "c6de377e1573572ba31eeed99ca9363018aba1e5e6a5fe9f39ad4c6d0c813484",
    "[24].words[16]": "5c45e820e8d54671568eb574757a9595c17899038fecda870a11b444fe023068",

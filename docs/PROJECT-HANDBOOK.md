@@ -277,7 +277,7 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
   scripts are of one version. Everything else is cache-first.
 - Recitations (`/audio/`) are not precached. The first play keeps the whole file in the separate cache
   `ghareeb-audio-v2`, which survives a version bump (raise its number when a published recitation is corrected), and byte ranges are cut from it, so a played ayah plays offline.
-  The drawings (`/clips/`) work the same way in `ghareeb-clips-v3`; when a published drawing changes, raise that number and `CLIP_SET` in `word-view.js`. The oldest files go when there are more than 400
+  The drawings (`/clips/`) work the same way in `ghareeb-clips-v4`; when a published drawing changes, raise that number and `CLIP_SET` in `word-view.js`. The oldest files go when there are more than 400
   recitations or 120 drawing files.
 - `test/public-isolation.test.js` pins the cache name and checks the worker precaches no
   Firebase file. Bump the version on any release that changes cached files (runbook 10.6).
@@ -329,7 +329,8 @@ Every path below is readable by admins only; the public site never reads Firesto
     that opens the page at that place (`#/word/<id>/<surah>-<ayah>` in the app, `/word/<slug>.html#<surah>-<ayah>`).
   - `reelIg`, `reelTt`, `reelYt`: links to a video about this word. The word page shows them like the links of its
     challenge day, and before them.
-  `data/new-words.json` and `shared/new-words.js` hold the 206 words, the sources and the places added in 2026-12.
+  `data/new-words.json` and `shared/new-words.js` hold the 206 words, the sources and the places added in 2026-12. A correction to one of
+  these words before the launch is made in the file (`words` are its positions in the ayah), then in `public/words.json`.
 - **`rev`:** every save of `public/data` raises `rev` by exactly 1, and writes `snapshots/{rev}` and `history/{rev}`
   in the same transaction. The rules enforce all of this (section 6).
 - **`baseline`:** the first save after version history was released (or after any write made outside the admin)

@@ -183,7 +183,7 @@ const MEANINGS = {
   "al-fajr-13": ["35efb5e4", "A severe punishment."],
   "al-fajr-14": ["d18e15ff", "He watches the deeds of His servants; nothing of them escapes Him."],
   "al-fajr-16": ["d771416e", "Restricted."],
-  "al-fajr-18": ["18d6bf49", "Urge one another."],
+  "al-fajr-18": ["b4d99478", "And you do not urge one another to feed the poor."],
   "al-fajr-20": ["fcc7bd82", "Very much, to excess."],
   "al-fajr-21": ["92503440", "Is shaken, its parts breaking one another."],
   "al-fajr-27": ["b6c9673b", "At rest in the remembrance of Allah and faith in Him."],
