@@ -4,15 +4,15 @@
  * The bar never moves and never changes size. At rest the chosen tab is a lighter patch inside the glass. While a finger
  * is on the bar, and while the patch travels, the patch is a clear lens that reaches SWELL px over the top and the
  * bottom of the bar. The bar and the lens are cut from the same glass and share one outline: the bar's edge stops where
- * the lens begins. The bar brightens a little, and what lies under the lens bends:
- *   icons   their lines are redrawn point by point through the lens, so they stretch in every browser, Safari included
- *   labels  stretch and lean with the lens (text cannot be bent point by point)
- *   page    the edge of the lens refracts the page behind the bar (Chromium only, see glass.js)
- * Glass bends blue more than red. So each of these is taken apart into its red, green and blue, each part goes through
- * the lens with its own strength, and the three are put together again: where the lens does not bend, they give the
- * first colour back, and where it bends the colours part. The faster the lens moves, the further they part.
- * The place of the lens is the place of .ind, which liquidDrag() and
- * pillMove() move; .ind itself is not drawn here. Calm motion and reduced motion: the patch only. ASCII-ONLY.
+ * the lens begins. What lies under the lens is seen only through it: the tabs are cut out where the lens is, and the
+ * same tabs are drawn there by the graphics card (WebGL, so Safari too), pixel by pixel:
+ *   middle  clear and a little larger
+ *   rim     the glass is round, so it bends the picture, more and more up to the edge, until it turns over
+ *   colour  glass bends each colour of light by its own amount: every pixel adds up BANDS of them, from red to violet.
+ *           Where nothing bends they are the plain colour again, at the rim they part into a rainbow
+ * The page behind the bar bends in Chromium only (see glass.js); no browser gives its picture to a shader.
+ * The place of the lens is the place of .ind, which liquidDrag() and pillMove() move; .ind itself is not drawn here.
+ * Calm motion, reduced motion, no WebGL: the patch only. ASCII-ONLY.
  */
 (function () {
   "use strict";
@@ -21,16 +21,16 @@
 
   var PAD = 16;        // room around the bar for the lens to reach into
   var SWELL = 6, WIDER = 0.1;
-  var ZOOM = 0.15, BEND = 0.9, PULL = 9;
-  var SPLIT = 0.17;    // how much more blue bends than green, and green than red
-  var NARROW = 45;     // half the width up to which that grows with the lens: on a tablet the colours part no further
-  var BLEED = 0.38;    // how much of red and blue stays with green, as the bands of real light overlap: soft colours
-  var TINGE = 0.2;     // and how much of green goes to each of them: orange and sky at the edges, not red and blue
-  var DEEP = 150;      // the page lies deeper under the glass than the icons, so its colours part further
-  var HUES = [-1, 0, 1]; // red, green, blue
+  var ZOOM = 0.14;     // the middle of the lens
+  var RIM = 0.5;       // how much of the lens, from its edge inwards, is round
+  var DEPTH = 0.62;    // how far the very edge looks into the lens, in half heights
+  var SPLIT = 0.3;     // how much less red and more violet bend than green
+  var GLOW = 0.5;      // the light on the bar's edge, seen through the rim
+  var PULL = 9;        // the speed at which the lens leans fully to one side
+  var PAGE = 14;       // how far red and blue of the page behind part (Chromium)
   var NS = "http://www.w3.org/2000/svg";
   var phone = matchMedia("(max-width:1023px)"), still = matchMedia("(prefers-reduced-motion:reduce)");
-  var glass, art, parts, size, tabs = null, lens = null;
+  var glass, art, parts, size, tabs = null, lens = null, gl = null;
   var p = 0, speed = 0, held = false, last = 0, was = null, drift = 0, split = 0, loop = 0, warm = false, warming = false;
 
   function calm() { return still.matches || document.body.classList.contains("cm"); }
@@ -51,22 +51,20 @@
     var defs = make("defs", {}, art), rim = make("linearGradient", { id: "nvr", gradientUnits: "userSpaceOnUse" }, defs), light = make("linearGradient", { id: "nvl" }, defs);
     [[0, "e"], [0.28, "a"], [0.5, "b"], [0.74, "c"], [1, "e"]].forEach(function (s) { make("stop", { offset: s[0], "class": "nr-" + s[1] }, rim); });
     parts = { rim: rim, stops: [0, 0.24, 0.5, 0.76, 1].map(function (o) { return make("stop", { offset: o, "class": "nl" }, light); }) };
+    parts.ink = make("path", { "class": "nink" }, art); // draws nothing: it has the colours of a chosen tab
     parts.glow = make("path", { "class": "nglow" }, art);
     parts.patch = make("rect", { "class": "npatch", fill: "url(#nvl)" }, art);
-    // the light the moving lens gathers on one side; its colours come from spectrum()
-    parts.light = make("radialGradient", { id: "nvs" }, defs);
-    parts.hues = Array.from({ length: 15 }, function (_, i) { return make("stop", { offset: (0.58 + i * 0.03).toFixed(2), "stop-opacity": 0 }, parts.light); });
-    parts.fade = make("linearGradient", { id: "nvf" }, defs);
-    [0, 0.45, 1].forEach(function (o, i) { make("stop", { offset: o, "stop-color": "#fff", "stop-opacity": i === 2 ? 1 : 0 }, parts.fade); });
-    make("rect", { width: 1, height: 1, fill: "url(#nvf)" }, make("mask", { id: "nvh", maskContentUnits: "objectBoundingBox" }, defs));
-    parts.spectrum = make("rect", { "class": "nspec", fill: "url(#nvs)", mask: "url(#nvh)" }, art);
     // one outline for both: the bar's edge without what the lens covers, and the lens's without what is inside the bar
     parts.inBar = hole("nvb", defs);
     parts.inLens = hole("nvn", defs);
     parts.bar = edge("nvn");
     parts.lens = edge("nvb");
+    attach();
+  }
+  function attach() {
     nv.insertBefore(art, nv.firstChild);
     nv.insertBefore(glass, art);
+    if (gl) nv.appendChild(gl.shown);
   }
 
   function hole(id, defs) {
@@ -86,137 +84,177 @@
       "H" + n(x - w + r) + arc + n(x - w) + " " + n(y + h - r) + "V" + n(y - h + r) + arc + n(x - w + r) + " " + n(y - h) + "Z";
   }
 
-  // Each icon as points, in the bar's pixels
-  function trace(el, box, k) {
-    var d = el.getAttribute("d"), probe = make("path", {});
-    var lines = d.match(/M[^M]+/g).map(function (one) {
-      probe.setAttribute("d", one);
-      var len = probe.getTotalLength(), n = Math.max(1, Math.ceil(len / 0.45)), pts = [];
-      for (var i = 0; i <= n; i++) { var q = probe.getPointAtLength(len * i / n); pts.push(box.x + q.x * k, box.y + q.y * k); }
-      return { pts: pts, end: /z\s*$/i.test(one) ? "Z" : "" };
-    });
-    return { el: el, d: d, lines: lines, bent: false };
+  // The lens as a program of the graphics card. All lengths are in px of the page, from the corner of the canvas.
+  var BANDS = 24;
+  var VERTEX = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+  var FRAGMENT = [
+    "precision highp float;",
+    "uniform sampler2D tabs;uniform vec2 room,at,half_;uniform vec3 back;uniform vec2 glow;uniform float dpr,p,lean;",
+    "void main(){",
+    "  vec2 q=vec2(gl_FragCoord.x,room.y*dpr-gl_FragCoord.y)/dpr-at;",
+    "  float r=min(half_.x,half_.y),line=max(half_.x-r,0.);",
+    "  vec2 v=q-vec2(clamp(q.x,-line,line),0.);",
+    "  float far=length(v),inside=clamp(.5+(r-far)*dpr,0.,1.);",
+    "  if(inside==0.){gl_FragColor=vec4(0.);return;}",
+    // which way the rim leans: round all the way, so the picture does not break where the straight part begins
+    "  vec2 out_=normalize(q/(half_*half_)+1e-6);",
+    // a round rim: flat where it begins, steepest at the edge
+    "  float t=clamp(1.-(r-far)/(r*" + RIM.toFixed(2) + "),0.,1.);",
+    // less at the top and the bottom: the words are close to them, and would be seen there a second time
+    "  float bend=t*t*t*mix(.3,1.,smoothstep(.15,.85,abs(out_.x)))*r*" + DEPTH.toFixed(2) + "*(1.+.35*lean*out_.x)*p;",
+    "  float part=" + SPLIT.toFixed(2) + "*(.7+.3*abs(lean));",
+    "  vec2 near=q/(1.+" + ZOOM.toFixed(2) + "*p);",
+    "  vec3 ink=vec3(0.),cover=vec3(0.),sum=vec3(0.);",
+    "  for(int i=0;i<" + BANDS + ";i++){",
+    "    float u=(float(i)+.5)/" + BANDS + ".*2.-1.;",
+    "    vec4 c=texture2D(tabs,(at+near-out_*bend*(1.+part*u))/room);",
+    "    vec3 w=max(1.-abs(vec3(u+.67,u,u-.67))/.67,0.);",
+    // the light on the bar's own edge comes through the outermost glass
+    "    vec2 e=at+near-out_*t*(2.2+2.4*u)*p-room*.5;",
+    "    float er=room.y*.5-" + PAD + ".,ed=length(vec2(max(abs(e.x)-room.x*.5+er+" + PAD + ".,0.),e.y))-er;",
+    "    float light=exp(-ed*ed/1.8)*glow.x*p;",
+    "    c=c+vec4(vec3(glow.y),1.)*light*(1.-c.a);",
+    "    ink+=w*c.rgb;cover+=w*c.a;sum+=w;",
+    "  }",
+    "  ink/=sum;cover/=sum;",
+    // one opacity has to serve three colours: what is missing of a colour is filled with the glass behind
+    "  float a=max(cover.r,max(cover.g,cover.b));",
+    "  gl_FragColor=vec4(ink+back*(a-cover),a)*inside;",
+    "}"].join("\n");
+
+  function optics() {
+    var canvas = document.createElement("canvas"), g = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, powerPreference: "high-performance" });
+    if (!g) return null;
+    // what is seen is a plain canvas: Safari shows a WebGL one a frame late, and the lens would trail behind its hole
+    var shown = document.createElement("canvas");
+    shown.className = "glo";
+    shown.setAttribute("aria-hidden", "true");
+    var o = { canvas: canvas, shown: shown, g: g, picture: document.createElement("canvas"), ink: "" };
+    canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); o.u = null; });
+    canvas.addEventListener("webglcontextrestored", function () { o.ink = ""; program(o); });
+    return program(o) ? o : null;
   }
+  function program(o) {
+    var g = o.g, pr = g.createProgram();
+    [[g.VERTEX_SHADER, VERTEX], [g.FRAGMENT_SHADER, FRAGMENT]].forEach(function (s) {
+      var sh = g.createShader(s[0]);
+      g.shaderSource(sh, s[1]); g.compileShader(sh); g.attachShader(pr, sh);
+    });
+    g.linkProgram(pr);
+    if (!g.getProgramParameter(pr, g.LINK_STATUS)) return false;
+    g.useProgram(pr);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0);
+    g.bindAttribLocation(pr, 0, "a");
+    g.vertexAttribPointer(g.getAttribLocation(pr, "a"), 2, g.FLOAT, false, 0, 0);
+    g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]].forEach(function (v) { g.texParameteri(g.TEXTURE_2D, v[0], v[1]); });
+    g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    o.u = {};
+    ["room", "at", "half_", "back", "dpr", "p", "lean", "glow"].forEach(function (n) { o.u[n] = g.getUniformLocation(pr, n); });
+    return true;
+  }
+
   function readTabs() {
     var bar = nv.getBoundingClientRect();
     tabs = Array.from(nv.querySelectorAll(".t")).map(function (t) {
-      var svg = t.querySelector("svg"), r = svg.getBoundingClientRect(), k = r.width / 24, box = { x: r.left - bar.left, y: r.top - bar.top };
-      var label = t.querySelector("span"), l = label.getBoundingClientRect();
-      return { el: t, svg: svg, box: box, k: k, label: label, x: l.left - bar.left + l.width / 2, y: l.top - bar.top + l.height / 2, bent: false,
-        shapes: Array.from(svg.querySelectorAll("path")).map(function (e) { return trace(e, box, k); }) };
+      var b = t.getBoundingClientRect(), svg = t.querySelector("svg"), r = svg.getBoundingClientRect(), label = t.querySelector("span"), l = label.getBoundingClientRect();
+      return { el: t, left: b.left - bar.left, top: b.top - bar.top, right: b.right - bar.left, svg: svg, x: r.left - bar.left, y: r.top - bar.top, k: r.width / 24,
+        label: label, lx: l.left - bar.left + l.width / 2, ly: l.top - bar.top + l.height / 2, shown: l.width > 1 };
     });
   }
-
-  // how far the lens moves a point of the bar: larger in the middle, squeezed at the edge, pulled along with the movement
-  function shift(x, y) {
-    var dx = x - lens.x, dy = y - lens.y, r = Math.sqrt(dx * dx / (lens.w * lens.w) + dy * dy / (lens.h * lens.h));
-    if (r >= 1) return [0, 0];
-    var k = p * (ZOOM * (1 - r * r) + BEND * r * r * r * (1 - r)), s = 1 - r * r;
-    return [dx * k + drift * p * s * s, dy * k];
-  }
-  function bendTabs() {
-    var near = tabs.filter(function (t) { return warming || p > 0.004 && Math.abs(t.x - lens.x) < lens.w + 40; });
-    var inks = near.map(function (t) { return getComputedStyle(t.el).color; });
-    tabs.forEach(function (t) { if (t.hues && near.indexOf(t) < 0) join(t); });
-    near.forEach(function (t, i) {
-      if (!t.hues) part(t);
-      bendIcon(t);
-      bendLabel(t);
-      if (t.ink === inks[i]) return;
-      t.ink = inks[i];
-      channels(t.ink).forEach(function (color, c) { t.hues[c].g.style.color = color; t.label.style.setProperty("--c" + c, color); });
-    });
-  }
-  // A colour as its red, green and blue parts. On a dark page they are screened and on a light one multiplied, and both
-  // give exactly the colour back where the three lie on each other.
-  function channels(color) {
-    var v = rgb(color).map(function (n) { return n / 255; });
-    var dark = document.documentElement.classList.contains("dk");
-    return HUES.map(function (_, c) {
-      return "rgb(" + v.map(function (n, i) {
-        var part = i === 1 ? (c === 1 ? 1 - 2 * TINGE : TINGE) : c === 1 ? BLEED : i === c ? 1 - BLEED : 0;
-        return Math.round(255 * (dark ? 1 - Math.pow(1 - n, part) : Math.pow(n, part)));
-      }).join() + ")";
-    });
-  }
-  // the browser writes a colour in several ways (rgb, color, and oklab while it changes): one painted pixel reads them all
-  var pixel = null;
-  function rgb(color) {
-    if (!pixel) {
-      var canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 1;
-      pixel = canvas.getContext("2d", { willReadFrequently: true });
-    }
-    pixel.fillStyle = color;
-    pixel.fillRect(0, 0, 1, 1);
-    return Array.from(pixel.getImageData(0, 0, 1, 1).data).slice(0, 3);
-  }
-  function part(t) {
-    var box = make("g", { "class": "nhues" }, t.svg);
-    t.hues = HUES.map(function () {
-      var g = make("g", {}, box);
-      return { g: g, paths: t.shapes.map(function (s) { var e = make("path", { "class": s.el.getAttribute("class") || "" }, g); follow(e, s.el); return e; }) };
-    });
-    t.label.dataset.t = t.label.textContent;
-    t.el.classList.add("split");
-  }
-  // an icon that is playing its little motion goes on from where it is
-  function follow(copy, el) {
-    var a = el.getAnimations()[0], b = a && copy.getAnimations()[0];
-    if (b) b.currentTime = a.currentTime;
-  }
-  function join(t) {
-    t.svg.lastChild.remove();
-    t.hues = t.ink = null;
-    t.el.classList.remove("split");
-    t.label.removeAttribute("data-t");
-    t.label.removeAttribute("style");
-    t.shapes.forEach(function (s) { s.el.setAttribute("d", s.d); });
-  }
-  // the tabs are read again after a change of size; an icon that is in its colours then is put together first
-  function forget() {
-    if (tabs) tabs.forEach(function (t) { if (t.hues) join(t); });
-    tabs = null;
-  }
-  function bendIcon(t) {
-    t.shapes.forEach(function (s, n) {
-      var d = ["", "", ""];
-      s.lines.forEach(function (l) {
-        for (var i = 0; i < l.pts.length; i += 2) {
-          var m = shift(l.pts[i], l.pts[i + 1]);
-          for (var c = 0; c < 3; c++) {
-            var k = 1 + HUES[c] * split;
-            d[c] += (i ? "L" : "M") + ((l.pts[i] + m[0] * k - t.box.x) / t.k).toFixed(2) + " " + ((l.pts[i + 1] + m[1] * k - t.box.y) / t.k).toFixed(2);
-          }
-        }
-        for (c = 0; c < 3; c++) d[c] += l.end;
+  // The picture the lens looks at: every tab in the colours of the chosen one. Drawn again only when
+  // those colours or the size change.
+  function picture() {
+    var cs = getComputedStyle(parts.ink), dpr = Math.min(3, window.devicePixelRatio || 1);
+    var dots = nv.querySelectorAll(".dt").length, ink = [cs.color, cs.fill, dpr, dots].join();
+    if (gl.ink === ink) return;
+    gl.ink = ink;
+    gl.dpr = dpr;
+    var c = gl.picture, w = Math.round((size.w + 2 * PAD) * dpr), h = Math.round((size.h + 2 * PAD) * dpr);
+    [c, gl.canvas, gl.shown].forEach(function (e) { if (e.width !== w || e.height !== h) { e.width = w; e.height = h; } });
+    var x = c.getContext("2d");
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, w, h);
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tabs.forEach(function (t) {
+      x.save();
+      x.translate(PAD + t.x, PAD + t.y);
+      x.scale(t.k, t.k);
+      x.lineWidth = 1.7;
+      x.lineCap = x.lineJoin = "round";
+      x.strokeStyle = cs.color;
+      x.fillStyle = cs.fill;
+      t.svg.querySelectorAll("path").forEach(function (e) {
+        var d = new Path2D(e.getAttribute("d"));
+        if (e.getAttribute("fill") !== "none") x.fill(d);
+        x.stroke(d);
       });
-      HUES.forEach(function (_, c) { t.hues[c].paths[n].setAttribute("d", d[c]); });
-      s.el.setAttribute("d", d[1]); // the fill of the chosen icon
+      x.restore();
+      if (t.shown) {
+        var f = getComputedStyle(t.label);
+        x.font = f.fontWeight + " " + f.fontSize + " " + f.fontFamily;
+        x.direction = f.direction;
+        x.textAlign = "center";
+        x.fillStyle = cs.color;
+        var m = x.measureText(t.label.textContent);
+        x.fillText(t.label.textContent, PAD + t.lx, PAD + t.ly + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
+      }
+      var dot = t.el.querySelector(".dt");
+      if (dot) {
+        var ds = getComputedStyle(dot), rim = parseFloat(ds.borderTopWidth), mx = PAD + t.left + dot.offsetLeft + dot.offsetWidth / 2, my = PAD + t.top + dot.offsetTop + dot.offsetHeight / 2;
+        [[ds.borderTopColor, 0], [ds.backgroundColor, rim]].forEach(function (v) { x.fillStyle = v[0]; x.beginPath(); x.arc(mx, my, dot.offsetWidth / 2 - v[1], 0, 7); x.fill(); });
+      }
     });
+    gl.back = rgb(getComputedStyle(document.documentElement).getPropertyValue("--bg")).map(function (n) { return mix(n / 255, 1, 0.12); });
+    gl.g.texImage2D(gl.g.TEXTURE_2D, 0, gl.g.RGBA, gl.g.RGBA, gl.g.UNSIGNED_BYTE, c);
   }
-  // text has no points to move: it stretches and leans as a whole (green), red and blue a little less and more than that
-  function bendLabel(t) {
-    var e = 7, c = shift(t.x, t.y), l = shift(t.x - e, t.y), r = shift(t.x + e, t.y), u = shift(t.x, t.y - e), b = shift(t.x, t.y + e);
-    HUES.forEach(function (h, i) {
-      var n = h ? h * split : 1, k = n / e / 2;
-      t.label.style.setProperty("--m" + i, "matrix(" + [1 + (r[0] - l[0]) * k, (r[1] - l[1]) * k, (b[0] - u[0]) * k, 1 + (b[1] - u[1]) * k, c[0] * n, c[1] * n].map(function (v) { return v.toFixed(4); }).join() + ")");
-    });
+  // the browser writes a colour in several ways: one painted pixel reads them all
+  function rgb(color) {
+    var canvas = document.createElement("canvas"), x = canvas.getContext("2d");
+    canvas.width = canvas.height = 1;
+    x.fillStyle = color;
+    x.fillRect(0, 0, 1, 1);
+    return Array.from(x.getImageData(0, 0, 1, 1).data).slice(0, 3);
   }
 
-  // The light in the glass: each colour gathers at its own distance from the middle, on the side the lens moves to.
-  // Together they are white; only what is left when they part is drawn.
-  function spectrum() {
-    var side = drift / PULL;
-    parts.light.setAttribute("cx", (0.5 - 0.13 * side).toFixed(4));
-    parts.fade.setAttribute("x1", side < 0 ? 1 : 0);
-    parts.fade.setAttribute("x2", side < 0 ? 0 : 1);
-    parts.hues.forEach(function (stop, i) {
-      var r = 0.58 + i * 0.03, v = HUES.map(function (h) { var q = (r - 0.87 - h * split * 0.3) / 0.075; return Math.exp(-q * q); });
-      var low = Math.min.apply(null, v), high = Math.max.apply(null, v) - low;
-      stop.setAttribute("stop-color", "rgb(" + v.map(function (n) { return Math.round(high ? 255 * (n - low) / high : 255); }).join() + ")");
-      stop.setAttribute("stop-opacity", (high * p * side * side).toFixed(3));
+  // the tabs as the lens shows them; where it is, the tabs themselves are cut out
+  function look() {
+    var on = p > 0, draws = on || warming, g = gl.g, u = gl.u;
+    if (draws) {
+      picture();
+      g.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+      g.uniform1i(u.tabs, 0);
+      g.uniform2f(u.room, size.w + 2 * PAD, size.h + 2 * PAD);
+      g.uniform2f(u.at, PAD + lens.x, PAD + lens.y);
+      g.uniform2f(u.half_, on ? lens.w : 0, on ? lens.h : 0);
+      g.uniform3fv(u.back, gl.back);
+      g.uniform1f(u.dpr, gl.dpr);
+      g.uniform1f(u.p, p);
+      g.uniform1f(u.lean, drift / PULL);
+      g.uniform2f(u.glow, GLOW, gl.back[0] < 0.5 ? 1 : 0.3); // by day the edge is the darker line
+      g.drawArrays(g.TRIANGLES, 0, 3);
+    }
+    if (draws || gl.drawn) {
+      var x = gl.shown.getContext("2d");
+      x.clearRect(0, 0, gl.shown.width, gl.shown.height);
+      if (draws) x.drawImage(gl.canvas, 0, 0);
+    }
+    gl.drawn = draws;
+    nv.toggleAttribute("data-lens", on);
+    tabs.forEach(function (t) {
+      var cut = on && t.right > lens.x - lens.w && t.left < lens.x + lens.w;
+      if (cut) t.el.style.clipPath = 'path(evenodd,"M-99-99H999V299H-99Z' + pill(lens.x - t.left, lens.y - t.top, lens.w, lens.h) + '")';
+      else if (t.cut) t.el.style.clipPath = "";
+      t.cut = cut;
     });
+  }
+  // the tabs are read again after a change of size
+  function forget() {
+    if (tabs) tabs.forEach(function (t) { if (t.cut) t.el.style.clipPath = ""; });
+    tabs = null;
+    if (gl) gl.ink = "";
   }
 
   // Chromium: the page behind bends at the edge of the bar and, while it is a lens, at the edge of the lens
@@ -262,7 +300,7 @@
     if (on !== filter.on) { filter.on = on; glass.style.backdropFilter = "url(#" + (on ? "nvp" : "nvg") + ") saturate(1.18)"; }
     place(image, PAD + lens.x - lens.w, PAD + lens.y - lens.h, 2 * lens.w, 2 * lens.h);
     (on ? filter.copyFade : filter.fade).setAttribute("slope", on ? p.toFixed(3) : 0);
-    if (on) [-1, 1].forEach(function (h, i) { filter.shifts[i].setAttribute("scale", (h * split * DEEP * filter.k).toFixed(2)); });
+    if (on) [-1, 1].forEach(function (h, i) { filter.shifts[i].setAttribute("scale", (h * split * PAGE * filter.k).toFixed(2)); });
   }
   function place(e, x, y, w, h) {
     e.setAttribute("x", x.toFixed(1)); e.setAttribute("y", y.toFixed(1));
@@ -282,13 +320,10 @@
     parts.patch.setAttribute("rx", Math.min(lens.w, lens.h).toFixed(1));
     parts.patch.style.opacity = none ? 0 : "";
     // the middle of the lens is clear, its light gathers at the two ends
-    [1.5, 0.75, 0.3, 0.75, 1.5].forEach(function (v, i) { parts.stops[i].setAttribute("stop-opacity", mix(1, v, p).toFixed(3)); });
+    [0.8, 0.3, 0.1, 0.3, 0.8].forEach(function (v, i) { parts.stops[i].setAttribute("stop-opacity", mix(1, v, p).toFixed(3)); });
     art.style.setProperty("--p", p.toFixed(3));
-    place(parts.spectrum, PAD + lens.x - lens.w, PAD + lens.y - lens.h, 2 * lens.w, 2 * lens.h);
-    parts.spectrum.setAttribute("rx", Math.min(lens.w, lens.h).toFixed(1));
-    spectrum();
     if (filter) refract(none);
-    if (tabs) bendTabs();
+    if (tabs && gl && gl.u) look();
     return lens.x;
   }
 
@@ -300,7 +335,7 @@
   function frame() {
     var now = performance.now(), dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000)), way = travelling();
     last = now;
-    var goal = !calm() && (held || nv.classList.contains("drag") || way < 0.5) ? 1 : 0, w = goal ? 30 : 19;
+    var goal = gl && gl.u && !calm() && (held || nv.classList.contains("drag") || way < 0.5) ? 1 : 0, w = goal ? 30 : 19;
     // the exact step of that spring, so a slow frame never makes it shake
     var off = p - goal, n = (speed + w * off) * dt, e = Math.exp(-w * dt);
     speed = (speed - w * n) * e;
@@ -309,7 +344,7 @@
     var x = draw(), v = was === null ? 0 : (x - was) / dt / 1000;
     was = x;
     drift += (Math.max(-PULL, Math.min(PULL, v * 12)) - drift) * (1 - Math.exp(-dt / 0.05));
-    split += (SPLIT * Math.min(1, NARROW / lens.w) * (0.35 + 0.65 * Math.abs(drift) / PULL) - split) * (1 - Math.exp(-dt / 0.09));
+    split = 0.7 + 0.3 * Math.abs(drift) / PULL;
     return goal || p > 0 || way < 1;
   }
   function tick() {
@@ -321,13 +356,14 @@
   function wake() {
     if (loop || !nv.dataset.lq) return;
     if (!tabs) readTabs();
+    if (!warm) prepare(); // the motion was calm until now
     last = performance.now();
     loop = requestAnimationFrame(tick);
   }
 
   function fit() {
     if (!phone.matches || !nv.querySelector(".ind")) { delete nv.dataset.lq; return; }
-    if (!glass) build(); else if (!glass.isConnected) { nv.insertBefore(art, nv.firstChild); nv.insertBefore(glass, art); forget(); }
+    if (!glass) build(); else if (!glass.isConnected) { attach(); forget(); }
     nv.dataset.lq = warm && !warming ? "ready" : "1";
     var w = nv.offsetWidth, h = nv.offsetHeight;
     if (!w || !h) return;
@@ -346,13 +382,15 @@
     draw();
     (window.requestIdleCallback || setTimeout)(prepare);
   }
-  // Ahead of the first touch the icons are traced, and everything the lens uses is drawn once with no lens (it looks the
+  // Ahead of the first touch the tabs are measured, and everything the lens uses is drawn once with no lens (it looks the
   // same), so the graphics card has it ready and the first touch does not wait for it.
   function prepare() {
     if (!nv.dataset.lq) return;
     if (!tabs) readTabs();
     if (warm || p || calm()) return;
     warm = warming = true;
+    gl = optics();
+    attach();
     draw();
     setTimeout(function () { warming = false; if (nv.dataset.lq) { nv.dataset.lq = "ready"; draw(); } }, 120);
   }

@@ -255,15 +255,15 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
    **The bottom bar on a phone or a tablet** is the one exception (owner decision, 2027-01-01), like WhatsApp's on iOS 26
    (`public/nav-glass.js`). The bar, its tabs and its edge keep their place and size. At rest the chosen tab is a lighter
    patch inside the glass, with no border and no shadow. While a finger is on the bar, and while the patch travels, the
-   patch is a clear lens that reaches 6 px over the top and the bottom of the bar, enlarges what is under it by about 15%,
-   bends it at the lens's edge and pulls it along with the movement; 0.3 s after the release it is the quiet patch again.
-   The bar and the lens are one piece of glass with one outline: the bar's edge stops where the lens begins, and the lens
-   never gets a border or a shadow of its own. The real icon and the real label bend, in every browser (their lines are
-   redrawn); the page behind the lens bends only in Chromium (an SVG displacement filter).
-   Colours come only from that bending, never from a coloured border or tint: while the lens moves, red, green and blue
-   are bent by slightly different amounts, so they part where the glass bends most, on the side it moves to, and lie on
-   each other again (the plain colour) when it rests. Under the lens an icon is drawn once per colour for this, and the
-   copies are removed when it leaves. The parting is the same on a tablet as on a phone, and the words stay readable.
+   patch is a clear lens that reaches 6 px over the top and the bottom of the bar; 0.3 s after the release it is the quiet
+   patch again. The bar and the lens are one piece of glass with one outline: the bar's edge stops where the lens begins,
+   and the lens never gets a border or a shadow of its own.
+   What is under the lens is seen only through it, like through real glass: a tab is cut at the lens's edge and never leans
+   or stretches as a whole. The same tabs are drawn inside the lens pixel by pixel (WebGL, in Safari too): clear and 14%
+   larger in the middle, bent at the rim until the picture turns over. Each pixel adds up 24 colours of light, and each
+   colour bends by its own amount: the rim parts them into a rainbow that follows what is under it and how the lens moves.
+   It is never a coloured border or a tint. The page behind the bar bends only in Chromium (an SVG displacement filter).
+   Without WebGL the patch just slides.
    Calm motion and reduced motion: no lens and no colours, only the patch. The desktop bar and the settings keep the plain pill.
 4. **Focus.** A key press shows the 2 px accent ring; a mouse or touch press does not (`data-ptr` on `<html>`).
 5. **Touch.** A target is at least 44 px each way, with 8 px between neighbouring buttons.
