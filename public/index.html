@@ -489,8 +489,8 @@ nav.g .t svg{width:23px;height:23px}
 /* the bar as one piece of liquid glass (nav-glass.js): .gls is the glass, .glv its light; the bar itself keeps its size and
    its shadow, and .ind only says where the chosen tab is */
 .gls,.glv{position:absolute;inset:-16px;pointer-events:none}.g.gls{background:var(--nb);box-shadow:none}.g.gls:not(.gln){inset:0;border-radius:inherit}.gls::before,.gls::after{display:none}
-/* the lens: the same glass without its frost */
-.g.gln{display:none;background:none;--lb:calc(var(--bl)*(1 - var(--p,0)) + 1px);-webkit-backdrop-filter:none;backdrop-filter:none}.g.gln.on{display:block;-webkit-backdrop-filter:blur(var(--lb)) saturate(1.3);backdrop-filter:var(--bend,blur(var(--lb)) saturate(1.3))}.gln::before{content:"";display:block;position:absolute;inset:0;padding:0;border-radius:0;-webkit-mask:none;mask:none;background:var(--nb)}.gln::after{content:"";display:block;position:absolute;inset:0;border:0;border-radius:0;opacity:var(--p,0);background:var(--nb)}
+/* the lens: the same glass, so smooth that only the colour of the page is left in it */
+.g.gln{display:none;background:none;--lb:calc(var(--from,var(--bl)) + 20px*var(--p,0));-webkit-backdrop-filter:none;backdrop-filter:none}.g.gln.on{display:block;-webkit-backdrop-filter:blur(var(--lb)) saturate(1.3);backdrop-filter:blur(var(--lb)) saturate(1.3)}.gln::before{content:"";display:block;position:absolute;inset:0;padding:0;border-radius:0;-webkit-mask:none;mask:none;opacity:calc(1 - .2*var(--p,0));background:var(--nb)}
 .glv{width:calc(100% + 32px);height:calc(100% + 32px);--lc:#fff;--lo:.5;--lg:.22}.dk .glv{--lo:.13;--lg:.07}
 .glv path{fill:none}.glv .nl{stop-color:var(--lc)}.glv .npatch{fill-opacity:var(--lo)}
 .glv .nglow{fill:#fff;fill-opacity:calc(var(--lg)*var(--p,0))}.glv .nedge{stroke:var(--edge)}.glv .nline{stroke-width:1.5}.glv .nhole{fill:#000}

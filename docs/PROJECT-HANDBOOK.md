@@ -260,10 +260,12 @@ New work uses the shared tokens and rules below, never its own numbers. `test/ne
    and the lens has no shadow; over the bar its polished edge shows only as a hair of light, strongest at two corners.
    What is under the lens is seen only through it, like through real glass: a tab is cut at the lens's edge and never leans
    or stretches as a whole. The same tabs are drawn inside the lens pixel by pixel (WebGL, in Safari too): clear and 14%
-   larger in the middle, bent at the rim until the picture turns over. Inside it every icon is solid and in the chosen
-   colour; outside it, while it is held, every tab has the plain colour. Its glass is clear,
-   without the frost of the bar, and has the colour of the bar twice, so the name stays readable over any page. Each pixel adds up 24 colours of light, and each
-   colour bends by its own amount: the rim parts them into a rainbow that follows what is under it and how the lens moves.
+   larger in the middle, bent at the rim: it gathers what lies just outside, so between two tabs both are seen, and at
+   the very edge the picture turns over. Inside it every icon is solid and in the chosen colour; outside it, while it is
+   held, every tab has the plain colour. Its glass is as light as the bar and never shows the words of the page behind
+   it, only their colour. Its names have a soft halo, so they stay readable over any page. Each pixel adds up 24 colours
+   of light, and each colour bends by its own amount: the rim parts them into a rainbow that follows what is under it and
+   how the lens moves.
    It is never a coloured border or a tint. The page behind the bar bends only in Chromium (an SVG displacement filter).
    Without WebGL the patch just slides.
    Calm motion and reduced motion: no lens and no colours, only the patch. The desktop bar and the settings keep the plain pill.

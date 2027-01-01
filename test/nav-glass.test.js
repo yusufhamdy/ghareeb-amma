@@ -100,6 +100,11 @@ test("the bottom bar's lens", { timeout: 240000 }, async (t) => {
           await page.waitForFunction((x) => { const e = document.querySelector("#nv .npatch"); return Math.abs(+e.getAttribute("x") + e.getAttribute("width") / 2 - 16 - x) < 1.5; }, half);
           const between = await page.evaluate(LOOK);
           assert.deepStrictEqual((await page.evaluate(LENS)).cut, [true, true, false, false], name + ": between two tabs both are cut at the lens's edge");
+          const sides = await page.evaluate(() => {
+            const c = document.querySelector("#nv .glo"), g = c.getContext("2d"), e = document.querySelector("#nv .npatch"), mid = Math.round((+e.getAttribute("x") + e.getAttribute("width") / 2) * c.width / c.clientWidth);
+            return [[0, mid], [mid, c.width - mid]].map(([x, w]) => g.getImageData(x, 0, w, c.height).data.filter((v, i) => i % 4 === 3 && v > 200).length);
+          });
+          assert.ok(Math.min(...sides) > 80, name + ": between two tabs the lens shows a part of each (" + sides + ")");
           const colours = [];
           for (const k of [0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2]) {
             await page.evaluate(TOUCH, ["pointermove", k]);
