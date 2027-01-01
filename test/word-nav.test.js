@@ -7,14 +7,13 @@
  *   - the surah+verse chip links back to that word's surah and matches the row text
  *   - the word page: the headword, the highlighted verse with its play button, and
  *     the meaning card (>= 20px) with its source
- *   - prev/next: always word links; at a surah boundary -> the neighbouring
- *     surah's last/first word, with that surah's name on a second line; at the
- *     very first/last word -> disabled (aria-disabled, reduced opacity, still
- *     rendered), never hidden
+ *   - prev/next: always word links that show the word itself and its surah and ayah; at a
+ *     surah boundary -> the neighbouring surah's last/first word; at the very first/last
+ *     word -> disabled (aria-disabled, dimmed, still rendered), never hidden
  *   - RTL chevrons: previous points right, next points left
  *   - the related words card: every other word of the surah, then the surah itself
  *   - the actions in order: draw -> save -> share
- *   - layout: the nav is a row of two pills under the word at every width
+ *   - layout: the nav is a row of two buttons under the word at every width
  *     (previous on the right, next on the left); touch targets >= 44px
  * It reports the surah count + data order to a UTF-8 JSON file (Arabic names are
  * never printed to the console).
@@ -145,9 +144,10 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
         const d = await page.evaluate(() => {
           const q = (sel) => document.querySelector(sel);
           const qa = (sel) => Array.from(document.querySelectorAll(sel));
+          const step = (e, sel) => { const x = e.querySelector(sel); return x ? x.textContent.trim() : null; };
           const pv = q("#app .cw .pnb.pv"), nx = q("#app .cw .pnb.nx");
           const pill = q("#app .wp .bk"), ay = q("#app .wpy .ay"), mn = q("#app .wpb .mn"), src = q("#app .wpb .msr");
-          const chev = (el) => el && el.querySelector("path") ? (el.querySelector("path").getAttribute("d") || "") : "";
+          const chev = (el) => { const e = el && el.querySelector(":scope > svg path"); return e ? e.getAttribute("d") : ""; };
           const rect = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
           return {
             pill: { href: pill && pill.getAttribute("data-r"), text: pill ? pill.textContent.trim() : null, chev: chev(pill) },
@@ -160,8 +160,8 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
             src: src ? src.textContent.trim() : null,
             related: qa("#app .rel .row").map((a) => a.getAttribute("data-r")),
             all: q("#app .rel a.btn").getAttribute("data-r"),
-            pv: pv ? { tag: pv.tagName, href: pv.getAttribute("data-r"), text: pv.textContent.trim(), ad: pv.getAttribute("aria-disabled"), op: pv.style.opacity, chev: chev(pv), r: rect(pv), vis: pv.offsetWidth > 0 && pv.offsetHeight > 0 } : null,
-            nx: nx ? { tag: nx.tagName, href: nx.getAttribute("data-r"), text: nx.textContent.trim(), ad: nx.getAttribute("aria-disabled"), op: nx.style.opacity, chev: chev(nx), r: rect(nx), vis: nx.offsetWidth > 0 && nx.offsetHeight > 0 } : null,
+            pv: pv ? { tag: pv.tagName, href: pv.getAttribute("data-r"), text: step(pv, ".pl"), main: step(pv, ".pw .qcf-t") || step(pv, ".pw"), sub: step(pv, ".ps"), ad: pv.getAttribute("aria-disabled"), op: getComputedStyle(pv.querySelector(".pt")).opacity, chev: chev(pv), r: rect(pv), vis: pv.offsetWidth > 0 && pv.offsetHeight > 0 } : null,
+            nx: nx ? { tag: nx.tagName, href: nx.getAttribute("data-r"), text: step(nx, ".pl"), main: step(nx, ".pw .qcf-t") || step(nx, ".pw"), sub: step(nx, ".ps"), ad: nx.getAttribute("aria-disabled"), op: getComputedStyle(nx.querySelector(".pt")).opacity, chev: chev(nx), r: rect(nx), vis: nx.offsetWidth > 0 && nx.offsetHeight > 0 } : null,
             acts: qa("#app .acts.v3 > *:not(.pr), #app .acts.v3 > .pr > *").map((a) => ({ tag: a.tagName, href: a.getAttribute("data-r"), da: a.getAttribute("data-a"), did: a.getAttribute("data-id") })),
             wordR: rect(q("#app .wp")),
             grid: getComputedStyle(q("#app .cw.wnv")).gridTemplateAreas.replace(/\s+/g, " ").trim(),
@@ -192,19 +192,19 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
         if (i > 0) {
           assert.equal(d.pv.tag, "A");
           assert.equal(d.pv.href, "#/word/" + list[i - 1].id, "prev word in same surah");
-          assert.equal(d.pv.text, AR.prevWord);
+          assert.deepEqual([d.pv.text, d.pv.main, d.pv.sub], [AR.prevWord, list[i - 1].word, list[i - 1].pill], "the previous word itself and its place");
           assert.equal(d.pv.ad, null);
           assert.ok(d.pv.chev.indexOf(CHEV_RIGHT) >= 0, "prev chevron points right");
         } else if (prevSurah) {
           assert.equal(d.pv.tag, "A");
           const pl = bySurah[prevSurah.num];
           assert.equal(d.pv.href, "#/word/" + pl[pl.length - 1].id, "boundary: prev = last word of the neighbouring surah");
-          assert.equal(d.pv.text, AR.prevWord + "\u0633\u0648\u0631\u0629 " + prevSurah.name);
+          assert.deepEqual([d.pv.text, d.pv.main, d.pv.sub], [AR.prevWord, pl[pl.length - 1].word, pl[pl.length - 1].pill], "the word and its surah");
           assert.ok(d.pv.chev.indexOf(CHEV_RIGHT) >= 0);
         } else {
           assert.equal(d.pv.tag, "SPAN", "no previous word -> disabled, never hidden");
           assert.equal(d.pv.ad, "true");
-          assert.equal(d.pv.op, "0.5");
+          assert.equal(d.pv.op, "0.62");
           assert.equal(d.pv.text, AR.prevWord);
           assert.ok(d.pv.vis && d.pv.r.h >= 44 && d.pv.r.w > 0, "disabled control still visible, >=44px");
         }
@@ -213,18 +213,18 @@ test("STEP 4: word-page navigation, back chip, word and meaning, related words, 
         if (i < list.length - 1) {
           assert.equal(d.nx.tag, "A");
           assert.equal(d.nx.href, "#/word/" + list[i + 1].id, "next word in same surah");
-          assert.equal(d.nx.text, AR.nextWord);
+          assert.deepEqual([d.nx.text, d.nx.main, d.nx.sub], [AR.nextWord, list[i + 1].word, list[i + 1].pill], "the next word itself and its place");
           assert.equal(d.nx.ad, null);
           assert.ok(d.nx.chev.indexOf(CHEV_LEFT) >= 0, "next chevron points left");
         } else if (nextSurah) {
           assert.equal(d.nx.tag, "A");
           assert.equal(d.nx.href, "#/word/" + bySurah[nextSurah.num][0].id, "boundary: next = first word of the neighbouring surah");
-          assert.equal(d.nx.text, AR.nextWord + " \u0633\u0648\u0631\u0629 " + nextSurah.name);
+          assert.deepEqual([d.nx.text, d.nx.main, d.nx.sub], [AR.nextWord, bySurah[nextSurah.num][0].word, bySurah[nextSurah.num][0].pill], "the word and its surah");
           assert.ok(d.nx.chev.indexOf(CHEV_LEFT) >= 0);
         } else {
           assert.equal(d.nx.tag, "SPAN", "no next word -> disabled, never hidden");
           assert.equal(d.nx.ad, "true");
-          assert.equal(d.nx.op, "0.5");
+          assert.equal(d.nx.op, "0.62");
           assert.equal(d.nx.text, AR.nextWord);
           assert.ok(d.nx.vis && d.nx.r.h >= 44 && d.nx.r.w > 0, "disabled control still visible, >=44px");
         }

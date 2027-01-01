@@ -125,13 +125,7 @@ test("F2: prev/next are pills with the icon beside the text on desktop and share
       const rect = (b) => ({ top: b.top, bottom: b.bottom, left: b.left, right: b.right, h: b.height });
       const el = (s) => document.querySelector(s);
       const svgR = (e) => { const s = e.querySelector("svg"); return s ? rect(s.getBoundingClientRect()) : null; };
-      const textR = (e) => {
-        const tn = [...e.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
-        if (!tn) return null;
-        const s = tn.textContent, a = s.search(/\S/), b = s.replace(/\s+$/, "").length;
-        const rng = document.createRange(); rng.setStart(tn, a); rng.setEnd(tn, b);
-        return rect(rng.getBoundingClientRect());
-      };
+      const textR = (e) => rect(e.querySelector(".pt").getBoundingClientRect());
       const d = (e) => { const p = e.querySelector("path"); return p ? (p.getAttribute("d") || "") : ""; };
       const out = {};
       for (const k of ["pv", "nx"]) {
@@ -140,7 +134,7 @@ test("F2: prev/next are pills with the icon beside the text on desktop and share
         const er = e.getBoundingClientRect();
         out[k] = {
           h: er.height,
-          pill: parseFloat(getComputedStyle(e).borderTopLeftRadius) >= er.height / 2 - 0.5,
+          radius: getComputedStyle(e).borderTopLeftRadius,
           flex: getComputedStyle(e).flexDirection,
           svg: s, text: tx,
           // beside: the chevron overlaps the text vertically and sits on its own side of it
@@ -153,7 +147,7 @@ test("F2: prev/next are pills with the icon beside the text on desktop and share
     });
     assert.ok(r.pv.iconBeside, "previous icon sits beside its text, on the right");
     assert.ok(r.nx.iconBeside, "next icon sits beside its text, on the left");
-    assert.ok(r.pv.pill && r.nx.pill, "both controls are fully rounded pills");
+    assert.equal(r.pv.radius, r.nx.radius, "both controls have the same corners");
     assert.ok(Math.abs(r.pv.h - r.nx.h) < 0.5, "both controls share a height (" + r.pv.h + " vs " + r.nx.h + ")");
     assert.ok(r.pv.h >= 44 && r.nx.h >= 44, "controls keep a >=44px touch target");
     assert.ok(r.pv.d.indexOf("M9 5l7 7") >= 0, "previous chevron points right");

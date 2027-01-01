@@ -105,10 +105,10 @@ test("K1: every static page links the shared stylesheet and the synchronous them
     ...surahFiles().map((f) => "surah/" + f),
     ...["about", "privacy", "terms", "rights"].map((s) => s + "/index.html"),
   ];
-  // Word and surah pages: the page-glyph layer (QCF V2), the word view, recitation, the drawings, the glass edge and the mouse pointer.
-  const SITE_JS = ["qcf-dom", "word-view", "player", "scene", "glass", "cursor"].map((n) => '<script src="/' + n + '.js" defer></script>');
+  // Word and surah pages: the page-glyph layer (QCF V2), the word view, recitation, the drawings, the glass edge, the bottom bar's lens and the mouse pointer.
+  const SITE_JS = ["qcf-dom", "word-view", "player", "scene", "glass", "nav-glass", "cursor"].map((n) => '<script src="/' + n + '.js" defer></script>');
   const WORD_GAP = '<script src="/word-gap.js" defer></script>', QCF_CSS = '<link rel="stylesheet" href="/qcf.css">';
-  const LEGAL_JS = SITE_JS.slice(4); // the glass edge and the pointer: the only site scripts of the legal pages
+  const LEGAL_JS = SITE_JS.slice(4); // the glass edge, the bar's lens and the pointer: the only site scripts of the legal pages
   for (const p of pages) {
     const full = read(p);
     const deferred = (p.startsWith("word/") ? SITE_JS.concat(WORD_GAP) : p.startsWith("surah/") ? SITE_JS : LEGAL_JS);

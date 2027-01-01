@@ -97,13 +97,14 @@ test("F1: every surah links to its neighbours and the boundaries are disabled", 
     const data = await page.evaluate((labels) => {
       const info = (el) => el ? {
         tag: el.tagName, href: el.getAttribute("data-r"), dis: el.getAttribute("aria-disabled"),
-        op: el.style.opacity, pe: el.style.pointerEvents, text: (el.getAttribute("aria-label") || el.textContent || "").trim(), svg: !!el.querySelector("svg"),
+        op: el.style.opacity, pe: getComputedStyle(el).pointerEvents, text: (el.getAttribute("aria-label") || el.textContent || "").trim(), svg: !!el.querySelector("svg"),
       } : null;
       const out = [];
       for (let i = 0; i < S.length; i++) {
-        const s = S[i], host = document.createElement("div");
+        const s = S[i], host = document.body.appendChild(document.createElement("div"));
         host.innerHTML = view(["surah", s.num]);
         out.push({ num: s.num, pv: info(host.querySelector(".cw .pnb.pv")), nx: info(host.querySelector(".cw .pnb.nx")) });
+        host.remove();
       }
       return { n: S.length, nums: S.map((x) => x.num), out, labels };
     }, [LB.prevSurah, LB.nextSurah]);
@@ -136,7 +137,7 @@ test("F1: every surah links to its neighbours and the boundaries are disabled", 
   } finally { await env.close(); }
 });
 
-test("F1: the arrows are a row of two 66px pills below the list (sharing the row at 400px, 250px each at 1440px)", { timeout: 180000 }, async (t) => {
+test("F1: the arrows are a row of two equal buttons below the list, as wide as it (400px and 1440px)", { timeout: 180000 }, async (t) => {
   const env = await setup(t);
   if (!env) return;
   try {
@@ -159,7 +160,7 @@ test("F1: the arrows are a row of two 66px pills below the list (sharing the row
     assert.ok(g.pv.top >= g.list.bottom - 1, "at 400px the previous control sits below the words list");
     assert.ok(g.nx.top >= g.list.bottom - 1, "at 400px the next control sits below the words list");
     assert.ok(Math.abs(g.pv.width - g.nx.width) <= 1 && Math.abs(g.pv.top - g.nx.top) <= 1, "at 400px the two pills share one row equally");
-    assert.ok(Math.abs(g.pv.height - 66) <= 1 && Math.abs(g.nx.height - 66) <= 1, "at 400px both pills are 66px tall");
+    assert.ok(Math.abs(g.pv.height - g.nx.height) <= 1, "at 400px both are equally tall");
     assert.ok(g.pv.height >= 44 && g.nx.height >= 44, "at 400px both controls keep a 44px target");
     assert.ok(g.pv.left >= g.nx.right - 1, "in RTL the previous control is the inline-start (right) one");
     await mob.close();
@@ -175,10 +176,8 @@ test("F1: the arrows are a row of two 66px pills below the list (sharing the row
     assert.ok(sg.pv.top >= sg.list.bottom - 1 && sg.nx.top >= sg.list.bottom - 1, "at 1440px both controls sit below the list");
     assert.ok(sg.pv.left >= sg.nx.right - 1, "at 1440px the previous control is the inline-start (right) one");
     assert.ok(Math.abs((sg.pv.right + sg.nx.left) / 2 - (sg.list.left + sg.list.right) / 2) <= 1, "at 1440px the pill row is centered under the list");
-    assert.ok(Math.abs(sg.pv.width - 230) <= 1, "surah previous pill width is 230 (" + sg.pv.width + ")");
-    assert.ok(Math.abs(sg.pv.height - 66) <= 1, "surah previous pill height is 66");
-    assert.ok(Math.abs(sg.nx.width - 230) <= 1, "surah next pill width is 230");
-    assert.ok(Math.abs(sg.nx.height - 66) <= 1, "surah next pill height is 66");
+    assert.ok(Math.abs(sg.pv.width - sg.nx.width) <= 1 && Math.abs(sg.pv.height - sg.nx.height) <= 1, "both are the same size");
+    assert.ok(Math.abs(sg.pv.right - sg.list.right) <= 1 && Math.abs(sg.nx.left - sg.list.left) <= 1, "together they are as wide as the list");
     await desk.close();
   } finally { await env.close(); }
 });
@@ -451,8 +450,8 @@ test("F2: day 5 previous goes to day 4; day 1 previous and the last day next are
     const read = () => page.evaluate(`(() => {
       const ctl = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
         return { tag: e.tagName, href: e.getAttribute("href"), dis: e.getAttribute("aria-disabled"), text: (e.textContent||"").trim(), svg: !!e.querySelector("svg"),
-          top: r.top, left: r.left, right: r.right, width: r.width, height: r.height, pe: cs.pointerEvents, op: cs.opacity,
-          last: e.lastElementChild ? e.lastElementChild.tagName : null, path: e.querySelector("svg path") ? e.querySelector("svg path").getAttribute("d") : null }; };
+          top: r.top, left: r.left, right: r.right, width: r.width, height: r.height, pe: cs.pointerEvents, op: getComputedStyle(e.querySelector(".pt")).opacity,
+          last: e.lastElementChild ? e.lastElementChild.tagName : null, path: e.querySelector(":scope > svg path") ? e.querySelector(":scope > svg path").getAttribute("d") : null }; };
       const d = document.querySelector("#dw"), dr = d && d.getBoundingClientRect();
       return { pv: ctl("#app .cw.dnav .pv"), nx: ctl("#app .cw.dnav .nx"), dw: dr ? { top: dr.top, bottom: dr.bottom } : null };
     })()`);

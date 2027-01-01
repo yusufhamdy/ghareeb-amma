@@ -18,8 +18,8 @@
   var NS = "http://www.w3.org/2000/svg", defs = null, made = {}, count = 0;
 
   // The displacement map of a rounded box: red and green hold how far each pixel near the border looks outward. Half
-  // the size is enough, the filter scales it smoothly.
-  function map(w, h, r, edge) {
+  // the size is enough, the filter scales it smoothly. cut: nothing outside the box (it lies over another map).
+  function map(w, h, r, edge, cut) {
     var c = document.createElement("canvas");
     w = Math.ceil(w / 2); h = Math.ceil(h / 2); r /= 2; edge /= 2;
     c.width = w; c.height = h;
@@ -31,11 +31,12 @@
       else if (qx > qy) nx = Math.sign(px);
       else ny = Math.sign(py);
       var t = Math.max(0, 1 - depth / edge), bend = 1 - Math.sqrt(Math.max(0, 1 - t * t)), k = (j * w + i) * 4;
-      d[k] = 128 - nx * bend * 127; d[k + 1] = 128 - ny * bend * 127; d[k + 2] = 128; d[k + 3] = 255;
+      d[k] = 128 - nx * bend * 127; d[k + 1] = 128 - ny * bend * 127; d[k + 2] = 128; d[k + 3] = cut ? 255 * Math.min(1, Math.max(0, depth)) : 255;
     }
     x.putImageData(img, 0, 0);
     return c.toDataURL();
   }
+  window.glassMap = map; // nav-glass.js builds the bottom bar's refraction from it
 
   function filter(w, h, r, edge, scale, blur) {
     var key = [w, h, r, edge, scale, blur].join("_");

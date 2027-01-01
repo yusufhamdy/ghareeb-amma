@@ -3,9 +3,10 @@
  * pill.test.js - the pill behind the chosen tab or option (pillMove) moves like the one in Instagram's bar on iOS 26,
  * on the phone bar, the desktop bar and the settings:
  *   - its way through the move follows the places measured on a recording of that bar;
- *   - it is one pill: nothing else is drawn, it keeps its height, and the page does not shift;
+ *   - it is one pill: nothing else is drawn, it keeps its height, and nothing around it shifts;
  *   - the item under the mouse has no pill of its own, so one pill is seen at a time;
- *   - a press gives the item its chosen colour; the bar and its labels stay still from the press to after the release;
+ *   - a press gives the item its chosen colour; the bar and its tabs stay still from the press to after the release (on a
+ *     phone only what lies under the lens bends, see nav-glass.test.js);
  *   - calm motion and reduced motion: it is in its place at once.
  * The animation is read at set times, so a busy machine does not change the result. ASCII only.
  */
@@ -36,7 +37,7 @@ const MOVE = async ([seg, times]) => {
   const mid = (e) => { const b = e.getBoundingClientRect(); return (b.left + b.right) / 2; };
   const start = mid(pill), kids = bar.children.length, height = pill.getBoundingClientRect().height, target = items.reduce((a, b) => (Math.abs(mid(b) - start) > Math.abs(mid(a) - start) ? b : a));
   let shift = 0;
-  new PerformanceObserver((l) => l.getEntries().forEach((e) => e.sources.forEach((s) => { if (s.node && bar.contains(s.node)) shift += e.value; }))).observe({ type: "layout-shift" });
+  new PerformanceObserver((l) => l.getEntries().forEach((e) => e.sources.forEach((s) => { if (s.node && s.node !== pill && bar.contains(s.node)) shift += e.value; }))).observe({ type: "layout-shift" });
   target.click();
   for (let i = 0; i < 100 && !pill.getAnimations().some((a) => a.id === "pill"); i++) await new Promise((r) => setTimeout(r, 10));
   const moves = pill.getAnimations().filter((a) => a.id === "pill");
@@ -83,7 +84,7 @@ test("the pill of the tabs and the settings", { timeout: 120000 }, async (t) => 
       await transitionsDone(page, "#nv");
       assert.deepStrictEqual(await page.evaluate(() => { const s = getComputedStyle(document.querySelectorAll("#nv .t")[3]); return [s.backgroundColor, s.backgroundImage, s.boxShadow]; }), ["rgba(0, 0, 0, 0)", "none", "none"], width + ": the tab under the mouse has no second pill");
       await page.evaluate(() => {
-        const places = () => [document.getElementById("nv"), ...document.querySelectorAll("#nv .t,#nv .t svg,#nv .t span")].flatMap((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+        const places = () => [document.getElementById("nv"), ...document.querySelectorAll("#nv .t,#nv .t svg" + (innerWidth > 1023 ? ",#nv .t span" : ""))].flatMap((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
         const first = places();
         window.barMoved = 0;
         (function look() { places().forEach((v, i) => { window.barMoved = Math.max(window.barMoved, Math.abs(v - first[i])); }); requestAnimationFrame(look); })();
@@ -96,7 +97,7 @@ test("the pill of the tabs and the settings", { timeout: 120000 }, async (t) => 
       await page.mouse.up();
       await page.waitForFunction(() => location.hash === "#/quiz");
       await transitionsDone(page, "#nv");
-      assert.ok(await page.evaluate(() => window.barMoved) < 0.5, width + ": the bar and its labels stay still");
+      assert.ok(await page.evaluate(() => window.barMoved) < 0.5, width + ": the bar and its tabs stay still");
       await page.context().close();
     }
     for (const [name, set, motion] of [["calm motion", { cm: true }], ["reduced motion", {}, "reduce"]]) {

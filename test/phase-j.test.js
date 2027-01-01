@@ -8,7 +8,7 @@
  * ASCII-only; Arabic only as \uXXXX escapes if needed.
  */
 const test = require("node:test");
-const { appReady } = require("../scripts/ci/settle.cjs");
+const { appReady, transitionsDone } = require("../scripts/ci/settle.cjs");
 const { timingTest } = require("../scripts/ci/timing.cjs");
 const assert = require("node:assert");
 const fs = require("fs");
@@ -138,7 +138,7 @@ test("K4: every route blurs at most six surfaces, and the large cards still blur
     await goHash(page, "#/word/87-0", "#app .sc");
     const beside = await page.$$eval("#app .wpb .g", (els) => els.map((el) => getComputedStyle(el).backdropFilter));
     assert.ok(beside.length && beside.every((f) => f === "none"), "no backdrop filter next to a playing drawing (it leaves streaks in Chromium)");
-    const nav = await page.$eval("nav.g", (el) => getComputedStyle(el).backdropFilter);
+    const nav = await page.$eval("#nv .gls", (el) => getComputedStyle(el).backdropFilter);
     assert.ok(nav && nav !== "none", "the nav still blurs");
     await page.close();
   } finally { await e.close(); }
@@ -167,6 +167,8 @@ test("K4: leaving a route leaves no interval, oscillator or rAF loop alive", { t
     assert.strictEqual(await page.evaluate(() => window.__K4.iv.size), 0, "the deck's timer stops when the home is left");
     for (const [name, hash, sel] of [["day", "#/day/1", "#dw .dcard"], ["challenge", "#/challenge", "#app .card"]]) {
       await goHash(page, hash, sel);
+      await transitionsDone(page, "#nv"); // the bar's lens travels to the new tab first
+      await page.waitForFunction(() => getComputedStyle(document.querySelector("#nv .glv")).getPropertyValue("--p").trim() === "0.000");
       const a = await page.evaluate(() => window.__K4.raf);
       await page.waitForTimeout(300);
       const b = await page.evaluate(() => window.__K4.raf);
