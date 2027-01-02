@@ -26,6 +26,10 @@ const FIELDS = [
   ["ayah text", (w) => ayahText(w.ayah)],
   ["highlight", (w) => (w.ayah && Array.isArray(w.ayah.segments) ? w.ayah.segments.map((g) => g.num + ":" + g.hl).join(" / ") : "")],
   ["source", (w) => w.source],
+  ["other places", (w) => (w.ayah.also || []).map((p) => p.no + ":" + p.label).join(", ")],
+  ["other places text", (w) => (w.ayah.also || []).map((p) => p.segments.map((g) => [g.before, g.hl, g.after].join("|")).join(" ")).join(" / ")],
+  ["supplement", (w) => (w.ayah.supplement ? ["header", "text", "badge", "ayahRef"].map((k) => w.ayah.supplement[k]).filter(Boolean).join(" / ") : "")],
+  ["video links", (w) => ["reelIg", "reelTt", "reelYt"].map((k) => w.ayah[k]).filter(Boolean).join(", ")],
 ];
 
 // Per word: which fields differ between two versions of it.

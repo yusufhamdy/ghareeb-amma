@@ -1,8 +1,8 @@
 /* install.js - the "install the app" banner and the footer link of the app (index.html).
    Android / Chrome: the browser's own prompt (beforeinstallprompt). iPhone Safari: the Add to Home Screen steps for
    iOS 26+ or for older iOS. Instagram / TikTok / Facebook in-app browsers: how to open the site in the browser.
-   Never shown when the app is already installed. The banner opens by itself once per browser session; the footer link
-   opens it again. detect() is pure and exported for the tests. */
+   Never shown when the app is already installed. The banner opens by itself twice at most: after DELAY on a page, when
+   nothing plays and no panel is open, and once more 30 days later. The footer link opens it at any time. detect() is pure and exported for the tests. */
 (function () {
   "use strict";
 
@@ -35,7 +35,17 @@
   };
   var INSTALL = "\u062A\u062B\u0628\u064A\u062A \u0643\u062A\u0637\u0628\u064A\u0642";
   var CLOSE = "\u0625\u063A\u0644\u0627\u0642";
-  var SEEN = "gq-inst";
+  var LATER = "\u0644\u064A\u0633 \u0627\u0644\u0622\u0646";
+  // the same on an English page (/en/)
+  var EN_TITLE = "Install Ghareeb Al Quran as an app on your home screen", EN_ADD = "\u201CAdd to Home Screen\u201D";
+  var EN_TEXT = {
+    prompt: { title: EN_TITLE, steps: [] },
+    ios26: { title: EN_TITLE, steps: ["1. Tap \u22EF next to the address bar", "2. Choose \u201CShare\u201D", "3. Scroll down and choose " + EN_ADD] },
+    iosOld: { title: EN_TITLE, steps: ["1. Tap the Share button \u2191", "2. Choose " + EN_ADD] },
+    inapp: { title: "To install the site as an app, open it in your browser", steps: ["1. Tap \u22EF at the top", "2. Choose \u201COpen in browser\u201D"] }
+  };
+  var SEEN = "gq-inst"; // { n: times shown, t: when last }
+  var DELAY = 8000, RETRY = 3000, MOST = 2, REST = 30 * 24 * 3600 * 1000;
 
   // The banner kind for a user agent: "inapp", "ios26", "iosOld", "prompt" (the browser offered its own prompt) or
   // null (nothing to offer). iOS 26 freezes the OS version in the UA, so Safari's own Version/NN decides; without it,
@@ -53,9 +63,10 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { detect: detect, TEXT: TEXT };
+    module.exports = { detect: detect, TEXT: TEXT, EN_TEXT: EN_TEXT };
     return;
   }
+  if (document.documentElement.lang === "en") { TEXT = EN_TEXT; INSTALL = "Install as an app"; CLOSE = "Close"; LATER = "Not now"; }
 
   var deferred = null;
   var banner = null;
@@ -69,11 +80,31 @@
     } catch (e) {}
     return window.navigator.standalone === true;
   }
-  function seen() {
-    try { return sessionStorage.getItem(SEEN) === "1"; } catch (e) { return false; }
+  function shows() {
+    try { return JSON.parse(localStorage.getItem(SEEN)) || { n: 0, t: 0 }; } catch (e) { return { n: MOST, t: 0 }; }
   }
-  function markSeen() {
-    try { sessionStorage.setItem(SEEN, "1"); } catch (e) {}
+  function remember(n) {
+    try { localStorage.setItem(SEEN, JSON.stringify({ n: n, t: Date.now() })); } catch (e) {}
+  }
+  function due() {
+    var s = shows();
+    return !s.n || (s.n < MOST && Date.now() - s.t > REST);
+  }
+  // nothing plays, no panel is open and nobody is typing
+  function calm() {
+    return !document.hidden && !document.querySelector(".gq-play,dialog[open],#sh.open,input[type=search]:focus");
+  }
+  var timer = 0;
+  function plan(wait) {
+    if (!timer && due()) timer = setTimeout(offer, wait);
+  }
+  function offer() {
+    timer = 0;
+    var k = kind();
+    if (!k || banner || !due()) return;
+    if (!calm()) { plan(RETRY); return; }
+    remember(shows().n + 1);
+    show(k);
   }
   function kind() {
     return installed() ? null : detect(navigator.userAgent, !!deferred);
@@ -109,13 +140,13 @@
   var DOWN_PATH = "M12 4v15M6 13l6 6 6-6";
   var UP_PATH = "M12 20V5M6 11l6-6 6 6";
 
-  // "1. text": the number and its period in their own right-to-left isolate, so the digit always comes first
+  // "1. text": the number and its period in their own isolate, in the page's direction, so the digit always comes first
   function step(s) {
     var m = /^(\d+\.)(\s[\s\S]*)$/.exec(s);
     var e = el("span", "inst-s");
     if (!m) { e.textContent = s; return e; }
     var n = el("bdi", "inst-n", m[1]);
-    n.dir = "rtl";
+    n.dir = document.documentElement.dir;
     e.appendChild(n);
     e.appendChild(document.createTextNode(m[2]));
     return e;
@@ -125,9 +156,16 @@
     if (banner) document.documentElement.style.setProperty("--ih", banner.box.offsetHeight + "px");
   }
 
+  function still() {
+    return document.documentElement.classList.contains("cm") || window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  }
   function hide() {
     if (!banner) return;
-    banner.box.remove();
+    var box = banner.box;
+    box.removeAttribute("id");
+    box.setAttribute("inert", "");
+    box.classList.add("inst-out");
+    setTimeout(function () { box.remove(); }, still() ? 0 : 260);
     if (banner.top) banner.top.remove();
     banner = null;
     document.documentElement.classList.remove("gq-inst-on", "gq-inst-top");
@@ -138,14 +176,10 @@
     hide();
     if (!k || !document.body) return;
     var t = TEXT[k];
-    var box = el("aside", "inst inst-" + k + (document.getElementById("nv") ? "" : " inst-solo"));
+    var box = el("aside", "inst inst-" + k + " g" + (document.getElementById("nv") ? "" : " inst-solo"));
     box.id = "inst";
     box.setAttribute("aria-labelledby", "inst-t");
-    var logo = el("img", "inst-lg");
-    logo.src = "/icon-192.png?v=2";
-    logo.alt = "";
-    logo.width = 48;
-    logo.height = 48;
+    var logo = el("span", "inst-lg");
     var body = el("div", "inst-b");
     var title = el("b", "inst-t", t.title);
     title.id = "inst-t";
@@ -157,12 +191,18 @@
     var ring = el("span", "inst-xc");
     ring.appendChild(icon(X_PATH, 18));
     x.appendChild(ring);
-    x.addEventListener("click", function () { markSeen(); hide(); });
+    x.addEventListener("click", hide);
     if (k === "prompt") {
       var go = el("button", "btn inst-go", INSTALL);
       go.type = "button";
       go.addEventListener("click", runPrompt);
-      body.appendChild(go);
+      var later = el("button", "inst-no", LATER);
+      later.type = "button";
+      later.addEventListener("click", hide);
+      var acts = el("div", "inst-acts");
+      acts.appendChild(go);
+      acts.appendChild(later);
+      body.appendChild(acts);
     }
     box.appendChild(logo);
     box.appendChild(body);
@@ -192,7 +232,7 @@
     var p = deferred;
     if (!p) return;
     deferred = null;
-    markSeen();
+    remember(MOST);
     hide();
     syncLink();
     p.prompt();
@@ -200,11 +240,7 @@
 
   function onReady() {
     syncLink();
-    var k = kind();
-    if (k && !seen()) {
-      markSeen();
-      show(k);
-    }
+    if (kind()) plan(DELAY);
   }
 
   window.addEventListener("beforeinstallprompt", function (e) {
@@ -212,14 +248,11 @@
     deferred = e;
     if (installed()) return;
     syncLink();
-    if (!seen() && document.readyState !== "loading") {
-      markSeen();
-      show("prompt");
-    }
+    if (document.readyState !== "loading") plan(DELAY);
   });
   window.addEventListener("appinstalled", function () {
     deferred = null;
-    markSeen();
+    remember(MOST);
     hide();
     syncLink();
   });
@@ -231,6 +264,7 @@
     if (k === "prompt") runPrompt();
     else if (k) show(k);
   });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onReady);
   else onReady();

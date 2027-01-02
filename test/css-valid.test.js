@@ -30,6 +30,7 @@ function sources() {
   };
   html("index.html");
   out.push({ file: "css/app.css", css: fs.readFileSync(path.join(PUBLIC, "css/app.css"), "utf8") });
+  out.push({ file: "admin/admin.css", css: fs.readFileSync(path.join(PUBLIC, "admin/admin.css"), "utf8") });
   const pages = ["404.html", "admin/index.html", ...["about", "privacy", "terms", "rights"].map((d) => d + "/index.html").filter((f) => fs.existsSync(path.join(PUBLIC, f))),
     ...fs.readdirSync(path.join(PUBLIC, "word")).filter((f) => f.endsWith(".html")).map((f) => "word/" + f),
     ...fs.readdirSync(path.join(PUBLIC, "surah")).filter((f) => f.endsWith(".html")).map((f) => "surah/" + f)];

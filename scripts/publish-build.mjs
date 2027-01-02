@@ -68,6 +68,7 @@ const require = createRequire(import.meta.url);
 const seo = require("../shared/seo.js");
 const challenge = require("../shared/challenge.js");
 const { LEGAL } = require("../shared/legal.js");
+const english = require("../shared/english.js"); // the English version (/en/)
 // Cloudflare Web Analytics (cookieless visit counts): on every public page, before </body>. Not on the admin page.
 export const CF_BEACON = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "e4ae8446ec884d63b0308848a90d22ea"}\'></script>';
 // How Quran text is shown (shared with the app): the headword in the mushaf's spelling, the highlight on whole words.
@@ -75,6 +76,9 @@ const QText = require("../public/qtext.js");
 // The Madinah Mushaf page fonts V2 (QCF V2): each ayah's glyphs, from the committed word table (public/qcf-v2.json).
 // An ayah that does not match the table is shown in Hafs v22 (QCF.html does that) and listed by qcfReport().
 const QCF = require("../public/qcf.js");
+const WordView = require("../public/word-view.js");
+const AyahCheck = require("../public/admin/ayah-check.js");
+const HEADWORDS = require("../public/headwords.json");
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -89,12 +93,10 @@ export function qcfTableData() {
 
 // --- Arabic fragments (escaped so this module stays ASCII-only) ------------
 const A = {
-  // the brand icon before the title: public/favicon.svg, styled by .lgi in index.html (css/app.css); decorative
-  LOGO_ICON: '<img class="lgi" src="/favicon.svg?v=2" alt="" aria-hidden="true" width="32" height="32">',
   LOGO: "\u063a\u0631\u064a\u0628 \u0627\u0644\u0642\u0631\u0622\u0646", // "Ghareeb Al-Quran"
   T_PRE: "\u0645\u0639\u0646\u0649 ", // "meaning of "
+  T_IN: " \u0641\u064a \u0633\u0648\u0631\u0629 ", // " in surah "
   T_SUF: " \u0641\u064a \u0627\u0644\u0642\u0631\u0622\u0646", // " in the Quran"
-  DOT_AYAH: " \u00b7 \u0622\u064a\u0629 ", // " . ayah " (U+00B7 middle dot)
   AYAH: "\u0622\u064a\u0629 ", // "ayah "
   COMMA: "\u060c ", // U+060C ARABIC COMMA, then a space
   OTHER: "\u0643\u0644\u0645\u0627\u062a \u0623\u062e\u0631\u0649 \u0645\u0646 \u0633\u0648\u0631\u0629 ", // "other words from surah "
@@ -103,7 +105,12 @@ const A = {
   PREV_SURAH: "\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629", // "previous surah"
   NEXT_WORD: "\u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u062a\u0627\u0644\u064a\u0629", // "next word"
   NEXT_SURAH: "\u0627\u0644\u0633\u0648\u0631\u0629 \u0627\u0644\u062a\u0627\u0644\u064a\u0629", // "next surah"
-  FROM_SURAH: "\u060c \u0645\u0646 \u0633\u0648\u0631\u0629 ", // ", from surah " (accessible name of a cross-surah prev/next)
+  SURAH_OF: "\u0633\u0648\u0631\u0629 ", // "surah " (accessible name of prev/next)
+  DOT: " \u00b7 ",
+  FIRST_WORD: "\u0647\u0630\u0647 \u0623\u0648\u0644 \u0643\u0644\u0645\u0629", // "this is the first word"
+  LAST_WORD: "\u0647\u0630\u0647 \u0622\u062e\u0631 \u0643\u0644\u0645\u0629", // "this is the last word"
+  FIRST_SURAH: "\u0647\u0630\u0647 \u0623\u0648\u0644 \u0633\u0648\u0631\u0629", // "this is the first surah"
+  LAST_SURAH: "\u0647\u0630\u0647 \u0622\u062e\u0631 \u0633\u0648\u0631\u0629", // "this is the last surah"
   COMMA: "\u060c ", // ", " (accessible name of the surah-page prev/next)
   ALL_SURAS: "\u0643\u0644 \u0627\u0644\u0633\u0648\u0631", // "all surahs"
   ONE_WORD: "\u0643\u0644\u0645\u0629 \u0648\u0627\u062d\u062f\u0629", // "one word"
@@ -112,10 +119,7 @@ const A = {
   WORD_SINGULAR: " \u0643\u0644\u0645\u0629", // " word" (count > 10)
   IN_THIS_SURAH: " \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0633\u0648\u0631\u0629.", // " in this surah."
   HOME: "\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629", // "home"
-  MEANING: "\u0627\u0644\u0645\u0639\u0646\u0649", // "the meaning"
-  OTHER_SAME: "\u0643\u0644\u0645\u0627\u062a \u0623\u062e\u0631\u0649 \u0645\u0646 \u0646\u0641\u0633 \u0627\u0644\u0633\u0648\u0631\u0629", // "other words from the same surah"
   NEXT: "\u0627\u0644\u062a\u0627\u0644\u064a", // "next"
-  ALL_SURAH: "\u0639\u0631\u0636 \u0643\u0644 \u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0633\u0648\u0631\u0629", // "show all words of the surah"
   COPY: "\u00a9", // copyright sign
   F_ABOUT: "\u0639\u0646 \u0627\u0644\u0645\u0648\u0642\u0639", // "about"
   F_PRIVACY: "\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629", // "privacy"
@@ -125,12 +129,22 @@ const A = {
   OL: "\ufd3f", // ornate left parenthesis
   OR: "\ufd3e", // ornate right parenthesis
   SURAH_T_PRE: "\u0645\u0639\u0627\u0646\u064a \u0643\u0644\u0645\u0627\u062a \u0633\u0648\u0631\u0629 ", // "meanings of the words of surah "
-  WATCH: "\u0634\u0627\u0647\u062f \u0634\u0631\u062d \u0627\u0644\u0643\u0644\u0645\u0629", // "watch the word's explanation"
   DAY: "\u0627\u0644\u064a\u0648\u0645 ", // "day "
   OF_CHALLENGE: " \u0645\u0646 \u062a\u062d\u062f\u064a \u063a\u0631\u064a\u0628 \u0639\u0645\u0651", // " of the Ghareeb Amma challenge"
-  PLAY: "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0645\u0642\u0637\u0639", // "play the video"
   EXPLAIN: "\u0634\u0631\u062d \u0645\u0639\u0646\u0649 ", // "explanation of the meaning of "
 };
+
+// The two languages of the static pages: their texts, their address prefix, and their word view.
+export const AR = { ...A, lang: "ar", dir: "rtl", locale: "ar_AR", base: "", image: "/og-2027-01.png", manifest: "/manifest.json?v=3", view: WordView };
+export const EN = { ...A, ...english.STATIC, lang: "en", dir: "ltr", locale: "en_US", base: "/en", image: "/og-2027-01-en.png", manifest: "/en/manifest.json", view: WordView.in("en") };
+
+// The links between a page and the same page in the other language: for search engines, and the button in the header.
+const alternates = (p) =>
+  '<link rel="alternate" hreflang="ar" href="' + SITE + p + '"><link rel="alternate" hreflang="en" href="' + SITE + "/en" + p + '"><link rel="alternate" hreflang="x-default" href="' + SITE + p + '">\n';
+const langButton = (p, L) =>
+  L.lang === "en"
+    ? '<a class="g lng" href="' + p + '" lang="ar" hreflang="ar" aria-label="\u0627\u0644\u0639\u0631\u0628\u064a\u0629">\u0639</a>'
+    : '<a class="g lng" href="/en' + p + '" lang="en" hreflang="en" aria-label="English">EN</a>';
 
 const SURAH_PREFIX_RE = /^\u0633\u0648\u0631\u0629\s*/; // leading "surah "
 const EMAIL_RE = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g; // contact email inside a legal paragraph
@@ -166,43 +180,21 @@ const SURAH_NO = {
   "\u0639\u0628\u0633": 80,
   "\u0627\u0644\u0646\u0627\u0632\u0639\u0627\u062a": 79,
   "\u0627\u0644\u0646\u0628\u0623": 78,
+  "\u0627\u0644\u0627\u0646\u0641\u0637\u0627\u0631": 82,
+  "\u0627\u0644\u0628\u0631\u0648\u062c": 85,
+  "\u0627\u0644\u062a\u064a\u0646": 95,
+  "\u0627\u0644\u0642\u062f\u0631": 97,
+  "\u0627\u0644\u062a\u0643\u0627\u062b\u0631": 102,
+  "\u0627\u0644\u0639\u0635\u0631": 103,
+  "\u0627\u0644\u0646\u0635\u0631": 110,
+  "\u0627\u0644\u0645\u0633\u062f": 111,
 };
 
-// Legacy inline stylesheet (kept for the legal pages' older look). The shared
-// stylesheet for every static page is the app's own <style> block, extracted
-// from public/index.html at build time by appCss() below and committed as
-// public/css/app.css.
-const LEGACY_CSS =
-  // the first-visit default: light, the green palette "def"; theme-boot.js applies a saved choice before first paint
-  ":root{--bg:#F2F0E8;--tx:#1D2B25;--mu:#55645D;--ac:#1E6B50;--ln:rgba(29,43,37,.14);--gb:rgba(255,255,255,.62)}\n" +
-  "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Arabic',sans-serif;line-height:1.8}\n" +
-  "main{max-width:680px;margin:0 auto;padding:22px 18px 60px}a{color:var(--ac);text-decoration:none}.q{font-family:'KFGQPC Uthmanic Hafs','Amiri Quran',serif}.aq{font-family:'Amiri Quran',serif}.sn{font-family:'Amiri',serif;font-weight:700}\n" +
-  ".m{color:var(--mu);font-size:14px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}\n" +
-  ".logo{font-size:27px}h1{font-size:44px;margin:8px 0;color:var(--ac);line-height:1.5}\n" +
-  // room for Amiri Quran's descenders under the heading: (ascent 1.815em + descent 0.634em - line-height) / 2 (see index.html, N2)
-  "h1.aq{padding-bottom:calc((1.815em + .634em - 1.5em) / 2)}\n" +
-  ".card{background:var(--gb);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:12px 0}\n" +
-  ".pill{display:inline-flex;align-items:center;gap:8px;background:var(--gb);border:1px solid var(--ln);border-radius:999px;padding:9px 16px;font-size:15px}\n" +
-  ".cols{display:grid;gap:12px}@media(min-width:800px){.cols{grid-template-columns:1fr 1fr;align-items:start}}\n" +
-  ".wd{font-size:40px;line-height:1.7;color:var(--ac);text-align:center;margin:2px 0 6px;padding:0 4px}\n" +
-  ".ay{font-size:24px;line-height:2.15;text-align:center;padding:0 4px}mark{background:none;color:var(--ac);border-bottom:2px solid var(--ac)}\n" +
-  ".mn{font-size:19px;line-height:1.9}.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}\n" +
-  ".btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:24px;background:var(--ac);color:var(--bg);font-weight:600;font-size:16px}\n" +
-  ".btn.o{background:transparent;color:var(--ac);border:1px solid var(--ac)}h2{font-size:20px;margin:6px 0 12px;text-align:center}\n" +
-  ".chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.chip{display:inline-block;background:var(--gb);border:1px solid var(--ln);border-radius:999px;padding:10px 16px;font-size:20px}\n" +
-  "footer{margin-top:26px;text-align:center;border-top:1px solid var(--ln);padding-top:16px}.fl{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-bottom:8px;font-size:14px}";
-
-// Extra rules the app renders with JS/markup the static pages also need (footer,
-// legal paragraphs, the standalone legal <main>). ASCII only.
+// Extra rules the app renders with JS/markup the static pages also need (legal
+// paragraphs, the standalone legal <main>). ASCII only.
 const STATIC_CSS_TAIL =
-  // Q3: the static footer mirrors the app's footer (.ft) exactly; the link row
-  // (.fl, 13px) comes from the extracted app stylesheet unchanged.
-  "\nfooter{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--ln);text-align:center}\n" +
-  ".para{font-size:17px;line-height:1.95;margin:0 0 14px}\n" +
+  "\n.para{font-size:17px;line-height:1.95;margin:0 0 14px}\n" +
   ".legal{max-width:680px;margin:0 auto;padding:22px 18px 60px}\n" +
-  "h2{font-size:20px;margin:6px 0 12px;text-align:center}\n" +
-  ".chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}\n" +
-  ".chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:999px;font-size:20px;color:var(--ac);cursor:pointer}\n" +
   // M2: the app stacks a card's own children with its flex gap (its cards are
   // flex columns, e.g. .cols .card{...gap:8px} in the app's <style>). The
   // static "other words" card is a plain .card (not inside .cols), so it must
@@ -210,11 +202,6 @@ const STATIC_CSS_TAIL =
   // The more specific .cols .card rule above still wins for the word/meaning
   // cards, so the app's look is untouched.
   ".card{display:flex;flex-direction:column;gap:14px}\n" +
-  // The chips' shadow (10px + 30px blur = 40px) ends before the translucent
-  // "all words" button below them; the card's own gap is 14px.
-  ".chips+.acts{margin-top:26px}\n" +
-  // S8: in glass dark the chips sit on two glass layers; mixing the accent toward the text colour keeps them >= 4.5:1
-  ":root.dk:not(.shade) .chip{color:color-mix(in srgb,var(--ac) 35%,var(--tx))}\n" +
   // P1 Tier 4: the legal pages' home link is a small text link, so it gets the
   // same subtle hover colour and light (opacity-only) press as the app's links.
   ":is(.legal>a.b,.para a){transition:color .2s,opacity .15s}\n" +
@@ -228,7 +215,8 @@ export function appCss() {
   const html = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8");
   const m = html.match(/<style>([\s\S]*?)<\/style>/);
   if (!m) throw new Error("public/index.html has no <style> block");
-  return m[1] + STATIC_CSS_TAIL;
+  // the comments stay in index.html: every static page waits for this file before its first paint
+  return (m[1] + STATIC_CSS_TAIL).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n");
 }
 
 const esc = (s) =>
@@ -255,6 +243,24 @@ function renderAyah(surahNo, ayah) {
   return QCF.html(qcfTableData(), surahNo, { segments: segs }, esc, QText);
 }
 
+// What the word page shows of a word's supplement (WordView.word)
+function supplementOf(r) {
+  const s = r.ayah.supplement;
+  return s ? { header: s.header, html: QCF.quote(qcfTableData(), s.text, s.ayahRef, esc, QText), badge: s.badge, en: r.supplementEn } : null;
+}
+// The official text of an ayah in the page fonts' table, or null
+const tableAyah = (surah, num) => {
+  const words = qcfTableData().ayat[surah + ":" + num];
+  return words ? words.slice(0, -1).map((w) => w[2]).join(" ") : null;
+};
+
+// A headword in the page glyphs of its ayah (QCF.headword); o: { ayah, slug, dw }, glyphs: its key in headwords.json
+// when that is not the slug (another place of a repeated word).
+function headword(surahNo, o) {
+  const segs = o.ayah && Array.isArray(o.ayah.segments) ? o.ayah.segments : [];
+  return QCF.headword(qcfTableData(), HEADWORDS, surahNo, { segments: segs }, o.glyphs || o.slug, o.dw, esc);
+}
+
 // Which ayat are not shown in the QCF V2 page fonts (no exact match with the table): ids and positions only, never
 // text, for the run summary. A mismatch never fails a publish; the ayah is shown in Hafs v22.
 export function qcfReport(records, table) {
@@ -263,13 +269,15 @@ export function qcfReport(records, table) {
   const pages = new Set();
   for (const r of records) {
     const segs = r.ayah && Array.isArray(r.ayah.segments) ? r.ayah.segments : [];
-    const q = QCF.ayah(t, r.no, { segments: segs });
-    out.ayat++;
-    if (q.ok) out.matched++;
-    q.pages.forEach((p) => pages.add(p));
-    q.segments.forEach((p, i) => {
-      if (!p.ok) out.mismatches.push({ slug: r.slug, ayah: r.no + ":" + Number(segs[i] && segs[i].num), segment: i, why: p.why, positions: p.positions || [] });
-    });
+    for (const place of [{ no: r.no, segments: segs }].concat((r.ayah && r.ayah.also) || [])) {
+      const q = QCF.ayah(t, place.no, place);
+      out.ayat++;
+      if (q.ok) out.matched++;
+      q.pages.forEach((p) => pages.add(p));
+      q.segments.forEach((p, i) => {
+        if (!p.ok) out.mismatches.push({ slug: r.slug, ayah: place.no + ":" + Number(place.segments[i] && place.segments[i].num), segment: i, why: p.why, positions: p.positions || [] });
+      });
+    }
   }
   out.pages = [...pages].sort((a, b) => a - b);
   return out;
@@ -290,6 +298,23 @@ function printQcf(q) {
   if (f) {
     try { fs.appendFileSync(f, ["", "### QCF V2", ""].concat(L.map((l) => "- " + l.trim())).join("\n") + "\n", "utf8"); } catch (e) { /* the summary is a convenience */ }
   }
+}
+
+const surahPage = (r) => seo.SURAH_SLUG[r.surahShort] || "surah-" + r.no;
+
+// The rows of each surah's page: its own words, and the words of other surahs that also occur in it, each with its
+// place there (at: that place's part of the word's address). Surah number -> rows in the order of the ayat.
+function surahRows(records) {
+  const rows = new Map(records.map((r) => [r.no, []]));
+  for (const r of records) {
+    r.places.forEach((p, i) => {
+      if (!rows.has(p.no)) throw new Error("refusing to publish; " + r.slug + " also names surah " + p.no + ", which has no word of its own");
+      if (r.places.findIndex((x) => x.no === p.no) !== i) return;
+      rows.get(p.no).push({ word: r.word, dw: i ? QText.displayWord(p) : r.dw, slug: r.slug, at: i ? "#" + p.key : "", glyphs: i ? r.slug + "_" + p.key : r.slug, no: p.no, label: p.label, ayah: p });
+    });
+  }
+  for (const list of rows.values()) list.sort((a, b) => WordView.byPlace(a.ayah, b.ayah));
+  return rows;
 }
 
 // Flatten the raw surah list into one record per word, in canonical order.
@@ -317,16 +342,15 @@ export function buildRecords(surahs) {
         ayah: a,
       });
     }
-    // The live pages list a surah's words in ascending ayah order; the app deep
-    // link index and the "other words" list both follow that order. Stable
-    // tie-break on the original data index keeps same-ayah words in order.
-    const sorted = items.slice().sort((x, y) => x.labelNum - y.labelNum || x.i - y.i);
-    sorted.forEach((it, idx) => {
+    // the pages show a surah's words by ayah, then by position in the ayah, like the app
+    items.sort((x, y) => WordView.byPlace(x.ayah, y.ayah));
+    items.forEach((it) => {
+      const no = SURAH_NO[short];
       records.push({
         surahSeq,
         surahFull: e.surah,
         surahShort: short,
-        source: e.source,
+        source: it.ayah.source || e.source,
         word: it.word,
         dw: it.dw,
         rawMeaning: it.raw,
@@ -334,18 +358,15 @@ export function buildRecords(surahs) {
         label: it.label,
         labelNum: it.labelNum,
         slug: it.slug,
-        no: SURAH_NO[short],
-        idx,
+        no,
+        idx: it.i, // the word's number in its app address (#/word/<surah>-<idx>)
         ayah: it.ayah,
-        others: sorted
-          .map((o, j) => ({ word: o.word, dw: o.dw, slug: o.slug, j }))
-          .filter((o) => o.j !== idx)
-          .map((o) => ({ word: o.word, dw: o.dw, slug: o.slug })),
-        prev: idx > 0 ? { word: sorted[idx - 1].word, slug: sorted[idx - 1].slug } : null,
-        next: sorted[idx + 1] ? { word: sorted[idx + 1].word, slug: sorted[idx + 1].slug } : null,
+        places: WordView.places(no, it.ayah),
       });
     });
   });
+  const rows = surahRows(records);
+  records.forEach((r) => { const list = rows.get(r.no); r.others = WordView.near(list, list.findIndex((o) => o.slug === r.slug)); });
   // Surah-level links for the static surah pages (prev/next surah + the surah
   // slug shared with the word pages). Prev/next follow the app's order: surah number.
   const seqOrder = [];
@@ -357,69 +378,78 @@ export function buildRecords(surahs) {
   seqOrder.sort((a, b) => noOf(a) - noOf(b));
   records.forEach((r) => {
     const i = seqOrder.indexOf(r.surahSeq);
-    const slugOf = (seq) => {
-      const first = records.find((x) => x.surahSeq === seq);
-      return seo.SURAH_SLUG[first.surahShort] || "surah-" + first.no;
-    };
+    const slugOf = (seq) => surahPage(records.find((x) => x.surahSeq === seq));
     r.surahSlug = slugOf(r.surahSeq);
     r.surahPrev = i > 0 ? { no: noOf(seqOrder[i - 1]), slug: slugOf(seqOrder[i - 1]), name: nameOf(seqOrder[i - 1]) } : null;
     r.surahNext = i < seqOrder.length - 1 ? { no: noOf(seqOrder[i + 1]), slug: slugOf(seqOrder[i + 1]), name: nameOf(seqOrder[i + 1]) } : null;
   });
   // Word-page prev/next always lead to a word, in the app's order (surah number,
   // then the sorted order above); crossing into another surah carries its name.
-  const flat = records.slice().sort((x, y) => x.no - y.no || x.idx - y.idx);
+  const flat = records.slice().sort((x, y) => x.no - y.no);
   flat.forEach((r, k) => {
     const p = flat[k - 1], n = flat[k + 1];
-    r.wordPrev = p ? { slug: p.slug, surah: p.no !== r.no ? p.surahShort : "" } : null;
-    r.wordNext = n ? { slug: n.slug, surah: n.no !== r.no ? n.surahShort : "" } : null;
+    const step = (x) => (x ? { no: x.no, slug: x.slug, ayah: x.ayah, glyphs: x.glyphs, dw: x.dw, word: x.word, label: x.label, surah: x.surahShort } : null);
+    r.wordPrev = step(p);
+    r.wordNext = step(n);
+    r.places = r.places.map((p) => { const s = records.find((x) => x.no === p.no); return { ...p, surah: s.surahShort, surahSlug: surahPage(s) }; });
   });
   return records;
 }
 
 // Installable like the app (word and surah pages): the same manifest, and install.js, which shows the install banner and
 // the footer link and registers the same service worker (data-sw). The theme colour and the touch icon are in the head.
-export const INSTALL_HEAD_LINK = '<link rel="manifest" href="/manifest.json?v=2">\n';
+const installHead = (L) => '<link rel="manifest" href="' + L.manifest + '">\n';
+export const INSTALL_HEAD_LINK = installHead(AR);
 export const INSTALL_SCRIPT = '<script src="/install.js" data-sw defer></script>\n';
-const DOWNLOAD_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
-export const INSTALL_FOOTER_LINK = '<a href="#" class="fi" role="button">' + DOWNLOAD_ICON + A.F_INSTALL + "</a>";
+const DOWNLOAD_ICON = '<svg class="im i-dl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="w" d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/><path class="pt ar" d="M12 3v12m0 0-4-4m4 4 4-4"/><path class="pt st" d="M4 21h16"/></svg>';
+const installLink = (L) => '<a href="#" class="fi" role="button">' + DOWNLOAD_ICON + L.F_INSTALL + "</a>";
+export const INSTALL_FOOTER_LINK = installLink(AR);
 
 // Shared head for every static page: fonts, the extracted app stylesheet and
 // the synchronous theme bootstrap (applied before first paint). Every value is
 // HTML-escaped here (they come from admin-written data); callers pass raw text.
-function staticHead(o) {
+function staticHead(o, L) {
   // a page with its own share image (a word) names it and its alt text; every other page has the general image
-  const img = o.ogImage || SITE + "/og-2026-10.png";
+  const img = o.ogImage || SITE + L.image;
   const alt = (k) => (o.ogImageAlt ? '<meta ' + k + ':image:alt" content="' + esc(o.ogImageAlt) + '">' : "");
   return (
     "<!doctype html>\n" +
-    '<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
-    '<meta name="theme-color" content="#F2F0E8">\n' +
+    '<html lang="' + L.lang + '" dir="' + L.dir + '" class="dk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
+    '<meta name="theme-color" content="#0A0E1D">\n' +
     "<title>" + esc(o.title) + "</title>\n" +
     '<meta name="description" content="' + esc(o.desc) + '">\n' +
-    '<link rel="canonical" href="' + esc(o.canonical) + '">\n' +
-    '<meta property="og:type" content="' + esc(o.type || "website") + '"><meta property="og:title" content="' + esc(o.ogTitle) + '"><meta property="og:description" content="' + esc(o.ogDesc) + '"><meta property="og:image" content="' + img + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' + alt('property="og') + '<meta property="og:locale" content="ar_AR">\n' +
+    '<link rel="canonical" href="' + SITE + L.base + esc(o.path) + '">\n' +
+    alternates(o.path) +
+    '<meta property="og:type" content="' + esc(o.type || "website") + '"><meta property="og:title" content="' + esc(o.ogTitle) + '"><meta property="og:description" content="' + esc(o.ogDesc) + '"><meta property="og:image" content="' + img + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' + alt('property="og') + '<meta property="og:locale" content="' + L.locale + '">\n' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(o.ogTitle) + '"><meta name="twitter:description" content="' + esc(o.ogDesc) + '"><meta name="twitter:image" content="' + img + '">' + alt('name="twitter') + '\n' +
-    '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n' +
-    INSTALL_HEAD_LINK +
+    '<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">\n' +
+    installHead(L) +
     '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/css/app.css">\n' +
-    // the Quran face (word and surah pages show Quran text): preloaded, and guarded by qfont.js
-    '<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>\n' +
     // the ayah's Mushaf page fonts (word pages): the layer's stylesheet, and its loader, which fetches only the page
     // fonts the ayah needs and swaps it from Hafs v22 once they have loaded
     (o.qcf ? '<link rel="stylesheet" href="/qcf.css">\n' : "") +
     // without JavaScript qcf-dom.js never runs: show the ayat in Hafs v22 (qcf.css keeps them invisible while waiting)
     (o.qcf ? "<noscript><style>.qcf>.qcf-g{display:none}.qcf>.qcf-t{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal}</style></noscript>\n" : "") +
     '<script src="/theme-boot.js"></script>\n<script src="/qfont.js"></script>\n' +
+    // the Quran face the page shows first: a word page's Mushaf page fonts (Hafs, its fallback, then loads after them
+    // instead of sharing the line), a surah page's Hafs. After the files that block the first paint
+    (o.qcfPages || []).map((n) => '<link rel="preload" href="/fonts/qcf-v2/' + QCF.FILE(n) + '" as="font" type="font/ttf" crossorigin>\n').join("") +
+    (o.qcfPages ? "" : '<link rel="preload" href="/fonts/kfgqpc-uthmanic-hafs-v22.ttf" as="font" type="font/ttf" crossorigin>\n') +
     INSTALL_SCRIPT +
-    (o.qcf ? '<script src="/qcf-dom.js" defer></script>\n' : "") +
+    (o.qcf ? '<script src="/qcf-dom.js" defer></script>\n<script src="/word-view.js" defer></script><script src="/player.js" defer></script><script src="/scene.js" defer></script>\n' : "") +
+    '<script src="/glass.js" defer></script><script src="/nav-glass.js" defer></script><script src="/cursor.js" defer></script>\n' +
     (o.jsonLd || []).map((j) => '<script type="application/ld+json">' + jsonLd(j) + "</script>\n").join("") +
     "</head>\n"
   );
 }
 
-const CHEV_R = '<svg class="i-cv i-cr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const CHEV_L = '<svg class="i-cv i-cl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 // list rows keep a plain chevron: they are rows, not buttons, and do not nudge
+// a surah's number inside the rosette that index.html defines as the symbol #ros
+function rosette(n) {
+  const d = fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8").match(/<symbol id="ros"[^>]*><path d="([^"]+)"/)[1];
+  return '<span class="bd"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="r2" d="' + d + '"/></svg><b>' + n + "</b></span>";
+}
 const ROW_CHEV = CHEV_L.replace(' class="i-cv i-cl"', "");
 const EXT =
   '<svg class="im i-ex" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 10 14M18 14v6H4V6h6"/></svg>';
@@ -427,29 +457,14 @@ const EXT =
 const BOOK =
   '<svg class="im i-bk" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="w" d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/><path class="pt bl" d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path class="pt br" d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>';
 
-// The small book in a pill's second line stays still (only the pill's chevron moves).
-const BOOK_P = BOOK.replace(' class="im i-bk"', "").replace(/<path class="pt[^>]*>/g, "").replace(' class="w"', "");
-
-// The prev/next pill shared by the word and surah pages (same markup as the
-// app's pnBtn): o = { label, href, surah, aria }; no href -> disabled. The
-// surah line (open book + name) shows whenever o.surah is set.
-function navBtn(o, dir) {
-  const ps = o.surah ? '<span class="ps" aria-hidden="true">' + BOOK_P + esc(o.surah) + "</span>" : "";
-  const lb = o.label.replace(/^(\S+) /, '<span class="pl">$1 </span>'); // first word hidden visually at <=340px
-  const inner = dir === "pv" ? CHEV_R + " " + lb + ps : lb + " " + CHEV_L + ps;
-  const al = o.aria ? ' aria-label="' + esc(o.aria) + '"' : "";
-  return o.href
-    ? '<a class="g pnb ' + dir + '" href="' + o.href + '"' + al + ">" + inner + "</a>"
-    : '<span class="g pnb ' + dir + '" aria-disabled="true" style="opacity:.5;pointer-events:none">' + inner + "</span>";
-}
 
 // The app's existing count phrasing ("كلمة واحدة" / "كلمتان" / "n كلمات" /
 // "n كلمة"), escaped for this ASCII-only module.
-function countPhrase(n) {
-  if (n === 1) return A.ONE_WORD;
-  if (n === 2) return A.TWO_WORDS;
-  if (n <= 10) return n + A.WORDS_PLURAL;
-  return n + A.WORD_SINGULAR;
+function countPhrase(n, L) {
+  if (n === 1) return L.ONE_WORD;
+  if (n === 2) return L.TWO_WORDS;
+  if (n <= 10) return n + L.WORDS_PLURAL;
+  return n + L.WORD_SINGULAR;
 }
 
 // One deterministic diacritics stripper for the title/description copies only
@@ -484,25 +499,21 @@ function breadcrumb(trail) {
   };
 }
 
-function staticFooter(year) {
+function staticFooter(year, L) {
   return (
-    '<footer><div class="fl"><a href="/about/">' + A.F_ABOUT + '</a><a href="/privacy/">' + A.F_PRIVACY +
-    '</a><a href="/terms/">' + A.F_TERMS + '</a><a href="/rights/">' + A.F_RIGHTS + "</a>" + INSTALL_FOOTER_LINK + '</div><div class="m">' +
-    A.COPY + " " + year + " " + A.LOGO + "</div></footer>\n"
+    '<footer class="ft g"><div class="fl"><a href="' + L.base + '/about/">' + L.F_ABOUT + '</a><a href="' + L.base + '/privacy/">' + L.F_PRIVACY +
+    '</a><a href="' + L.base + '/terms/">' + L.F_TERMS + '</a><a href="' + L.base + '/rights/">' + L.F_RIGHTS + "</a>" + installLink(L) + '</div><div class="m">' +
+    L.COPY + " " + year + " " + L.LOGO + "</div></footer>\n"
   );
 }
 
 // One surah group per surah, in data order, with its words in the same sorted
 // order the word pages use (ascending ayah).
 export function buildSurahs(records) {
-  const out = [];
+  const out = [], rows = surahRows(records);
   records.forEach((r) => {
-    let s = out[out.length - 1];
-    if (!s || s.seq !== r.surahSeq) {
-      s = { seq: r.surahSeq, no: r.no, slug: r.surahSlug, name: r.surahShort, prev: r.surahPrev, next: r.surahNext, words: [] };
-      out.push(s);
-    }
-    s.words.push({ word: r.word, dw: r.dw, slug: r.slug, label: r.label });
+    if (out.length && out[out.length - 1].seq === r.surahSeq) return;
+    out.push({ seq: r.surahSeq, no: r.no, slug: r.surahSlug, name: r.surahShort, prev: r.surahPrev, next: r.surahNext, words: rows.get(r.no) });
   });
   return out;
 }
@@ -540,14 +551,15 @@ function dayOpensIso(state, n) {
   return date + "T22:00:00" + (off < 0 ? "-" : "+") + pad(Math.floor(Math.abs(off) / 60)) + ":" + pad(Math.abs(off) % 60);
 }
 
-// The video of every word whose challenge day has a YouTube link, keyed "surahNo::siteWordKey": { day, id, url, at, links }.
+// The video of every word whose challenge day has a link, keyed "surahNo::siteWordKey": { day, id, url, at, links }; id
+// (the YouTube video) is null when the day has no YouTube link yet.
 // links are the day's published platform links in the challenge page's order (Instagram, TikTok, YouTube).
 export function wordVideos(pub) {
   const out = new Map();
   for (const day of (pub && pub.days) || []) {
     const id = youtubeId(day.reelYt);
-    if (!id) continue;
     const links = REEL_LINKS.filter(([key]) => typeof day[key] === "string" && day[key]).map(([key]) => [key, day[key]]);
+    if (!links.length) continue;
     const video = { day: day.d, id, url: day.reelYt, at: dayOpensIso(pub, day.d), links };
     for (const ref of day.w) {
       const key = ref[0] + "::" + ref[1];
@@ -557,32 +569,24 @@ export function wordVideos(pub) {
   return out;
 }
 
-const PLATFORM = {
-  reelIg: ["\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645", '<svg class="im i-pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>'],
-  reelTt: ["\u062a\u064a\u0643 \u062a\u0648\u0643", '<svg class="im i-pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.4 2.4 2 4 4.5 4.2"/></svg>'],
-  reelYt: ["\u064a\u0648\u062a\u064a\u0648\u0628", '<svg class="im i-pf" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor"/></svg>'],
-};
-const PLAY = '<svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,.58)"/><path d="M27 21.5v25L47 34z" fill="#fff"/></svg>';
+// A word's own video links in front of those of its challenge day. A link of its own has no date, so a YouTube one of its
+// own says nothing to search engines (videoLd needs the day the video came out).
+function ownVideo(ayah, video) {
+  const own = REEL_LINKS.map(([key]) => key).filter((key) => ayah[key]);
+  if (!own.length) return video;
+  const links = REEL_LINKS.map(([key]) => [key, ayah[key] || ((video && video.links.find((l) => l[0] === key)) || [])[1]]).filter((l) => l[1]);
+  return ayah.reelYt || !video ? { id: null, links } : { ...video, links };
+}
+
+const PLATFORM = { reelIg: "ig", reelTt: "tt", reelYt: "yt" };
 export const ytThumb = (id) => "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
 export const ytEmbed = (id) => "https://www.youtube-nocookie.com/embed/" + id;
 
-// The card: a thumbnail link (video.js swaps it for the player on a tap, so nothing from YouTube loads before), then
-// the day's platform links, styled like the challenge day's video card.
-function videoCard(v) {
-  return (
-    '<div class="g card vcard wv"><div class="vh"><h2>' + A.WATCH + '</h2><div class="m">' + A.DAY + v.day + A.OF_CHALLENGE + "</div></div>" +
-    '<a class="yt" href="' + esc(v.url) + '" data-yt="' + v.id + '" aria-label="' + A.PLAY + '"><img src="' + ytThumb(v.id) + '" alt="" width="480" height="360" loading="lazy" decoding="async">' + PLAY + "</a>" +
-    '<div class="vbs" data-n="' + v.links.length + '">' +
-    v.links.map(([key, url]) => '<a class="btn o vb" href="' + esc(url) + '" target="_blank" rel="noopener">' + PLATFORM[key][1] + "<span>" + PLATFORM[key][0] + "</span></a>").join("") +
-    "</div></div>"
-  );
-}
-
-function videoLd(r, v) {
+function videoLd(r, v, L) {
   return {
     "@context": "https://schema.org",
     "@type": "VideoObject",
-    name: A.EXPLAIN + stripDiacritics(r.word) + " - " + A.DAY + v.day + A.OF_CHALLENGE,
+    name: L.EXPLAIN + stripDiacritics(r.word) + " - " + L.DAY + v.day + L.OF_CHALLENGE,
     thumbnailUrl: ytThumb(v.id),
     embedUrl: ytEmbed(v.id),
     contentUrl: v.url,
@@ -590,133 +594,169 @@ function videoLd(r, v) {
   };
 }
 
-export function renderWordPage(r) {
+export function renderWordPage(r, L = AR) {
   // K2: title/description copies are diacritics-stripped copies of the page data;
   // the body keeps the original diacritics.
-  const title = "\u0645\u0639\u0646\u0649 " + stripDiacritics(r.word) + " \u0641\u064a \u0633\u0648\u0631\u0629 " + stripDiacritics(r.surahShort || r.surahName || r.surahFull) + " - " + A.LOGO;
+  const title = L.T_PRE + stripDiacritics(r.word) + L.T_IN + stripDiacritics(r.surahShort || r.surahName || r.surahFull) + " - " + L.LOGO;
   const ogTitle = title;
   const desc = cutAtWord(stripDiacritics(r.rawMeaning), 155);
-  const wordUrl = SITE + "/word/" + r.slug + ".html";
-  const surahUrl = SITE + "/surah/" + r.surahSlug + ".html";
+  const page = "/word/" + r.slug + ".html";
+  const wordUrl = SITE + L.base + page;
+  const surahUrl = SITE + L.base + "/surah/" + r.surahSlug + ".html";
   const ld = [
     {
       "@context": "https://schema.org",
       "@type": "DefinedTerm",
       name: r.word,
       description: r.rawMeaning,
-      inDefinedTermSet: { "@type": "DefinedTermSet", name: A.LOGO, url: SITE + "/" },
+      inDefinedTermSet: { "@type": "DefinedTermSet", name: L.LOGO, url: SITE + L.base + "/" },
       url: wordUrl,
     },
     breadcrumb([
-      { name: A.LOGO, item: SITE + "/" },
+      { name: L.LOGO, item: SITE + L.base + "/" },
       { name: r.surahShort, item: surahUrl },
       { name: r.word, item: wordUrl },
     ]),
   ];
   const v = r.video;
-  if (v && v.at) ld.push(videoLd(r, v));
+  if (v && v.id && v.at) ld.push(videoLd(r, v, L));
   const ayah = renderAyah(r.no, r.ayah);
-  const surahHref = "/surah/" + r.surahSlug + ".html";
-  const appHref = "/#/word/" + r.no + "-" + r.idx;
-  const link = (w, label) =>
-    w ? { label, href: "/word/" + w.slug + ".html", surah: w.surah, aria: w.surah ? label + A.FROM_SURAH + w.surah : "" } : { label, href: null };
-  const pv = link(r.wordPrev, A.PREV_WORD);
-  const nx = link(r.wordNext, A.NEXT_WORD);
-  const chips = r.others
-    .map((o) => '<a class="g chip q" href="/word/' + o.slug + '.html">' + esc(o.dw) + "</a>")
-    .join("");
-  const others =
-    '<div class="g card"><h2>' + A.OTHER_SAME + "</h2>" +
-    (chips ? '<div class="chips">' + chips + "</div>" : "") +
-    '<div class="acts"><a class="btn o g" href="/surah/' + r.surahSlug + '.html">' + BOOK + A.ALL_SURAH + "</a></div></div>";
+  const link = (w, label, none) =>
+    w ? { label, main: headword(w.no, w), word: true, sub: w.surah + L.DOT + L.AYAH + w.label, href: L.base + "/word/" + w.slug + ".html", aria: label + L.COMMA + (L.base ? L.SURAH_OF + w.surah + L.COMMA + L.AYAH + w.label : stripDiacritics(w.word) + L.COMMA + L.SURAH_OF + w.surah) } : { label, main: none };
+  const pv = link(r.wordPrev, L.PREV_WORD, L.FIRST_WORD);
+  const nx = link(r.wordNext, L.NEXT_WORD, L.LAST_WORD);
+  const word = L.view.word({
+    no: r.no,
+    slug: r.slug,
+    surah: r.surahShort,
+    label: r.label,
+    surahAttr: 'href="' + L.base + '/surah/' + r.surahSlug + '.html"',
+    title: headword(r.no, r),
+    ayah,
+    ayat: WordView.ayatOf(r.ayah),
+    meaning: r.meaning,
+    meaningAr: r.meaningAr,
+    source: r.source,
+    supplement: supplementOf(r),
+    links: v ? v.links.map(([key, url]) => ({ k: PLATFORM[key], url })) : [],
+    places: r.places.map((p) => ({ ...p, surahAttr: 'href="' + L.base + '/surah/' + p.surahSlug + '.html"', ayah: renderAyah(p.no, p), ayat: WordView.ayatOf(p) })),
+  });
+  const others = r.others.map((o) => ({ attr: 'href="' + L.base + '/word/' + o.slug + '.html' + o.at + '"', html: headword(r.no, o), label: o.label }));
   const year = new Date().getFullYear();
   return (
-    staticHead({ title, desc, canonical: SITE + "/word/" + r.slug + ".html", ogTitle, ogDesc: desc, type: "article", jsonLd: ld, ogImage: SITE + "/og/word/" + r.slug + ".png", ogImageAlt: ogTitle, qcf: true }) +
-    '<body><div id="bg"><i></i><i></i></div><div class="wrap">' +
-    '<header><a class="logo sn" href="/">' + A.LOGO_ICON + A.LOGO + "</a>" +
-    '<a class="pill" href="/#/word/' + r.no + "-" + r.idx + '">' + EXT + A.APP + "</a></header>\n" +
+    staticHead({ title, desc, path: page, ogTitle, ogDesc: desc, type: "article", jsonLd: ld, ogImage: SITE + "/og/word/" + r.slug + ".png", ogImageAlt: ogTitle, qcf: true, qcfPages: QCF.ayah(qcfTableData(), r.no, r.ayah).pages }, L) +
+    '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +
+    '<header><a class="lgx" href="' + L.base + '/"><span class="vh">' + L.LOGO + "</span></a>" + langButton(page, L) +
+    '<a class="pill" href="' + L.base + '/#/word/' + r.no + "-" + r.idx + '">' + EXT + L.APP + "</a></header>\n" +
     "<main>" +
-    '<a class="pill" href="/surah/' + r.surahSlug + '.html">' + esc(r.surahShort) + A.DOT_AYAH + esc(r.label) + CHEV_L + "</a>\n" +
-    '<div class="cw">' + navBtn(pv, "pv") +
-    '<div class="cols">' +
-    '<div class="g card"><h1 class="wd q">' + esc(r.dw) + '</h1><div class="vr"><div class="ay q">' + ayah + "</div></div></div>" +
-    '<div class="g card"><div class="m">' + A.MEANING + '</div><div class="mn">' + esc(r.meaning) + '</div><div class="m">' + esc(r.source || "") + "</div></div>" +
-    (v ? videoCard(v) : "") +
-    "</div>" + navBtn(nx, "nx") + "</div>\n" +
-    others +
+    word + '<div class="cw wnv">' + L.view.step(pv, "pv") + L.view.step(nx, "nx") + "</div>\n" +
+    L.view.related(others, 'href="' + L.base + '/surah/' + r.surahSlug + '.html"') +
     "</main>" +
-    staticFooter(year) +
+    staticFooter(year, L) +
     '<script src="/word-gap.js" defer></script>' +
-    (v ? '<script src="/video.js" defer></script>' : "") +
-    "</div>" + CF_BEACON + "</body></html>"
+    "</div>" + L.view.nav(1) + CF_BEACON + "</body></html>"
   );
 }
 
-export function renderSurahPage(s) {
-  const title = A.SURAH_T_PRE + stripDiacritics(s.name) + " - " + A.LOGO;
-  const count = countPhrase(s.words.length) + A.IN_THIS_SURAH;
+export function renderSurahPage(s, L = AR) {
+  const title = L.SURAH_T_PRE + stripDiacritics(s.name) + " - " + L.LOGO;
+  const count = countPhrase(s.words.length, L) + L.IN_THIS_SURAH;
   const desc = cutAtWord(stripDiacritics(s.name) + " - " + count, 155);
-  const surahUrl = SITE + "/surah/" + s.slug + ".html";
+  const page = "/surah/" + s.slug + ".html";
+  const surahUrl = SITE + L.base + page;
   const ld = [
     breadcrumb([
-      { name: A.LOGO, item: SITE + "/" },
+      { name: L.LOGO, item: SITE + L.base + "/" },
       { name: s.name, item: surahUrl },
     ]),
   ];
   const sbtn = (o, dir) => {
-    const label = dir === "pv" ? A.PREV_SURAH : A.NEXT_SURAH;
-    return navBtn(o ? { label, href: "/surah/" + o.slug + ".html", surah: o.name, aria: label + A.COMMA + o.name } : { label, href: null }, dir);
+    const label = dir === "pv" ? L.PREV_SURAH : L.NEXT_SURAH;
+    return L.view.step(o ? { label, main: esc(o.name), href: L.base + "/surah/" + o.slug + ".html", aria: label + L.COMMA + o.name } : { label, main: dir === "pv" ? L.FIRST_SURAH : L.LAST_SURAH }, dir);
   };
   const rows = s.words
     .map(
       (w) =>
-        '<a class="row" href="/word/' + w.slug + '.html">' +
-        '<span class="q w" style="flex:1;font-size:25px">' + esc(w.dw) + "</span>" +
-        '<span class="m">' + A.AYAH + esc(w.label) + "</span>" + ROW_CHEV + "</a>"
+        '<a class="row" href="' + L.base + '/word/' + w.slug + '.html' + w.at + '">' +
+        '<span class="w q">' + headword(s.no, w) + "</span>" +
+        '<span class="m">' + L.AYAH + esc(w.label) + "</span>" + ROW_CHEV + "</a>"
     )
     .join("");
   const year = new Date().getFullYear();
   return (
-    staticHead({ title, desc, canonical: SITE + "/surah/" + s.slug + ".html", ogTitle: title, ogDesc: desc, type: "website", jsonLd: ld }) +
-    '<body><div id="bg"><i></i><i></i></div><div class="wrap">' +
-    '<header><a class="logo sn" href="/">' + A.LOGO_ICON + A.LOGO + "</a>" +
-    '<a class="pill" href="/#/surah/' + s.no + '">' + EXT + A.APP + "</a></header>\n" +
+    staticHead({ title, desc, path: page, ogTitle: title, ogDesc: desc, type: "website", jsonLd: ld, qcf: true }, L) +
+    '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +
+    '<header><a class="lgx" href="' + L.base + '/"><span class="vh">' + L.LOGO + "</span></a>" + langButton(page, L) +
+    '<a class="pill" href="' + L.base + '/#/surah/' + s.no + '">' + EXT + L.APP + "</a></header>\n" +
     "<main>" +
-    '<div class="shd"><h1 class="q">' + esc(s.name) + '</h1><div class="sub">' + count + "</div>" +
+    '<div class="shd"><div class="sht2">' + rosette(s.no) + "<div><h1>" + esc(s.name) + '</h1><div class="sub">' + count + "</div></div></div>" +
     '<div class="cw snav">' +
     '<div class="list g rs">' + rows + "</div>" +
     sbtn(s.prev, "pv") + sbtn(s.next, "nx") + "</div></div>\n" +
-    '<div class="acts"><a class="btn o g mib" href="/#/surah/' + s.no + '">' + BOOK + A.ALL_SURAS + "</a></div>\n" +
+    '<div class="acts"><a class="btn o g mib" href="' + L.base + '/#/surah/' + s.no + '">' + BOOK + L.ALL_SURAS + "</a></div>\n" +
     "</main>" +
-    staticFooter(year) +
-    "</div>" + CF_BEACON + "</body></html>"
+    staticFooter(year, L) +
+    "</div>" + L.view.nav(1) + CF_BEACON + "</body></html>"
   );
 }
 
 // Static legal pages: /about, /privacy, /terms, /rights. Text is verbatim from
-// shared/legal.js (never retyped here). Same bare sheet as the word pages.
-export function renderLegalPage(entry) {
-  const title = esc(entry.title) + " | " + A.LOGO;
+// shared/legal.js (never retyped here). Same look as the word pages.
+export function renderLegalPage(entry, L = AR) {
+  const page = "/" + entry.slug + "/";
+  const title = esc(entry.title) + " | " + L.LOGO;
   // The contact email becomes a mailto link; the paragraph text itself is unchanged.
   const paras = entry.paras.map((p) => '<p class="para">' + esc(p).replace(EMAIL_RE, '<a href="mailto:$&">$&</a>') + "</p>").join("\n");
   return (
     "<!doctype html>\n" +
-    '<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+    '<html lang="' + L.lang + '" dir="' + L.dir + '" class="dk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0A0E1D">\n' +
     "<title>" + title + "</title>\n" +
     '<meta name="description" content="' + esc(entry.title) + '">\n' +
-    '<link rel="canonical" href="' + SITE + "/" + entry.slug + '/">\n' +
-    '<meta property="og:type" content="website"><meta property="og:title" content="' + esc(entry.title) + '"><meta property="og:description" content="' + esc(entry.title) + '"><meta property="og:image" content="' + SITE + '/og-2026-10.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ar_AR">\n' +
-    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(entry.title) + '"><meta name="twitter:description" content="' + esc(entry.title) + '"><meta name="twitter:image" content="' + SITE + '/og-2026-10.png">\n' +
-    '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n' +
+    '<link rel="canonical" href="' + SITE + L.base + page + '">\n' +
+    alternates(page) +
+    '<meta property="og:type" content="website"><meta property="og:title" content="' + esc(entry.title) + '"><meta property="og:description" content="' + esc(entry.title) + '"><meta property="og:image" content="' + SITE + L.image + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="' + L.locale + '">\n' +
+    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(entry.title) + '"><meta name="twitter:description" content="' + esc(entry.title) + '"><meta name="twitter:image" content="' + SITE + L.image + '">\n' +
+    '<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">\n' +
     '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/css/app.css">\n' +
-    "<style>" + LEGACY_CSS + ".para{font-size:17px;line-height:1.95;margin:0 0 14px}</style>\n" +
-    '<script src="/theme-boot.js"></script></head>\n' +
-    '<body><main class="legal"><a href="/" class="logo sn" style="font-size:28px;text-decoration:none;display:flex;width:fit-content">' + A.LOGO_ICON + A.LOGO + "</a>\n" +
-    '<h1 class="aq" style="font-size:40px">' + esc(entry.title) + "</h1>\n" +
-    paras + "\n" +
-    '<a class="b" href="/">' + A.HOME + "</a>\n" +
-    "</main>" + CF_BEACON + "</body></html>"
+    '<script src="/theme-boot.js"></script>\n<script src="/glass.js" defer></script><script src="/nav-glass.js" defer></script><script src="/cursor.js" defer></script></head>\n' +
+    '<body><div id="bg"><i></i><i></i><i></i></div><div class="wrap">' +
+    '<header><a class="lgx" href="' + L.base + '/"><span class="vh">' + L.LOGO + "</span></a>" + langButton(page, L) + "</header>\n" +
+    '<main class="nar"><h1>' + esc(entry.title) + "</h1>\n" + L.view.books(entry.books) +
+    '<div class="g card lg2" data-gl="30">' + paras + "</div></main>\n" +
+    staticFooter(new Date().getFullYear(), L).replace(installLink(L), "") +
+    "</div>" + L.view.nav(-1) + CF_BEACON + "</body></html>"
   );
+}
+
+// The English version's records: the same words with English surah names, meanings and source. A word whose Arabic
+// meaning has no current translation keeps the Arabic one (meaningAr), and its slug goes into the run summary.
+export function englishRecords(records) {
+  const name = (short) => english.SURAHS[SURAH_NO[short]] || short;
+  const near = (w) => w && { ...w, surah: name(w.surah) };
+  const around = (x) => x && { ...x, name: name(x.name) };
+  return records.map((r) => {
+    const t = english.meaningOf(r.slug, r.meaning);
+    return { ...r, surahShort: name(r.surahShort), meaning: t || r.meaning, rawMeaning: t || r.rawMeaning, meaningAr: !t, source: english.sourceOf(r.source), supplementEn: english.supplementOf(r.slug, r.ayah.supplement), places: r.places.map((p) => ({ ...p, surah: name(p.surah) })),
+      wordPrev: near(r.wordPrev), wordNext: near(r.wordNext), surahPrev: around(r.surahPrev), surahNext: around(r.surahNext) };
+  });
+}
+const ENGLISH_LEGAL = LEGAL.map((e) => {
+  const mail = (e.paras.join(" ").match(EMAIL_RE) || [])[0];
+  return { slug: e.slug, title: english.LEGAL[e.slug].title, paras: english.LEGAL[e.slug].paras.map((p) => p.replace("EMAIL", mail)), books: english.LEGAL[e.slug].books };
+});
+
+// The files of the English version (en/...); index: the finished Arabic home page; arabic: the Arabic records.
+function englishFiles(records, index, arabic) {
+  const files = {}, surahList = buildSurahs(records);
+  const list = '<nav class="sfb" aria-label="Surahs">' + surahLinks(surahList, EN) + "</nav>";
+  files["en/index.html"] = english.appPage(index.replace(SURAH_LINKS, () => "<!-- surah-links:begin -->" + list + "<!-- surah-links:end -->"));
+  files["en/manifest.json"] = english.manifest(fs.readFileSync(path.join(ROOT, "public", "manifest.json"), "utf8"));
+  const translated = records.filter((r) => !r.meaningAr);
+  files["en/meanings.json"] = JSON.stringify({ meanings: Object.fromEntries(translated.map((r) => [r.slug, r.meaning])), sources: Object.fromEntries([...new Set(arabic.map((r) => r.source))].sort().map((x) => [x, english.sourceOf(x)])), supplements: Object.fromEntries(records.filter((r) => r.supplementEn).map((r) => [r.slug, r.supplementEn])) }, null, 1) + "\n";
+  for (const r of records) files["en/word/" + r.slug + ".html"] = renderWordPage(r, EN);
+  for (const x of surahList) files["en/surah/" + x.slug + ".html"] = renderSurahPage(x, EN);
+  for (const e of ENGLISH_LEGAL) files["en/" + e.slug + "/index.html"] = renderLegalPage(e, EN);
+  return files;
 }
 
 function buildSitemap(records, surahList, dates) {
@@ -740,6 +780,9 @@ function buildSitemap(records, surahList, dates) {
   for (const entry of LEGAL) {
     xml += "<url><loc>" + SITE + "/" + entry.slug + "/</loc>" + lm("/" + entry.slug + "/") + "<priority>0.4</priority></url>\n";
   }
+  // the English version: the same pages under /en/
+  const arabic = xml.slice(xml.indexOf("<url>"));
+  xml += arabic.replace(/<loc>([^<]*)<\/loc>(?:<lastmod>[^<]*<\/lastmod>)?/g, (m, u) => { const p = "/en" + u.slice(SITE.length); return "<loc>" + SITE + p + "</loc>" + lm(p); });
   return xml + "</urlset>\n";
 }
 
@@ -823,12 +866,34 @@ export function publicChallenge(state) {
 // The committed public/words.json: surahs from 114 down, each with exactly these keys in this order.
 export const SURAH_KEYS = ["surah", "words", "meanings", "ayahs", "source"];
 export const AYAH_KEYS = ["label", "segments"];
+// What an ayah entry may also carry for its word: its own source line (else the surah's), the other places where the word
+// occurs ({ no: surah, label, segments }), a supplement (a text below the meaning, such as a hadith), and its own video links (else those of its challenge day).
+export const WORD_KEYS = ["source", "also", "supplement", "reelIg", "reelTt", "reelYt"];
+export const SUPPLEMENT_KEYS = ["header", "text", "badge", "ayahRef"];
+export const PLACE_KEYS = ["no", "label", "segments"];
 export const SEGMENT_KEYS = ["num", "before", "hl", "after"];
 // Hard ceiling on the words one publish may remove, whatever --allow-removals says: 10% of the committed words.
 export const MAX_REMOVAL_SHARE = 0.1;
 
 export const surahNumber = (name) => SURAH_NO[shortSurah(name)];
 const isObj = (v) => v != null && typeof v === "object" && !Array.isArray(v);
+
+// The problems of a label with its segments: an ayah entry, or another place of its word.
+function placeProblems(a, at, keys) {
+  const p = [];
+  for (const k of Object.keys(a)) if (!keys.includes(k)) p.push(at + ": unknown key " + JSON.stringify(k));
+  if (typeof a.label !== "string" || !AYAH_LABEL_RE.test(a.label)) p.push(at + ": the label is not a number or a range");
+  if (!Array.isArray(a.segments) || !a.segments.length) return p.concat(at + ": segments is not a non-empty list");
+  a.segments.forEach((g, n) => {
+    const gw = at + " segment#" + n;
+    if (!isObj(g)) return p.push(gw + ": not an object");
+    for (const k of Object.keys(g)) if (!SEGMENT_KEYS.includes(k)) p.push(gw + ": unknown key " + JSON.stringify(k));
+    if (!Number.isInteger(g.num)) p.push(gw + ": num is not a whole number");
+    for (const k of ["before", "after"]) if (typeof g[k] !== "string") p.push(gw + ": " + k + " is not a string");
+    if (typeof g.hl !== "string" || !g.hl) p.push(gw + ": hl is not a non-empty string");
+  });
+  return p;
+}
 
 // The strict shape of public/data's surah list (Firestore's, which may also carry "no", or the committed file's).
 // Messages name positions and field names only.
@@ -860,16 +925,27 @@ export function validateShape(surahs) {
     s.ayahs.forEach((a, j) => {
       const aw = at + " ayah#" + j;
       if (!isObj(a)) return p.push(aw + ": not an object");
-      for (const k of Object.keys(a)) if (!AYAH_KEYS.includes(k)) p.push(aw + ": unknown key " + JSON.stringify(k));
-      if (typeof a.label !== "string" || !AYAH_LABEL_RE.test(a.label)) p.push(aw + ": the label is not a number or a range");
-      if (!Array.isArray(a.segments) || !a.segments.length) return p.push(aw + ": segments is not a non-empty list");
-      a.segments.forEach((g, n) => {
-        const gw = aw + " segment#" + n;
-        if (!isObj(g)) return p.push(gw + ": not an object");
-        for (const k of Object.keys(g)) if (!SEGMENT_KEYS.includes(k)) p.push(gw + ": unknown key " + JSON.stringify(k));
-        if (!Number.isInteger(g.num)) p.push(gw + ": num is not a whole number");
-        for (const k of ["before", "after"]) if (typeof g[k] !== "string") p.push(gw + ": " + k + " is not a string");
-        if (typeof g.hl !== "string" || !g.hl) p.push(gw + ": hl is not a non-empty string");
+      p.push(...placeProblems(a, aw, AYAH_KEYS.concat(WORD_KEYS)));
+      if ("source" in a && (typeof a.source !== "string" || !a.source.trim())) p.push(aw + ": source is not a non-empty string");
+      for (const [k, hosts] of REEL_LINKS) if (k in a && !reelLinkOk(a[k], hosts)) p.push(aw + ": " + k + " is not a link of its platform");
+      if ("supplement" in a) {
+        const sw = aw + " supplement";
+        if (!isObj(a.supplement)) p.push(sw + ": not an object");
+        else {
+          for (const k of Object.keys(a.supplement)) if (!SUPPLEMENT_KEYS.includes(k)) p.push(sw + ": unknown key " + JSON.stringify(k));
+          for (const k of AyahCheck.supplement(a.supplement, tableAyah)) p.push(sw + ": " + k + (k === "ayahRef" ? " is not an ayah of the page fonts" : k === "text" ? " is empty, or quotes another ayah than ayahRef" : " is not a non-empty string"));
+        }
+      }
+      if (!("also" in a)) return;
+      if (!Array.isArray(a.also) || !a.also.length) return p.push(aw + ": also is not a non-empty list");
+      const taken = new Set([no + "-" + a.label]);
+      a.also.forEach((x, n) => {
+        const xw = aw + " also#" + n;
+        if (!isObj(x)) return p.push(xw + ": not an object");
+        p.push(...placeProblems(x, xw, PLACE_KEYS));
+        if (!Number.isInteger(x.no) || x.no < 1 || x.no > 114) p.push(xw + ": no is not a surah number");
+        if (taken.has(x.no + "-" + x.label)) p.push(xw + ": the same place twice");
+        taken.add(x.no + "-" + x.label);
       });
     });
   });
@@ -880,6 +956,14 @@ export function validateShape(surahs) {
 // Every text value is copied exactly as it is; nothing is trimmed or normalised.
 export function normaliseSurahs(surahs) {
   validateShape(surahs);
+  const pick = (o, keys) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
+  const text = (a) => ({ label: a.label, segments: a.segments.map((g) => pick(g, SEGMENT_KEYS)) });
+  const entry = (a) => {
+    const out = { ...text(a), ...pick(a, WORD_KEYS) };
+    if (a.also) out.also = a.also.map((x) => ({ no: x.no, ...text(x) }));
+    if (a.supplement) out.supplement = pick(a.supplement, SUPPLEMENT_KEYS);
+    return out;
+  };
   return surahs
     .map((s) => ({ s, no: surahNumber(s.surah) }))
     .sort((a, b) => b.no - a.no)
@@ -887,7 +971,7 @@ export function normaliseSurahs(surahs) {
       surah: s.surah,
       words: s.words.slice(),
       meanings: s.meanings.slice(),
-      ayahs: s.ayahs.map((a) => ({ label: a.label, segments: a.segments.map((g) => ({ num: g.num, before: g.before, hl: g.hl, after: g.after })) })),
+      ayahs: s.ayahs.map(entry),
       source: s.source,
     }));
 }
@@ -901,7 +985,7 @@ export function wordIndex(surahs) {
     const no = surahNumber(s.surah);
     s.words.forEach((w, i) => {
       const slug = slugs[k++];
-      out.set(slug, { slug, no, i, id: no + "-" + i, surah: s.surah, word: w, meaning: s.meanings[i], ayah: s.ayahs[i], source: s.source });
+      out.set(slug, { slug, no, i, id: no + "-" + i, surah: s.surah, word: w, meaning: s.meanings[i], ayah: s.ayahs[i], source: s.ayahs[i].source || s.source });
     });
   });
   return out;
@@ -982,7 +1066,7 @@ export function checkSiteFiles(files, wordCount) {
   const fileOf = (u) => (u === "/" ? null : u.endsWith("/") ? u.slice(1) + "index.html" : u.slice(1));
   for (const u of locs) { const f = fileOf(u); if (f && !(f in files)) p.push("the sitemap lists " + u + ", which is not generated"); }
   const listed = new Set(locs.map(fileOf));
-  for (const f of Object.keys(files)) if (/^(word|surah)\/[^/]+\.html$/.test(f) && !listed.has(f)) p.push(f + " is not in the sitemap");
+  for (const f of Object.keys(files)) if (/^(en\/)?(word|surah)\/[^/]+\.html$/.test(f) && !listed.has(f)) p.push(f + " is not in the sitemap");
   const urls = [...String(files["sitemap.xml"] || "").matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
   const noDate = urls.filter((u) => !/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(u)).length;
   if (noDate) p.push(noDate + " sitemap URLs have no valid <lastmod>");
@@ -1006,11 +1090,11 @@ export function updateRedirects(redirects, { removedPages, livePages }) {
 // Which share images to make again: new words, and words whose image inputs (the word, its surah, its ayah) changed.
 // The meaning is not on the image, so a meaning-only edit keeps the image as it is.
 export function imagesToMake(before, after) {
-  const key = (w) => JSON.stringify([w.surah, w.word, w.ayah]);
+  const key = (w) => JSON.stringify([w.surah, w.word, w.ayah.label, w.ayah.segments]);
   return [...after.values()].filter((w) => !before.has(w.slug) || key(before.get(w.slug)) !== key(w));
 }
 
-const GENERATED_DIRS = [["word", ".html"], ["surah", ".html"], ["og/word", ".png"]];
+const GENERATED_DIRS = [["word", ".html"], ["surah", ".html"], ["en/word", ".html"], ["en/surah", ".html"], ["og/word", ".png"]];
 
 // Phase 5 publish: update the site tree and the Hosting config in place. Returns a summary of file names and counts.
 export function publishToTree(input, opt) {
@@ -1045,13 +1129,13 @@ export function publishToTree(input, opt) {
   const surahSlugOf = new Map(built.surahs.map((s) => [s.no, s.slug]));
   const removedPages = new Map();
   for (const f of remove) {
-    if (f.startsWith("word/")) {
-      const was = g.before.get(f.slice(5, -5));
-      const to = was && surahSlugOf.get(was.no);
-      removedPages.set("/" + f, to ? "/surah/" + to + ".html" : "/");
-    } else if (f.startsWith("surah/")) removedPages.set("/" + f, "/");
+    const [, en = "", dir, slug] = /^(en\/)?(word|surah)\/(.+)\.html$/.exec(f) || [];
+    if (!dir) continue;
+    const was = dir === "word" && g.before.get(slug);
+    const to = was && surahSlugOf.get(was.no);
+    removedPages.set("/" + f, "/" + en + (to ? "surah/" + to + ".html" : ""));
   }
-  const livePages = new Set(Object.keys(built.files).filter((f) => /^(word|surah)\//.test(f)).map((f) => "/" + f));
+  const livePages = new Set(Object.keys(built.files).filter((f) => /^(en\/)?(word|surah)\//.test(f)).map((f) => "/" + f));
   const fbPath = path.resolve(opt.firebaseJson);
   const fbText = fs.readFileSync(fbPath, "utf8");
   const fb = JSON.parse(fbText);
@@ -1067,6 +1151,8 @@ export function publishToTree(input, opt) {
     write, remove, images: images.map((x) => x.slug),
     // the ayat shown in Hafs v22 because they do not match the QCF V2 table (ids and positions only)
     qcf: built.qcf,
+    // the words whose Arabic meaning has no current English translation (slug and key for shared/english.js, no text)
+    untranslated: built.untranslated,
     redirects: { added: [...removedPages.keys()].filter((s) => !(fb.hosting.redirects || []).some((r) => r.source === s)), changed: redirectsChanged },
   };
   if (!summary.changed) return { summary, surahs, committed, pub, committedChallenge };
@@ -1095,17 +1181,17 @@ export function makeShareImages(site, ids) {
 // (UTC). So the dates don't move on a rebuild or a deploy, only when a page changes.
 // The hash covers only the page's own content, the data it shows, never its HTML: a template change (scripts, CSS,
 // head tags, ?v= strings, the footer year) moves no date. Word page: headword, ayah, meaning, source, surah and ayah
-// label, and its video link when it has one. Surah page: its name and its words (headword and ayah label). Legal
+// label, its supplement and its video link when it has one. Surah page: its name and its words (headword and ayah label). Legal
 // page: its title and paragraphs. Home: words.json and the home's own text in index.html (its <title> and meta
 // description), not the page's code.
 export const DATES_FILE = ".sitemap-dates.json";
-export function pageContents(surahs, records, surahList, homeHtml) {
+export function pageContents(surahs, records, surahList, homeHtml, legal = LEGAL) {
   const head = String(homeHtml || "");
   const tag = (re) => (head.match(re) || [])[1] || "";
   const c = { "/": [JSON.stringify(surahs), tag(/<title>([^<]*)<\/title>/), tag(/<meta name="description" content="([^"]*)">/)] };
-  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, r.ayah, r.meaning, r.source || "", r.surahShort, r.label].concat(r.video ? [r.video.url] : []);
+  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, { label: r.ayah.label, segments: r.ayah.segments }, r.meaning, r.source || "", r.surahShort, r.label].concat(r.video && r.video.id ? [r.video.url] : [], r.places.length > 1 ? [r.places.map((p) => p.key)] : [], r.ayah.supplement ? [SUPPLEMENT_KEYS.map((k) => r.ayah.supplement[k] || "")] : []);
   for (const x of surahList) c["/surah/" + x.slug + ".html"] = [x.name, x.words.map((w) => [w.dw, w.label])];
-  for (const e of LEGAL) c["/" + e.slug + "/"] = [e.title, e.paras];
+  for (const e of legal) c["/" + e.slug + "/"] = [e.title, e.paras].concat(e.books ? [e.books] : []);
   return c;
 }
 export function sitemapDates(contents, urls, prev, today) {
@@ -1125,12 +1211,12 @@ function readDates(p) {
 // The home page's links to every surah page, in the initial HTML of public/index.html between the surah-links markers,
 // inside the container the app replaces: crawlers that don't run scripts (Bing) find every surah page from the home
 // page. Hidden when scripts run (.sfb in index.html), so the page looks the same. The names are the surah pages' own.
+const surahLinks = (list, L) => [...list].sort((a, b) => a.no - b.no).map((x) => '<a href="' + L.base + "/surah/" + x.slug + '.html">' + esc(x.name) + "</a>").join("");
 const SURAH_LINKS = /<!-- surah-links:begin -->[\s\S]*?<!-- surah-links:end -->/;
 export function indexHtml(surahList, template) {
   const html = template == null ? fs.readFileSync(path.join(ROOT, "public", "index.html"), "utf8") : template;
   if (!SURAH_LINKS.test(html)) throw new Error("public/index.html has no surah-links markers");
-  const links = [...surahList].sort((a, b) => a.no - b.no).map((x) => '<a href="/surah/' + x.slug + '.html">' + esc(x.name) + "</a>").join("");
-  return html.replace(SURAH_LINKS, () => '<!-- surah-links:begin --><nav class="sfb" aria-label="\u0627\u0644\u0633\u0648\u0631">' + links + "</nav><!-- surah-links:end -->");
+  return html.replace(SURAH_LINKS, () => '<!-- surah-links:begin --><nav class="sfb" aria-label="\u0627\u0644\u0633\u0648\u0631">' + surahLinks(surahList, AR) + "</nav><!-- surah-links:end -->");
 }
 
 // Build the whole site in memory. Returns { files, hash, wordCount }.
@@ -1143,7 +1229,7 @@ export function buildSite(surahs, challengeState, opt = {}) {
   const surahList = buildSurahs(records);
   const pub = publicChallenge(challengeState);
   const videos = wordVideos(pub);
-  for (const r of records) r.video = videos.get(r.no + "::" + siteWordKey(r.word)) || null;
+  for (const r of records) r.video = ownVideo(r.ayah, videos.get(r.no + "::" + siteWordKey(r.word)) || null);
   const files = {};
   files["words.json"] = JSON.stringify(surahs, null, 2);
   files["challenge.json"] = JSON.stringify(pub, null, 1);
@@ -1152,12 +1238,18 @@ export function buildSite(surahs, challengeState, opt = {}) {
   for (const r of records) files["word/" + r.slug + ".html"] = renderWordPage(r);
   for (const s of surahList) files["surah/" + s.slug + ".html"] = renderSurahPage(s);
   for (const entry of LEGAL) files[entry.slug + "/index.html"] = renderLegalPage(entry);
-  const urls = ["/"].concat(records.map((r) => "/word/" + r.slug + ".html"), surahList.map((s) => "/surah/" + s.slug + ".html"), LEGAL.map((e) => "/" + e.slug + "/"));
+  const enRecords = englishRecords(records);
+  Object.assign(files, englishFiles(enRecords, files["index.html"], records));
+  const arabicUrls = ["/"].concat(records.map((r) => "/word/" + r.slug + ".html"), surahList.map((s) => "/surah/" + s.slug + ".html"), LEGAL.map((e) => "/" + e.slug + "/"));
   const prev = opt.dates || readDates(path.join(ROOT, "public", DATES_FILE));
-  const dates = sitemapDates(pageContents(surahs, records, surahList, files["index.html"]), urls, prev, opt.today || new Date().toISOString().slice(0, 10));
+  const urls = arabicUrls.concat(arabicUrls.map((u) => "/en" + u));
+  const contents = pageContents(surahs, records, surahList, files["index.html"]);
+  const enContents = pageContents(enRecords.map((r) => [r.slug, r.meaning]), enRecords, buildSurahs(enRecords), files["en/index.html"], ENGLISH_LEGAL);
+  for (const u of Object.keys(enContents)) contents["/en" + u] = enContents[u];
+  const dates = sitemapDates(contents, urls, prev, opt.today || new Date().toISOString().slice(0, 10));
   files[DATES_FILE] = JSON.stringify(dates, null, 1) + "\n";
   files["sitemap.xml"] = buildSitemap(records, surahList, dates);
-  return { files, hash: hashFiles(files), wordCount: records.length, surahs: surahList, qcf: qcfReport(records) };
+  return { files, hash: hashFiles(files), wordCount: records.length, surahs: surahList, qcf: qcfReport(records), untranslated: enRecords.filter((r) => r.meaningAr).map((r) => r.slug + " [" + english.keyOf(r.meaning) + "]") };
 }
 
 export function writeSite(outDir, files, meta) {
@@ -1240,6 +1332,11 @@ async function fetchRev(url) {
   }
 }
 
+// never fails a publish: these English pages show the Arabic meaning until shared/english.js has the new translation
+function printUntranslated(slugs) {
+  if (slugs.length) console.log("publish-build: " + slugs.length + " word(s) without a current English meaning: " + slugs.join(", "));
+}
+
 export async function main(argv) {
   const args = parseArgs(argv);
   if (!args.out && !args.publish) throw new Error("--out DIR or --publish is required");
@@ -1274,6 +1371,7 @@ export async function main(argv) {
     // file names and counts only: this goes to the (public) Actions log
     if (args.summary) fs.writeFileSync(path.resolve(args.summary), JSON.stringify(res.summary, null, 1) + "\n", "utf8");
     printQcf(res.summary.qcf);
+    printUntranslated(res.summary.untranslated);
     if (!res.summary.changed) {
       console.log("publish-build: no-change");
       return 0;
@@ -1293,9 +1391,10 @@ export async function main(argv) {
   surahs = normaliseSurahs(surahs);
   guardRemovals(committed, surahs, args);
   checkChallenge(publicChallenge(challengeState), surahs, JSON.parse(fs.readFileSync(path.join(committedDir, "challenge.json"), "utf8")));
-  const { files, hash, wordCount, qcf } = buildSite(surahs, challengeState);
+  const { files, hash, wordCount, qcf, untranslated } = buildSite(surahs, challengeState);
   checkSiteFiles(files, wordCount);
   printQcf(qcf);
+  printUntranslated(untranslated);
 
   if (args.currentUrl) {
     const live = await fetchRev(args.currentUrl);

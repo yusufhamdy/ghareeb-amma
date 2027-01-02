@@ -5,7 +5,7 @@
  *   - shared/legal.js (the source the publish generator renders), and
  *   - the committed static pages /about/ /privacy/ /terms/ /rights/ (byte-identical to the generator's output).
  * Plus the shape of the 2026-10-27 text: privacy has nine paragraphs with the Sentry, hosting, external-links and
- * YouTube player (2026-12-18) paragraphs in place, terms has five, rights has five and names the interface fonts and their licence.
+ * YouTube player (2026-12-18) paragraphs in place, terms has five, rights has five (and the card naming the books of the meanings) and names the recitations, the interface fonts and their licence.
  *
  * ASCII-only.
  */
@@ -55,6 +55,7 @@ test("the 2026-10-27 legal text: privacy, terms and rights in their final order"
   assert.ok(/@gmail\.com$/.test(by.privacy[8]), "privacy ends with the contact address");
   assert.strictEqual(by.terms.length, 5, "terms: five paragraphs");
   assert.strictEqual(by.rights.length, 5, "rights: five paragraphs");
+  assert.ok(/EveryAyah\.com/.test(by.rights[2]) && /mp3quran\.net/.test(by.rights[2]), "rights 3 names the sources of the recitations");
   assert.ok(/Amiri Quran/.test(by.rights[3]) && /IBM Plex Sans Arabic/.test(by.rights[3]) && /IBM Plex Mono/.test(by.rights[3]) && /SIL/.test(by.rights[3]), "rights 4 names the interface fonts and the SIL licence");
   assert.ok(/@gmail\.com$/.test(by.rights[4]), "rights ends with the contact address");
 });

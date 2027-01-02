@@ -44,7 +44,7 @@ async function open(t, opts = {}) {
   if (!br) { t.skip("chromium unavailable"); return null; }
   const ctx = await br.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.scheme || "light" });
   await ctx.addInitScript(([d, c, gq]) => {
-    try { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("gqad", JSON.stringify({ rev: 6, surahs: d })); localStorage.setItem("gqch", JSON.stringify(c)); localStorage.setItem("gqaa", JSON.stringify(["helper@example.test"])); if (gq) localStorage.setItem("gq", JSON.stringify(gq)); } } catch (e) {}
+    try { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("gqad", JSON.stringify({ rev: 6, surahs: d })); localStorage.setItem("gqch", JSON.stringify(c)); localStorage.setItem("gqaa", JSON.stringify(["helper@example.test"])); if (gq) localStorage.setItem("gq-set", JSON.stringify(gq)); } } catch (e) {}
   }, [SURAHS, CHALLENGE, opts.gq || null]);
   const page = await ctx.newPage();
   // Playwright intercepts file choosers only once a "filechooser" listener exists, and it switches that on
@@ -65,9 +65,8 @@ const lum = (rgb) => { const [r, g, b] = rgb.match(/[\d.]+/g).map(Number).map((v
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
 test("A11Y-1, A11Y-2: field edges read at 3:1 on the page's own background, placeholders use the muted text colour", async (t) => {
-  // with no saved theme the admin is light (day) on any device (theme.js, since 2026-11-11); its night colours follow
-  // the painted mode (.dk), so a saved night mode, or a saved auto on a dark device, is checked too
-  for (const o of [{ scheme: "light" }, { scheme: "dark" }, { scheme: "light", gq: { mode: "dark" }, night: true }, { scheme: "dark", gq: { mode: "auto" }, night: true }]) {
+  // the admin follows the theme saved for the site on this device (theme-boot.js): night with none saved, as the site
+  for (const o of [{ scheme: "light", night: true }, { scheme: "light", gq: { mode: "light" } }, { scheme: "dark", gq: { mode: "light" } }, { scheme: "dark", gq: { mode: "auto" }, night: true }]) {
     const scheme = o.scheme + (o.gq ? " device, saved " + o.gq.mode : " device");
     const p = await open(t, o); if (!p) return;
     assert.strictEqual(await p.evaluate(() => document.documentElement.classList.contains("dk")), !!o.night, scheme + ": night as painted");
@@ -122,9 +121,18 @@ test("A11Y-5: one active tab marked aria-current, and one heading on each screen
   const p = await open(t); if (!p) return;
   for (const v of ["s", "w", "c", "a", "t"]) {
     await tab(p, v);
-    const s = await p.evaluate(() => ({ h1: document.querySelectorAll("#app h1").length, cur: [...document.querySelectorAll('[aria-current="page"]')].map((e) => e.dataset.v), w: document.querySelector("#app h1").getBoundingClientRect().width }));
-    assert.deepStrictEqual([s.h1, s.cur], [1, [v]], v); assert.ok(s.w <= 1, "the heading is visually hidden");
+    const s = await p.evaluate(() => ({ h1: document.querySelectorAll("#app h1").length, cur: [...document.querySelectorAll('[aria-current="page"]')].map((e) => e.dataset.v), name: document.querySelector("#app h1").textContent === document.querySelector(".tabs .on").textContent }));
+    assert.deepStrictEqual([s.h1, s.cur], [1, [v]], v); assert.ok(s.name, "the heading is the section's name");
   }
+});
+
+test("the day / night button changes the theme here and in the record the site reads", async (t) => {
+  const p = await open(t, { gq: { mode: "light", pal: "gold", sv: 2 } }); if (!p) return;
+  const now = () => p.evaluate(() => ({ night: document.documentElement.classList.contains("dk"), saved: JSON.parse(localStorage.getItem("gq-set")), focus: document.activeElement.dataset.a }));
+  await p.click('[data-a="mode"]');
+  assert.deepStrictEqual(await now(), { night: true, saved: { mode: "dark", pal: "gold", sv: 2 }, focus: "mode" });
+  await p.click('[data-a="mode"]');
+  assert.strictEqual((await now()).night, false);
 });
 
 test("UI-2: the active tab is in view at 390 px, after a click and after a resize", async (t) => {
@@ -181,10 +189,10 @@ test("UX-4: a long meaning shows two lines in the list, and the textarea grows t
   const l = await p.evaluate(() => { const e = document.querySelector(".wl .t > div"), c = getComputedStyle(e); return { clamp: c.webkitLineClamp, h: e.getBoundingClientRect().height, lh: parseFloat(c.lineHeight) || 24 }; });
   assert.strictEqual(l.clamp, "2"); assert.ok(l.h > l.lh * 1.5 && l.h < l.lh * 2.5, JSON.stringify(l));
   await p.click('[data-a="editW"][data-v="0.0"]'); await p.waitForSelector("#e-m");
-  const a = await p.evaluate(() => { const e = document.querySelector("#e-m"); return { client: e.clientHeight, scroll: e.scrollHeight, h: e.getBoundingClientRect().height, max: parseFloat(getComputedStyle(e).maxHeight) }; });
+  const a = await p.evaluate(() => { const e = document.querySelector("#e-m"); return { client: e.clientHeight, scroll: e.scrollHeight, h: e.offsetHeight, max: parseFloat(getComputedStyle(e).maxHeight) }; });
   assert.ok(a.h > 84, "it grew past its minimum: " + a.h);
   assert.ok(a.scroll <= a.client + 1 || a.h >= a.max - 1, "the content fits, or it reached its cap: " + JSON.stringify(a));
-  const small = await p.evaluate(() => { const e = document.querySelector("#e-m"); e.value = "x"; e.dispatchEvent(new Event("input", { bubbles: true })); return e.getBoundingClientRect().height; });
+  const small = await p.evaluate(() => { const e = document.querySelector("#e-m"); e.value = "x"; e.dispatchEvent(new Event("input", { bubbles: true })); return e.offsetHeight; });
   assert.ok(small < a.h, "it shrinks with its content");
 });
 

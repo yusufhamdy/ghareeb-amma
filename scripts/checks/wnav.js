@@ -1,4 +1,4 @@
-// Word prev/next verification: all 73 words on the app view and static pages, at 320/390/1440 x glass/shade.
+// Word prev/next verification: all words on the app view and static pages, at 320/390/1440 x glass/shade.
 // Checks targets, labels, the cross-surah second line + accessible name, disabled ends, constant row height,
 // no truncation/overflow. Usage: node wnav.js [shots]
 const REPO = require("path").resolve(__dirname, "../..").split(require("path").sep).join("/");
@@ -6,6 +6,7 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const { serve } = require("./lib.js");
 const SHOTS = process.argv[2] === "shots";
+const WORDS = JSON.parse(fs.readFileSync(REPO + "/public/words.json", "utf8")).reduce((n, s) => n + s.words.length, 0);
 const fails = []; let checks = 0;
 const ok = (c, m) => { checks++; if (!c) fails.push(m); };
 const PV = "الكلمة السابقة", NX = "الكلمة التالية";
@@ -52,12 +53,12 @@ function grab() {
     const p0 = await br.newPage(); await p0.goto(base + "/", { waitUntil: "load" }); await p0.waitForSelector("#app h1");
     const W = await p0.evaluate(() => W.map((w) => ({ id: w.id, s: w.s.num, name: w.s.name })));
     await p0.close();
-    ok(W.length === 73, "73 words in W (" + W.length + ")");
+    ok(W.length === WORDS, WORDS + " words in W (" + W.length + ")");
     // static slug <-> app id (from each static page's "open on the site" link)
     const files = fs.readdirSync(REPO + "/public/word").filter((f) => f.endsWith(".html"));
     const slugOf = {}, idOf = {};
     for (const f of files) { const h = fs.readFileSync(REPO + "/public/word/" + f, "utf8"); const id = /href="\/#\/word\/([\d-]+)"/.exec(h)[1]; slugOf[id] = f.replace(/\.html$/, ""); idOf[slugOf[id]] = id; }
-    ok(Object.keys(slugOf).length === 73, "73 static word pages map to app ids");
+    ok(Object.keys(slugOf).length === WORDS, WORDS + " static word pages map to app ids");
     const heights = {};
     for (const w of [320, 390, 1440]) for (const style of ["glass", "shade"]) {
       const ctx = await br.newContext({ viewport: { width: w, height: 900 } });

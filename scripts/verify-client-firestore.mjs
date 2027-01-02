@@ -18,7 +18,7 @@
  *   2. no canary reached the page: neither override global is set, no canary in the
  *      app's data or the document
  *   3. the surah list renders every surah of the data in Mushaf order (`no` ascending)
- *   4. the app shows every word ("N كلمة في M سورة")
+ *   4. the app shows every word ("N كلمة من جزء عمّ")
  *   5. a word deep link works
  *   6. the challenge renders a tile per published day and day 1 resolves its word refs
  *   7. no page errors and no console errors
@@ -168,15 +168,15 @@ try {
     console.log(`CLIENT-VERIFY: Mushaf order ok (first=${rows[0].no} "${rows[0].name}", last=${rows[rows.length - 1].no} "${rows[rows.length - 1].name}")`);
   }
 
-  // Home summary: the word and surah counts
+  // Home summary: the word count
   await page.goto(`http://127.0.0.1:${PORT}/#/`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#app .sub', { timeout: 15000 });
+  await page.waitForSelector('#app .sub', { state: 'attached', timeout: 15000 }); // hidden on phones
   const summary = await page.$eval('#app .sub', (el) => el.textContent || '');
-  const m = summary.match(/(\d+)\s+كلمة في\s+(\d+)\s+سورة/);
-  if (!m || m[1] !== String(EXPECT.words) || m[2] !== String(EXPECT.surahs)) {
-    die(`expected "${EXPECT.words} كلمة في ${EXPECT.surahs} سورة" summary, got "${summary.trim()}"`);
+  const m = summary.match(/(\d+)\s+كلمة من جزء عمّ/);
+  if (!m || m[1] !== String(EXPECT.words)) {
+    die(`expected "${EXPECT.words} كلمة من جزء عمّ" summary, got "${summary.trim()}"`);
   } else {
-    console.log(`CLIENT-VERIFY: word count ok ("${m[1]} كلمة في ${m[2]} سورة")`);
+    console.log(`CLIENT-VERIFY: word count ok ("${m[1]}")`);
   }
 
   // Deep link into a migrated word page (an-nas word 0 => id 114-0)

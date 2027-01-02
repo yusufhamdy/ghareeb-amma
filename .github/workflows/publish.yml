@@ -81,6 +81,9 @@ jobs:
             shared/
             public/qtext.js
             public/qcf.js
+            public/word-view.js
+            public/admin/ayah-check.js
+            public/headwords.json
             public/rev.json
             public/challenge.json
 
@@ -278,7 +281,7 @@ jobs:
         run: |
           # GitHub runs this with bash -e: a lookup that finds nothing must not end the step, so -e is off here
           set +e -uo pipefail
-          DATA='^(public/(words\.json|challenge\.json|rev\.json|sitemap\.xml|\.sitemap-dates\.json|word/[^/]+\.html|surah/[^/]+\.html|og/word/[^/]+\.png)|test/fixtures/arabic-baseline\.json)$'
+          DATA='^(public/(words\.json|challenge\.json|rev\.json|sitemap\.xml|\.sitemap-dates\.json|(en/)?(word|surah)/[^/]+\.html|en/meanings\.json|og/word/[^/]+\.png)|test/fixtures/arabic-baseline\.json)$'
           skip=false; c=$(git rev-parse HEAD); n=0
           while [ -n "$c" ] && [ "$n" -lt 100 ] && git log -1 --format='%an|%s' "$c" | grep -Eq '^github-actions\[bot\]\|Publish: Firestore rev [0-9]+$'; do
             c=$(git rev-parse -q --verify "$c^" 2>/dev/null) || c=""; n=$((n+1))

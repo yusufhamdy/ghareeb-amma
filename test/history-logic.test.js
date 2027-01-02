@@ -24,13 +24,24 @@ const q = (w) => "«" + w + "»";
 const EDIT_MEANING = "تعديل معنى ", ADD = "إضافة ", DEL = "حذف ", SEP = " · ";
 
 test("the fields and the identity are the merge's", () => {
-  assert.deepStrictEqual(WM.FIELDS, ["surah", "word", "meaning", "label", "segments"]);
+  assert.deepStrictEqual(WM.FIELDS, ["surah", "word", "meaning", "label", "segments", "source", "also", "supplement", "reelIg", "reelTt", "reelYt"]);
   const next = clone(base());
   next[0].words[1] = E; // renamed: its meaning and its ayah are unchanged, so it is the same word
   const d = H.diff(base(), next, NAME);
   assert.strictEqual(d.words.length, 1);
   assert.strictEqual(d.words[0].type, "edit");
   assert.deepStrictEqual(d.words[0].fields, [{ field: "word", before: B, after: E }]);
+});
+
+test("a supplement added, changed and removed is one field of its word, and the row names it", () => {
+  const sup = { header: "h", text: "t", badge: "b" }, next = clone(base()), later = clone(base());
+  next[0].ayahs[0].supplement = sup;
+  later[0].ayahs[0].supplement = { ...sup, badge: "b2" };
+  const fields = (a, b) => H.diff(a, b, NAME).words.map((w) => [w.word, w.fields]);
+  assert.deepStrictEqual(fields(base(), next), [[A, [{ field: "supplement", before: undefined, after: sup }]]]);
+  assert.deepStrictEqual(fields(next, later), [[A, [{ field: "supplement", before: sup, after: later[0].ayahs[0].supplement }]]]);
+  assert.deepStrictEqual(fields(next, base()), [[A, [{ field: "supplement", before: sup, after: undefined }]]]);
+  assert.strictEqual(H.summary("edit", base(), next, { nameOf: NAME }), "تعديل ملحق " + q(A));
 });
 
 test("no change: nothing to report", () => {

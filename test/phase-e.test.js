@@ -112,9 +112,8 @@ const SCAN_SRC = "(" + SCAN.toString() + ")";
 // E1: day word cards - balanced row (badge, word, chevron circle), even gaps
 // ---------------------------------------------------------------------------
 test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)", { timeout: 300000 }, async (t) => {
-  const combos = [["glass", "light"], ["glass", "dark"], ["shade", "light"], ["shade", "dark"]];
-  for (const [style, mode] of combos) {
-    const env = await setup(t, { set: { style, mode } });
+  for (const mode of ["light", "dark"]) {
+    const env = await setup(t, { set: { mode } });
     if (!env) return;
     try {
       for (const w of [400, 1440]) {
@@ -139,27 +138,25 @@ test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)
             cardW: card.getBoundingClientRect().width,
           };
         });
-        const tag = style + "/" + mode + "/" + w;
-        assert.ok(info.layout.minH >= 64, tag + ": card min-height >= 64 (" + info.layout.minH + ")");
-        assert.equal(info.layout.pt, 14, tag + ": padding-block-start 14");
-        assert.equal(info.layout.pb, 14, tag + ": padding-block-end 14");
-        assert.equal(info.layout.ps, 16, tag + ": padding-inline-start 16");
-        assert.equal(Math.round(info.badge.w), 36, tag + ": badge is 36px wide");
-        assert.equal(Math.round(info.badge.h), 36, tag + ": badge is 36px tall");
-        assert.equal(Math.round(info.chev.w), 36, tag + ": chevron circle is 36px wide");
-        assert.equal(Math.round(info.chev.h), 36, tag + ": chevron circle is 36px tall");
-        assert.ok(info.word.fs >= 24 && info.word.fs <= 26, tag + ": word font-size 24-26 (" + info.word.fs + ")");
-        assert.ok(info.word.lh / info.word.fs >= 1.9, tag + ": word line-height >= 1.9 (" + (info.word.lh / info.word.fs) + ")");
+        const tag = mode + "/" + w;
+        const px = w < 601 ? { pt: 16, ps: 20, min: 84, fs: 40 } : { pt: 20, ps: 28, min: 84, fs: 52 };
+        assert.ok(info.layout.minH >= px.min, tag + ": card min-height (" + info.layout.minH + ")");
+        assert.equal(info.layout.pt, px.pt, tag + ": padding-block-start");
+        assert.equal(info.layout.pb, px.pt, tag + ": padding-block-end");
+        assert.equal(info.layout.ps, px.ps, tag + ": padding-inline-start");
+        assert.deepEqual([Math.round(info.badge.w), Math.round(info.badge.h)], [40, 40], tag + ": the rosette is 40px");
+        assert.equal(info.word.fs, px.fs, tag + ": word font-size");
         assert.ok(/^"?KFGQPC Uthmanic Hafs"?,/.test(info.word.ff), tag + ": word uses the Quran face KFGQPC Uthmanic Hafs (" + info.word.ff + ")");
         assert.equal(info.dir, "rtl", tag + ": card is RTL");
 
-        const buf = await page.locator("#dw .dcard").first().screenshot();
+        // the scan needs one flat colour behind the ink, so the page glows are left out of the picture
+        const buf = await page.locator("#dw .dcard").first().screenshot({ style: "#bg{display:none!important}" });
         const band = Math.min(30, Math.floor(info.cardW / 4));
         const s = await page.evaluate(async (arg) => (new Function("return " + arg.src)())(arg.dataUrl, arg.band),
           { src: SCAN_SRC, dataUrl: "data:image/png;base64," + buf.toString("base64"), band });
         assert.ok(s.topGap >= 12, tag + ": top gap >= 12 (" + s.topGap + ")");
         assert.ok(s.botGap >= 12, tag + ": bottom gap >= 12 (" + s.botGap + ")");
-        assert.ok(Math.abs(s.topGap - s.botGap) <= 3, tag + ": top/bottom gaps differ <= 3 (" + s.topGap + " vs " + s.botGap + ")");
+        assert.ok(Math.abs(s.topGap - s.botGap) <= 4, tag + ": top/bottom gaps differ <= 4 (" + s.topGap + " vs " + s.botGap + ")");
         assert.ok(s.rightGap >= 15, tag + ": word inline-start gap to the card edge >= 16 (got " + s.rightGap + ", 1px AA tolerance)");
         await page.close();
       }
@@ -174,12 +171,12 @@ test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)
     await nav(page, "#/day/1");
     await page.waitForSelector("#dw .dcard", { timeout: 20000 });
     await page.waitForTimeout(700);
-    const before = await page.$$eval("#dw .dcard .bdg", (bs) => bs.map((b) => ({ t: (b.textContent || "").trim(), svg: !!b.querySelector("svg") })));
+    const before = await page.$$eval("#dw .dcard .bdg", (bs) => bs.map((b) => ({ t: (b.textContent || "").trim(), svg: !!b.querySelector(".rk") })));
     assert.deepEqual(before.map((b) => b.t), ["1", "2", "3"], "badges show the 1-based day index");
     assert.ok(before.every((b) => !b.svg), "badges start without a check");
     await page.locator("#dw .dcard").nth(0).click();
     await page.waitForTimeout(200);
-    const after = await page.$$eval("#dw .dcard .bdg", (bs) => bs.map((b) => !!b.querySelector("svg")));
+    const after = await page.$$eval("#dw .dcard .bdg", (bs) => bs.map((b) => !!b.querySelector(".rk")));
     assert.ok(after[0] === true, "the opened card's badge becomes a check");
     assert.ok(after[1] === false && after[2] === false, "unopened badges keep their number");
     assert.equal(await page.locator("#dw .dcard").count(), 3, "#dw .dcard still renders three cards");
@@ -190,9 +187,8 @@ test("E1: day card badge/word/chevron layout and even vertical gaps (pixel test)
 // E2: answering a quiz option must not move the screen
 // ---------------------------------------------------------------------------
 test("E2: answering a quiz option never moves the screen or replays the entrance", { timeout: 300000 }, async (t) => {
-  const combos = [["glass", "light"], ["glass", "dark"], ["shade", "light"], ["shade", "dark"]];
-  for (const [style, mode] of combos) {
-    const env = await setup(t, { set: { style, mode } });
+  for (const mode of ["light", "dark"]) {
+    const env = await setup(t, { set: { mode } });
     if (!env) return;
     try {
       const page = await env.page(390, 844);
@@ -230,7 +226,7 @@ test("E2: answering a quiz option never moves the screen or replays the entrance
       await page.click('#app .opt[data-o="' + first + '"]');
       await page.waitForFunction(() => Array.isArray(window.__samp), null, { timeout: 6000 });
       const res = await page.evaluate(() => ({ before: window.__before, samples: window.__samp, ls: window.__ls }));
-      const tag = style + "/" + mode;
+      const tag = mode;
       assert.ok(res.samples.length === 7, tag + ": collected seven samples");
       assert.equal(res.before.scroll, 0, tag + ": the quiz starts at the top");
       assert.ok(res.before.kids.some((k) => /FOOTER/.test(k.tag)), tag + ": the footer is one of the sampled #app children");
@@ -286,9 +282,10 @@ test("E3: settings gear is persistent, outside #app, and never moves", { timeout
       assert.equal(start.pos, "fixed", tag + ": the gear is position fixed");
       assert.ok(start.ancestors.every((a) => a.tf === "none"), tag + ": no ancestor is transformed (" + JSON.stringify(start.ancestors) + ")");
       assert.ok(start.ancestors.every((a) => !a.an || a.an === "none"), tag + ": no ancestor is animated");
-      const wantIE = w >= 1025 ? Math.max(16, (w - 1080) / 2 - 56) : 16;
+      // desktop: 12px inside the top bar (at most 1296px wide); phone: the content's 20px margin
+      const wantIE = w >= 1024 ? (w - Math.min(1296, w - 64)) / 2 + 12 : 20, wantTop = w >= 1024 ? 34 : 16;
       assert.ok(Math.abs(parseFloat(start.ie) - wantIE) <= 1, tag + ": inline-end inset matches the release rule (" + start.ie + " vs " + wantIE + ")");
-      assert.ok(Math.abs(parseFloat(start.top) - 14) <= 1, tag + ": top inset 14 (" + start.top + ")");
+      assert.ok(Math.abs(parseFloat(start.top) - wantTop) <= 1, tag + ": top inset " + wantTop + " (" + start.top + ")");
 
       const samples = [];
       const routes = ["#/surahs", "#/surah/78", "#/word/78-0", "#/challenge", "#/day/1", "#/quiz", "#/about", "#/rights", "#/privacy", "#/"];

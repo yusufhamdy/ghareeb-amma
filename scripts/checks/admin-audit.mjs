@@ -249,10 +249,10 @@ try {
     check("S13 word window marks each invalid field", marks.length >= 4 && marks.every((m) => m.near && /[؀-ۿ]/.test(m.text)), marks);
     texts.push(await p.textContent("#md"));
     await p.evaluate(() => closeWin(false));
-    await tab(p, "c"); await p.fill('[data-f="m.releasedUpTo"]', "99"); await p.click('[data-a="chSaveMeta"]'); await p.waitForTimeout(500);
+    await tab(p, "c"); await p.fill('[data-f="m.releasedUpTo"]', "99"); const ru0 = (await readCh()).releasedUpTo; await p.click('[data-a="chSaveMeta"]'); await p.waitForTimeout(500);
     const meta = await p.evaluate(() => { const i = document.querySelector('[data-f="m.releasedUpTo"]'), e = document.getElementById(i.getAttribute("aria-describedby") || "-"); return { invalid: i.getAttribute("aria-invalid"), near: !!e && i.nextElementSibling === e, text: e && e.textContent }; });
     check("S13 settings value marked next to the field", meta.invalid === "true" && meta.near, meta);
-    check("M1 settings button refuses 99", (await readCh()).releasedUpTo == null, (await readCh()).releasedUpTo);
+    check("M1 settings button refuses 99", (await readCh()).releasedUpTo === ru0, (await readCh()).releasedUpTo);
     await tab(p, "a"); await p.fill("#ae", "not-an-email"); await p.click('[data-a="addA"]'); await p.waitForTimeout(200);
     const ae = await p.evaluate(() => { const i = document.getElementById("ae"); return { invalid: i.getAttribute("aria-invalid"), near: i.parentElement.nextElementSibling && i.parentElement.nextElementSibling.classList.contains("ferr") }; });
     check("S13 admin email marked next to the field", ae.invalid === "true" && ae.near, ae);
@@ -308,12 +308,13 @@ try {
     const b = await page(ctx, "tabB"); await b.waitForSelector('[data-a="tab"]', { timeout: 20000 });
     for (const q of [a, b]) await tab(q, "c");
     // B has typed settings it never saved
+    const st0 = await readCh();
     await b.fill('[data-f="m.releasedUpTo"]', "99"); await b.fill('[data-f="m.startDate"]', "2027-01-01");
     await a.click('[data-a="chDay"][data-v="1"]'); await a.fill('[data-f="c.reelIg"]', "https://www.instagram.com/reel/tabA/"); await a.click('[data-a="chSaveDay"]'); await saved(a);
     await b.click('[data-a="chDay"][data-v="2"]'); await b.fill('[data-f="c.reelTt"]', "https://www.tiktok.com/@b/video/2"); await b.click('[data-a="chSaveDay"]'); await saved(b);
     const st = await readCh();
     check("M2 two tabs: both day edits survive", st.days[0].reelIg === "https://www.instagram.com/reel/tabA/" && st.days[1].reelTt === "https://www.tiktok.com/@b/video/2", { day1: st.days[0].reelIg, day2: st.days[1].reelTt });
-    check("M1 a day save never writes the settings", st.releasedUpTo == null && st.startDate == null, { releasedUpTo: st.releasedUpTo, startDate: st.startDate });
+    check("M1 a day save never writes the settings", st.releasedUpTo === st0.releasedUpTo && st.startDate === st0.startDate, { releasedUpTo: st.releasedUpTo, startDate: st.startDate });
     check("M1 typed settings stay in the fields after a day save", (await b.inputValue('[data-f="m.releasedUpTo"]')) === "99", await b.inputValue('[data-f="m.releasedUpTo"]'));
     check("M3 day save message is true", (await toastText(b)) === "تم حفظ اليوم، وسيظهر على الموقع بعد النشر التالي.", await toastText(b));
     // the same day in both tabs: a conflict keeps the window and the edit, and retry saves it
@@ -420,14 +421,14 @@ try {
     await reset();
     const ctx = await ctxFor(1440);
     const p = await page(ctx, "refs", OWNER);
-    await tab(p, "w"); await p.fill('[data-f="fq"]', "الصمد"); await p.waitForTimeout(SEARCH_WAIT);
+    await tab(p, "w"); await p.fill('[data-f="fq"]', "غاسق"); await p.waitForTimeout(SEARCH_WAIT);
     await p.click('[data-a="delW"]'); await p.waitForSelector("#cd.open");
     const dw = await dlg(p); await p.click('#cd [data-cd="no"]');
     // since ab2ef6c a deletion is undone from the version history, not an undo button: the prompt points there
-    check("S5/S6 delete word prompt: names it, says what happens, lists the days", dw.title === "حذف الكلمة «الصَّمَدُ»؟" && dw.body.includes("اليوم 2") && dw.body.includes("سجل النسخ"), dw);
+    check("S5/S6 delete word prompt: names it, says what happens, lists the days", /^حذف الكلمة «غَاسِقٍ [^»]+»؟$/.test(dw.title) && dw.body.includes("اليوم 1") && dw.body.includes("سجل النسخ"), dw);
     await p.click('[data-a="editW"]'); await p.fill('[data-f="e.w"]', "الصمد2"); await p.click('[data-a="saveW"]'); await p.waitForTimeout(300);
     const rn = await dlg(p); await shot(p, "s6-rename-warning"); if (rn) await p.click('#cd [data-cd="no"]');
-    check("S6 renaming a word used by a day warns and lists the days", !!rn && rn.body.includes("اليوم 2") && (await readData()).surahs.some((s) => s.words.includes("الصَّمَدُ")), rn);
+    check("S6 renaming a word used by a day warns and lists the days", !!rn && rn.body.includes("اليوم 1") && (await readData()).surahs.some((s) => s.words.some((w) => w.startsWith("غَاسِقٍ"))), rn);
     await p.evaluate(() => closeWin(false));
     await tab(p, "s"); await p.click('[data-a="delS"]'); await p.waitForSelector("#cd.open");
     const ds = await dlg(p); await p.click('#cd [data-cd="no"]');

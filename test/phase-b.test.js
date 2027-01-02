@@ -62,7 +62,7 @@ async function setup(t, opts = {}) {
           "try{localStorage.setItem('gq-set',JSON.stringify(" + JSON.stringify(set) + "))}catch(e){}",
       });
       await page.goto(base + "/index.html", { waitUntil: "load" });
-      await page.waitForSelector("#app .acts, #app .card, #app .list", { timeout: 20000 });
+      await page.waitForSelector("#app .hm", { timeout: 20000 });
       return page;
     },
     async close() { await browser.close(); await new Promise((r) => server.close(r)); },
@@ -79,10 +79,11 @@ test("B1: mark is a bounded inline-block box, no underline, no overlap", { timeo
   try {
     const page = await env.page();
     await page.evaluate((h) => { location.hash = h; }, "#/word/" + WORD_ID);
-    await page.waitForSelector("#app .ay mark", { timeout: 20000 });
+    // the highlight takes its final box (--hl-h) once the glyphs' ink is measured
+    await page.waitForFunction(() => { const mk = document.querySelector("#app .ay .qcf.on .qcf-g mark"); return mk && getComputedStyle(mk).getPropertyValue("--hl-h"); }, null, { timeout: 20000 });
 
     const m = await page.evaluate(() => {
-      const mk = document.querySelector("#app .ay mark");
+      const mk = document.querySelector("#app .ay .qcf-g mark");
       const ay = mk.closest(".ay");
       const cm = getComputedStyle(mk), ca = getComputedStyle(ay);
       return {
@@ -92,7 +93,7 @@ test("B1: mark is a bounded inline-block box, no underline, no overlap", { timeo
         radius: parseFloat(cm.borderTopLeftRadius),
         bg: getComputedStyle(mk, "::before").backgroundColor, // the highlight is drawn by ::before
         color: cm.color,
-        mH: mk.getBoundingClientRect().height,
+        mH: parseFloat(getComputedStyle(mk, "::before").height),
         lineH: parseFloat(ca.lineHeight),
       };
     });
@@ -114,52 +115,31 @@ function firstWord() {
   return entries[0].words[0];
 }
 
-test("B2: results are one centered card column and the whole row is the hover target", { timeout: 120000 }, async (t) => {
+test("B2: results are one column as wide as the search box and the whole row is the hover target", { timeout: 120000 }, async (t) => {
   const env = await setup(t);
   if (!env) return;
   try {
     const page = await env.page(1440, 900);
     await page.fill("#q", firstWord());
-    await page.waitForSelector("#res .list.rs .row", { timeout: 20000 });
-
+    await page.waitForSelector("#res .row", { timeout: 20000 });
     const info = await page.evaluate(() => {
-      const box = document.querySelector("#res .list.rs");
-      const row = box.querySelector(".row");
-      const cb = getComputedStyle(box), cr = getComputedStyle(row);
-      const rb = row.getBoundingClientRect(), bb = box.getBoundingClientRect();
-      return {
-        cols: cb.gridTemplateColumns.trim().split(/\s+/).length,
-        maxW: parseFloat(cb.maxWidth),
-        boxW: bb.width,
-        centered: Math.abs((bb.left + bb.width / 2) - (window.innerWidth / 2)) < 2,
-        border: cr.borderTopWidth,
-        radius: parseFloat(cr.borderTopLeftRadius),
-        bg: cr.backgroundImage,
-        // the row is both the hover target and the painted card: one element
-        rowIsCard: cr.borderTopWidth === "1px" && parseFloat(cr.borderTopLeftRadius) >= 22 && rb.height >= 76,
-      };
+      const rect = (s) => document.querySelector(s).getBoundingClientRect(), box = rect("#app .sb"), panel = rect("#res"), row = rect("#res .row");
+      return { edges: [panel.left - box.left, panel.right - box.right], inside: [row.left - panel.left, panel.right - row.right], h: row.height };
     });
-    assert.equal(info.cols, 1, "search results use one column at 1440px");
-    assert.ok(info.maxW <= 720, "results column is capped at 720px");
-    assert.ok(info.centered, "results column is centered");
-    assert.equal(info.border, "1px", "each result is its own bordered card");
-    assert.ok(info.radius >= 22, "result card has the card radius");
-    assert.ok(info.bg.includes("gradient"), "result card paints a card surface, not a shared list");
-    assert.ok(info.rowIsCard, "the hover target is the whole card (bounding box == card)");
-
-    // hovering applies to the whole card row
-    const before = await page.$eval("#res .list.rs .row", (e) => getComputedStyle(e).transform);
-    await page.hover("#res .list.rs .row");
-    await transitionsDone(page, "#res .list.rs .row");
-    const after = await page.$eval("#res .list.rs .row", (e) => getComputedStyle(e).transform);
-    assert.notEqual(before, after, "hovering the row transforms the whole card");
+    assert.ok(info.edges.every((d) => Math.abs(d) < 1), "the panel has the box's edges: " + info.edges);
+    assert.ok(info.inside.every((d) => d >= 0 && d <= 20), "a row fills the panel: " + info.inside);
+    assert.ok(info.h >= 64, "a comfortable target");
+    const bg = () => page.$eval("#res .row", (e) => getComputedStyle(e).backgroundColor), before = await bg();
+    await page.hover("#res .row");
+    await transitionsDone(page, "#res .row");
+    assert.notEqual(before, await bg(), "hovering lights the whole row");
   } finally { await env.close(); }
 });
 
 // ---------------------------------------------------------------------------
-// B3: shade surah picker rectangles + 44px day tiles (items 17, 18)
+// B3: a saved "shade" style (removed) shows glass; even day tiles (items 17, 18)
 // ---------------------------------------------------------------------------
-test("B3: shade surah cards are rectangles and day tiles are 44px with even gaps", { timeout: 120000 }, async (t) => {
+test("B3: a saved shade style shows glass: surah rows are rectangles, day tiles are even touch targets", { timeout: 120000 }, async (t) => {
   const env = await setup(t, { set: { style: "shade" } });
   if (!env) return;
   try {
@@ -167,53 +147,49 @@ test("B3: shade surah cards are rectangles and day tiles are 44px with even gaps
     await page.evaluate(() => { location.hash = "#/surahs"; });
     await page.waitForSelector("#app .list.sl .row", { timeout: 20000 });
     const card = await page.evaluate(() => {
-      const r = document.querySelector("#app .list.sl .row");
-      const rb = r.getBoundingClientRect(), cr = getComputedStyle(r);
+      const r = document.querySelector("#app .list.sl .row").getBoundingClientRect();
+      const list = getComputedStyle(document.querySelector("#app .list.sl"));
       return {
-        w: rb.width, h: rb.height,
-        shade: document.body.classList.contains("shade"),
-        disp: cr.display,
-        bg: cr.backgroundImage,
+        w: r.width, h: r.height,
+        shade: document.body.classList.contains("shade") || document.documentElement.classList.contains("shade"),
+        blur: list.backdropFilter, bg: list.backgroundImage,
       };
     });
-    assert.ok(card.shade, "shade style applied");
-    assert.equal(card.disp, "grid", "surah card is a grid rectangle, not a square tile");
-    assert.ok(card.w > card.h, "surah card width (" + card.w.toFixed(0) + ") > height (" + card.h.toFixed(0) + ")");
-    assert.ok(card.bg.includes("gradient"), "surah card uses the light --tc gradient");
+    assert.ok(!card.shade, "the shade style is never applied");
+    assert.ok(card.blur.includes("blur") && card.bg.includes("gradient"), "the surah list is a glass surface");
+    assert.ok(card.w > card.h, "surah row width (" + card.w.toFixed(0) + ") > height (" + card.h.toFixed(0) + ")");
 
     await page.evaluate(() => { location.hash = "#/challenge"; });
     await page.waitForSelector("#app .cg .dy", { timeout: 20000 });
-    const tiles = await page.evaluate(() => {
-      const cg = document.querySelector("#app .cg");
-      const dy = cg.querySelector(".dy");
-      const db = dy.getBoundingClientRect(), cs = getComputedStyle(cg);
-      return { w: db.width, h: db.height, col: cs.columnGap, row: cs.rowGap };
-    });
-    assert.ok(Math.abs(tiles.w - 44) < 0.5 && Math.abs(tiles.h - 44) < 0.5, "day tile is 44x44 (got " + tiles.w + "x" + tiles.h + ")");
-    assert.equal(tiles.col, tiles.row, "horizontal gap equals vertical gap (" + tiles.col + " vs " + tiles.row + ")");
+    const tiles = await page.$$eval("#app .cg .dy", (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, w: r.width, h: r.height }; }));
+    assert.ok(tiles.every((r) => r.w >= 44 && r.h >= 44 && Math.abs(r.h - tiles[0].h) < 0.5 && Math.abs(r.w - tiles[0].w) < 0.5), "days are equal and at least 44px each way (got " + tiles[0].w + "x" + tiles[0].h + ")");
+    const steps = tiles.slice(1, 6).map((r, i) => Math.abs(r.x - tiles[i].x));
+    assert.ok(Math.max(...steps) - Math.min(...steps) < 1, "day tiles are evenly spaced (" + steps.map((s) => s.toFixed(1)) + ")");
   } finally { await env.close(); }
 });
 
 // ---------------------------------------------------------------------------
 // B4: per-theme hover / press / focus + centered social tile (items 12, 13)
 // ---------------------------------------------------------------------------
-test("B4: hovering a card shows a soft shadow without moving, social tile is centered, reduced-motion keeps transform none", { timeout: 120000 }, async (t) => {
+test("B4: hovering a glass link shows a soft shadow without moving, social tile is centered, reduced-motion keeps transform none", { timeout: 120000 }, async (t) => {
   const env = await setup(t);
   if (!env) return;
   try {
     const page = await env.page(900, 900);
-    await page.waitForSelector("#app a.g.card", { timeout: 20000 });
+    const cardSel = "#app .wp a.g.bk";
+    await page.evaluate((h) => { location.hash = h; }, "#/word/" + WORD_ID);
+    await page.waitForSelector(cardSel, { timeout: 20000 });
     await page.waitForTimeout(700);
-    const cardSel = "#app a.g.card";
 
     const t0 = await page.$eval(cardSel, (e) => getComputedStyle(e).transform);
     await page.hover(cardSel);
     await transitionsDone(page, cardSel);
     const t1 = await page.$eval(cardSel, (e) => ({ tr: getComputedStyle(e).transform, sh: getComputedStyle(e).boxShadow }));
-    assert.equal(t1.tr, t0, "hovering a card does not move it (shadow only)");
-    assert.ok(t1.sh !== "none", "hovering a card applies a soft shadow/glow");
+    assert.equal(t1.tr, t0, "hovering a glass link does not move it (shadow only)");
+    assert.ok(t1.sh !== "none", "hovering a glass link applies a soft shadow/glow");
 
     // social icon: the ::before disc shares the icon box centre
+    await page.evaluate(() => { location.hash = "#/"; });
     await page.waitForSelector("#app .so", { timeout: 20000 });
     const so = await page.evaluate(() => {
       const el = document.querySelector("#app .so");
@@ -232,8 +208,9 @@ test("B4: hovering a card shows a soft shadow without moving, social tile is cen
   if (!rmv) return;
   try {
     const page = await rmv.page(900, 900);
-    await page.waitForSelector("#app a.g.card", { timeout: 20000 });
-    const cardSel = "#app a.g.card";
+    const cardSel = "#app .wp a.g.bk";
+    await page.evaluate((h) => { location.hash = h; }, "#/word/" + WORD_ID);
+    await page.waitForSelector(cardSel, { timeout: 20000 });
     await page.hover(cardSel);
     await transitionsDone(page, cardSel);
     const tr = await page.$eval(cardSel, (e) => getComputedStyle(e).transform);
@@ -256,7 +233,7 @@ test("B5: the settings gear is fixed and stays in view while scrolling", { timeo
       return { top: r.top, w: r.width, h: r.height, pos: cs.position, z: cs.zIndex, hasGearPath: e.querySelectorAll("svg path").length > 0 };
     });
     assert.equal(a.pos, "fixed", "gear is position:fixed");
-    assert.ok(Math.abs(a.w - 44) < 0.5 && Math.abs(a.h - 44) < 0.5, "gear is a 44px touch target");
+    assert.ok(a.w >= 44 && Math.abs(a.w - a.h) < 0.5, "gear is a round touch target of at least 44px");
     assert.ok(a.hasGearPath, "gear button renders the gear glyph");
 
     await page.evaluate(() => scrollTo(0, 800));
@@ -285,19 +262,17 @@ test("B6: action buttons carry icons and forward arrows sit last", { timeout: 12
         ? (e.lastElementChild.querySelector("path") || {}).getAttribute("d") : null,
     }));
 
-    await page.waitForSelector('#app [data-a="rnd"]', { timeout: 20000 });
-    const rnd = await btn('#app [data-a="rnd"]');
-    assert.ok(rnd.svg, "draw-a-word button has an icon");
-    assert.equal(rnd.first, "svg", "the icon is at the start of the button");
-
-    const br = await btn('#app a.btn[href="#/surahs"]');
-    assert.ok(br.svg, "browse-by-surah button has the book icon");
+    await page.waitForSelector('#app [data-a="next"]', { timeout: 20000 });
+    const next = await btn('#app [data-a="next"]');
+    assert.equal(next.first, "svg", "another-word button: the icon is at the start of the button");
+    const know = await btn("#app .cd .cda a.btn");
+    assert.ok(know.svg && know.last === "svg", "know-the-meaning link: the forward arrow is at the end");
 
     await page.evaluate(() => { location.hash = "#/word/" + "78-0"; });
     await page.waitForSelector('#app [data-a="card"]', { timeout: 20000 });
     assert.ok((await btn('#app [data-a="card"]')).svg, "save-as-image button has the download icon");
     assert.ok((await btn('#app [data-a="rnd"]')).svg, "word-page draw button has the shuffle icon");
-    assert.ok((await btn('#app a.btn[data-r^="#/surah/"]')).svg, "other-words button has the book icon");
+    assert.equal((await btn('#app .wp a.bk[data-r^="#/surah/"]')).first, "svg", "the back chip starts with its arrow");
 
     await page.evaluate(() => { location.hash = "#/day/1"; });
     await page.waitForSelector("#app .cw.dnav .nx", { timeout: 20000 });

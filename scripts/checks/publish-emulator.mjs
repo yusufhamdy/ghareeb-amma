@@ -126,7 +126,7 @@ async function syntheticMode() {
     ok(r1.status === 0 && /publish-build: changed/.test(r1.out), "1. the publish ran (exit " + r1.status + ")");
     const c1 = changedFiles(before, treeFiles(path.join(work, "site")));
     // the page's date too (and the sitemap when the build date differs from the page's stored date)
-    ok(JSON.stringify(c1.filter((f) => f !== "sitemap.xml")) === JSON.stringify([".sitemap-dates.json", "rev.json", "word/" + slug + ".html", "words.json"]), "1. changed files: " + c1.join(", "));
+    ok(JSON.stringify(c1.filter((f) => f !== "sitemap.xml")) === JSON.stringify([".sitemap-dates.json", "en/meanings.json", "en/word/" + slug + ".html", "rev.json", "word/" + slug + ".html", "words.json"]), "1. changed files: " + c1.join(", "));
     ok(r1.summary && r1.summary.rev === 8 && r1.summary.images.length === 0 && r1.summary.remove.length === 0, "1. rev 8, no share image, nothing removed");
     ok(fs.readFileSync(path.join(work, "firebase.json"), "utf8") === fbBefore, "1. firebase.json unchanged (no redirect)");
     const md = fs.readFileSync(path.join(work, "report.md"), "utf8");
@@ -189,7 +189,7 @@ async function exportMode() {
     ok(d.added.length === 0 && d.removed.length === 0 && d.changed.length === 1, "exactly one word changed");
     ok(d.changed.length === 1 && d.changed[0].fields.map((f) => f.name).join() === "meaning", "and only its meaning");
     const slug = d.changed[0] && d.changed[0].slug;
-    ok(JSON.stringify(c1) === JSON.stringify(["rev.json", "word/" + slug + ".html", "words.json"]), "the change set is words.json, word/" + slug + ".html and rev.json");
+    ok(JSON.stringify(c1) === JSON.stringify(["en/meanings.json", "en/word/" + slug + ".html", "rev.json", "word/" + slug + ".html", "words.json"]), "the change set is words.json, word/" + slug + ".html and rev.json");
     ok(r1.summary.images.length === 0, "no share image is made again (the meaning is not on the image)");
     ok(r1.summary.rev === data.rev, "rev.json carries rev " + data.rev);
     ok(fs.readFileSync(path.join(work, "firebase.json"), "utf8") === fbBefore, "firebase.json unchanged (no redirect)");

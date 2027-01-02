@@ -76,7 +76,7 @@ test("STEP 5: save-as-image previews, story default, PNG sizes", { timeout: 1800
         "try{if(!localStorage.getItem('gq-set'))localStorage.setItem('gq-set',JSON.stringify({mode:'light',pal:'def',gl:3,style:'glass',gv:2}))}catch(e){}",
     });
     await page.goto(base + "/index.html", { waitUntil: "load" });
-    await page.waitForSelector("#app .acts", { timeout: 20000 });
+    await page.waitForSelector("#app .hm", { timeout: 20000 });
     await page.evaluate((h) => { location.hash = h; }, "#/word/" + ID);
     await page.waitForFunction(
       (id) => { const b = document.querySelector('[data-a="card"]'); return location.hash === "#/word/" + id && b && b.dataset.id === id; },

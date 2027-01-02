@@ -72,9 +72,11 @@ test("public/sitemap.xml lists the home URL, the canonical word slugs and the le
   const xml = fs.readFileSync(path.join(ROOT, "public", "sitemap.xml"), "utf8");
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   assert.strictEqual(locs[0], SITE + "/");
-  // Phase K: the sitemap now also lists the 28 static surah pages.
+  // Phase K: the sitemap now also lists the 36 static surah pages.
   const surahSlugs = Object.values(seo.SURAH_SLUG);
-  assert.strictEqual(locs.length, 1 + slugs.length + surahSlugs.length + legal.LEGAL.length);
+  const count = 1 + slugs.length + surahSlugs.length + legal.LEGAL.length;
+  assert.strictEqual(locs.length, 2 * count);
+  assert.deepStrictEqual(locs.slice(count), locs.slice(0, count).map((u) => u.replace(SITE, SITE + "/en")), "the English version of every page follows");
   for (const s of slugs) assert.ok(locs.includes(SITE + "/word/" + s + ".html"), "sitemap missing " + s);
   for (const s of surahSlugs) assert.ok(locs.includes(SITE + "/surah/" + s + ".html"), "sitemap missing surah " + s);
   for (const entry of legal.LEGAL) assert.ok(locs.includes(SITE + "/" + entry.slug + "/"), "sitemap missing legal " + entry.slug);
@@ -107,9 +109,9 @@ test("lookup: a canonical slug resolves; unknown and legacy Arabic slugs 404", (
   assert.strictEqual(seo.findBySlug(words, "\u0627\u0644\u062e\u0646\u0627\u0633"), undefined);
 });
 
-test("SURAH_SLUG maps all 28 surahs to ASCII transliteration slugs", () => {
+test("SURAH_SLUG maps all 36 surahs to ASCII transliteration slugs", () => {
   const values = Object.values(seo.SURAH_SLUG);
-  assert.strictEqual(values.length, 28);
+  assert.strictEqual(values.length, 36);
   for (const v of values) assert.match(v, /^[a-z0-9-]+$/, "non-ASCII surah slug: " + v);
 });
 
@@ -139,12 +141,11 @@ test("publish generator reproduces the committed static site byte-for-byte", asy
     );
   }
   const surahKeys = Object.values(seo.SURAH_SLUG).map((s) => "surah/" + s + ".html");
-  const expected = ["words.json", "challenge.json", "sitemap.xml", "css/app.css", "index.html", ".sitemap-dates.json"]
-    .concat(fileSlugs.map((f) => "word/" + f + ".html"))
-    .concat(surahKeys)
-    .concat(legal.LEGAL.map((e) => e.slug + "/index.html"))
-    .sort();
+  const pages = ["index.html"].concat(fileSlugs.map((f) => "word/" + f + ".html"), surahKeys, legal.LEGAL.map((e) => e.slug + "/index.html"));
+  const englishFiles = pages.concat("manifest.json", "meanings.json").map((f) => "en/" + f);
+  const expected = ["words.json", "challenge.json", "sitemap.xml", "css/app.css", ".sitemap-dates.json"].concat(pages, englishFiles).sort();
   assert.deepStrictEqual(Object.keys(files).sort(), expected);
+  for (const f of englishFiles) assert.strictEqual(files[f], fs.readFileSync(path.join(ROOT, "public", f), "utf8"), "mismatch: " + f);
   for (const entry of legal.LEGAL) {
     assert.strictEqual(
       files[entry.slug + "/index.html"],
@@ -200,7 +201,7 @@ test("publish generator refuses to publish an empty or shrunken site", async () 
   ];
   // the shrink is refused against the committed site (the removal guard every publish path runs), not by a fixed minimum
   assert.throws(() => mod.guardRemovals(wordsData, tiny), /refusing to publish; removal guard/);
-  assert.throws(() => mod.guardRemovals(wordsData, tiny, { allowRemovals: 72 }), /more than the ceiling of 7/);
+  assert.throws(() => mod.guardRemovals(wordsData, tiny, { allowRemovals: 278 }), /more than the ceiling of 27/);
 });
 
 test("publish generator writes into an output directory (never over public/)", async () => {

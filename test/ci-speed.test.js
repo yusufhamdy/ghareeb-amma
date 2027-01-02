@@ -133,6 +133,8 @@ test("ci.yml: a pull request that changes only *.md files runs no suite but stil
     assert.strictEqual(decide(() => fs.writeFileSync(path.join(dir, "a.js"), "2")), "code=true", "code");
     assert.strictEqual(decide(() => { fs.writeFileSync(path.join(dir, "README.md"), "c"); fs.writeFileSync(path.join(dir, "a.js"), "3"); }), "code=true", "Markdown and code");
     assert.strictEqual(decide(() => fs.writeFileSync(path.join(dir, "notes.md.txt"), "x")), "code=true", "a name that only contains .md");
+    const many = () => { for (let i = 0; i < 1500; i++) fs.writeFileSync(path.join(dir, "long-name-".repeat(8) + i + ".txt"), "x"); };
+    assert.strictEqual(decide(many), "code=true", "a list of files longer than a pipe holds");
     assert.strictEqual(decide(() => {}), "code=true", "an empty change runs the suite");
     assert.strictEqual(decide(() => fs.writeFileSync(path.join(dir, "README.md"), "d"), "push"), "code=true", "a push always runs the suite");
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

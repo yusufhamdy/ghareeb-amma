@@ -83,7 +83,7 @@ test("K1: the shared stylesheet is the app's own style block, generated at build
   const mod = await loadPublish();
   const css = read("css/app.css");
   assert.strictEqual(css, mod.appCss(), "public/css/app.css must equal appCss()");
-  for (const rule of [".shade #bg", "--tc", "color-mix(", ".cm ", "backdrop-filter"]) {
+  for (const rule of ["#bg i", "--g1", "color-mix(", ".cm ", "backdrop-filter"]) {
     assert.ok(css.includes(rule), "shared stylesheet is missing app rule: " + rule);
   }
   const mark = css.match(/mark\{[^}]*\}/)[0];
@@ -99,24 +99,23 @@ test("K1: public/index.html structure is untouched (still inline, no shared-css 
   assert.ok(!html.includes("/theme-boot.js"), "index.html must not link the static-pages bootstrap");
 });
 
-test("K1: every static page links the shared stylesheet and the synchronous theme bootstrap only (word pages also defer /word-gap.js and /qcf-dom.js; word and surah pages defer /install.js)", () => {
+test("K1: every static page links the shared stylesheet and the synchronous theme bootstrap only (word and surah pages also defer their own list of site scripts)", () => {
   const pages = [
     ...wordFiles().map((f) => "word/" + f),
     ...surahFiles().map((f) => "surah/" + f),
     ...["about", "privacy", "terms", "rights"].map((s) => s + "/index.html"),
   ];
-  const WORD_GAP = '<script src="/word-gap.js" defer></script>';
-  // QCF V2: word pages (the only static pages with an ayah) load the page-font layer's stylesheet and its loader
-  const QCF_DOM = '<script src="/qcf-dom.js" defer></script>', QCF_CSS = '<link rel="stylesheet" href="/qcf.css">';
+  // Word and surah pages: the page-glyph layer (QCF V2), the word view, recitation, the drawings, the glass edge, the bottom bar's lens and the mouse pointer.
+  const SITE_JS = ["qcf-dom", "word-view", "player", "scene", "glass", "nav-glass", "cursor"].map((n) => '<script src="/' + n + '.js" defer></script>');
+  const WORD_GAP = '<script src="/word-gap.js" defer></script>', QCF_CSS = '<link rel="stylesheet" href="/qcf.css">';
+  const LEGAL_JS = SITE_JS.slice(4); // the glass edge, the bar's lens and the pointer: the only site scripts of the legal pages
   for (const p of pages) {
     const full = read(p);
-    // Word pages may add exactly one deferred /word-gap.js; every check below runs on the rest of the page.
-    if (p.startsWith("word/")) assert.strictEqual(full.split(WORD_GAP).length - 1, 1, p + " must load /word-gap.js once, deferred");
-    else assert.ok(!full.includes("/word-gap.js"), p + " must not load /word-gap.js");
-    if (p.startsWith("word/")) {
-      assert.strictEqual(full.split(QCF_DOM).length - 1, 1, p + " must load /qcf-dom.js once, deferred");
-      assert.ok(full.indexOf(QCF_DOM) < full.indexOf("</head>") && full.split(QCF_CSS).length - 1 === 1, p + " loads /qcf-dom.js and /qcf.css once in <head>");
-    } else assert.ok(!full.includes("/qcf-dom.js") && !full.includes("/qcf.css"), p + " must not load the QCF layer");
+    const deferred = (p.startsWith("word/") ? SITE_JS.concat(WORD_GAP) : p.startsWith("surah/") ? SITE_JS : LEGAL_JS);
+    for (const s of deferred) assert.strictEqual(full.split(s).length - 1, 1, p + " must load once, deferred: " + s);
+    for (const s of SITE_JS.concat(WORD_GAP)) if (!deferred.includes(s)) assert.ok(!full.includes(s.match(/src="([^"]+)"/)[1]), p + " must not load: " + s);
+    if (deferred.length > LEGAL_JS.length) assert.ok(SITE_JS.every((s) => full.indexOf(s) < full.indexOf("</head>")) && full.split(QCF_CSS).length - 1 === 1, p + " loads its scripts and /qcf.css in <head>");
+    else assert.ok(!full.includes("/qcf.css"), p + " must not load the QCF layer");
     // Pages with Quran text (word and surah pages) also load the Quran-face guard once, synchronously in <head>
     // (KFGQPC, 2026-10-27); the legal pages show no Quran text and do not.
     const QFONT = '<script src="/qfont.js"></script>';
@@ -135,10 +134,7 @@ test("K1: every static page links the shared stylesheet and the synchronous them
     // Every public page ends with the Cloudflare Web Analytics beacon (test/cf-analytics.test.js): third-party, not app JS.
     const CF = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "e4ae8446ec884d63b0308848a90d22ea"}\'></script>';
     assert.strictEqual(full.split(CF + "</body>").length - 1, 1, p + " ends with the analytics beacon once");
-    // A word page with a challenge video (test/word-video.test.js) also defers /video.js once; no other page loads it.
-    const VIDEO = '<script src="/video.js" defer></script>', hasVideo = full.includes('class="g card vcard wv"');
-    assert.strictEqual(full.split(VIDEO).length - 1, hasVideo ? 1 : 0, p + (hasVideo ? " must load /video.js once, deferred" : " must not load /video.js"));
-    const html = (p.startsWith("word/") ? full.replace(WORD_GAP, "").replace(QCF_DOM, "").replace(VIDEO, "") : full).replace(quranPage ? QFONT : "\u0000", "").replace(quranPage ? INSTALL : "\u0000", "").replace(CF, "");
+    const html = deferred.reduce((h, s) => h.replace(s, ""), full).replace(quranPage ? QFONT : "\u0000", "").replace(quranPage ? INSTALL : "\u0000", "").replace(CF, "");
     assert.ok(html.includes('<link rel="stylesheet" href="/css/app.css">'), p + " must link the shared stylesheet");
     assert.ok(html.includes('<script src="/theme-boot.js"></script>'), p + " must include the theme bootstrap");
     assert.ok(html.indexOf('<script src="/theme-boot.js"></script>') < html.indexOf("</head>"), p + " theme bootstrap must be in <head>");
@@ -153,7 +149,7 @@ test("K1: every static page links the shared stylesheet and the synchronous them
 
 test("K1: the theme bootstrap applies the saved gq-set record before first paint", () => {
   const boot = read("theme-boot.js");
-  for (const key of ["gq-set", "--bg", "--ac", "--bl", "--sat", "set.cm", "shade", "prefers-color-scheme:dark"]) {
+  for (const key of ["gq-set", "--bg", "--ac", "--bl", "--sat", "--g1", "--g2", "--gk", "set.cm", "prefers-color-scheme:dark"]) {
     assert.ok(boot.includes(key), "theme bootstrap must handle: " + key);
   }
   assert.ok(isAscii(boot), "theme bootstrap stays ASCII-only");
@@ -198,7 +194,7 @@ test("K1: the sitemap lists the home, every word page, every surah page and the 
   const legal = require("../shared/legal.js");
   const xml = read("sitemap.xml");
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.strictEqual(locs.length, 1 + WORD_COUNT + dataSurahSlugs().length + legal.LEGAL.length);
+  assert.strictEqual(locs.length, 2 * (1 + WORD_COUNT + dataSurahSlugs().length + legal.LEGAL.length), "each page in both languages");
   assert.strictEqual(locs[0], "https://ghareebalquran.com/");
   for (const s of dataSurahSlugs()) {
     assert.ok(locs.includes("https://ghareebalquran.com/surah/" + s + ".html"), "sitemap missing surah " + s);
@@ -280,8 +276,8 @@ test("K2: every static page has one canonical and ASCII-only JSON-LD with the ri
   ];
   for (const [p, base] of pages) {
     const html = read(p);
-    // a word page with a challenge video adds a VideoObject (test/word-video.test.js)
-    const types = html.includes('class="g card vcard wv"') ? base.concat("VideoObject") : base;
+    // a word page with a YouTube link adds a VideoObject (test/word-video.test.js)
+    const types = /<a class="(vri|vb)" href="https:\/\/(www\.)?youtu/.test(html) ? base.concat("VideoObject") : base;
     assert.strictEqual((html.match(/rel="canonical"/g) || []).length, 1, p + " has exactly one canonical");
     const blocks = ldBlocks(html);
     assert.strictEqual(blocks.length, types.length, p + " JSON-LD block count");
@@ -297,23 +293,23 @@ test("K2: every static page has one canonical and ASCII-only JSON-LD with the ri
 
 test("K3: all motion is gated by exactly one .cm class block and one reduced-motion media query", () => {
   const css = read("css/app.css");
-  const mq = [...css.matchAll(/@media\(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/g)];
-  assert.strictEqual(mq.length, 1, "exactly one prefers-reduced-motion media query");
+  // the block; one-line rules for a single part stand beside that part, next to their .cm twin
+  const mq = [...css.matchAll(/@media\(prefers-reduced-motion:reduce\)\{\n([\s\S]*?)\n\}/g)];
+  assert.strictEqual(mq.length, 1, "exactly one prefers-reduced-motion block");
   const body = mq[0][1];
   for (const decl of [
     "animation:none;transition:none",
-    "#gear:hover,#gear:active,#gear:focus-visible,.dcard.open .chev,nav.g .t:active{transform:none}",
+    ".dcard.open .chev,nav.g .t:active{transform:none}",
     "transform:none!important",
     ".reelstrip{transition:opacity .3s}",
   ]) {
     assert.ok(body.includes(decl), "media query is missing: " + decl);
   }
-  // The .cm class mirrors the same gates (entrance, hover lift, gear, cards, reel).
-  assert.ok(/\.cm #gear:hover,\.cm #gear:active,\.cm #gear:focus-visible/.test(css), ".cm disables the gear rotation");
+  // The .cm class mirrors the same gates (entrance, hover lift, cards, reel).
   assert.ok(css.includes(".cm .dcard.open .chev"), ".cm stills the open chevron");
   assert.ok(css.includes(".cm .reelstrip{transition:opacity .3s}"), ".cm makes the roulette a quick fade");
   assert.ok(/\.cm [^{]*\{animation:none;transition:none\}/.test(css), "the .cm block mirrors the media query");
-  assert.ok(css.includes(".cm #bg i"), "the glow blobs are gated by .cm (and stay visible)");
+  assert.ok(!/#bg i\{[^}]*(animation|transition)/.test(css), "the glow blobs never move");
 });
 
 test("K3: first visit follows the device; a saved choice always wins (app + shared bootstrap)", () => {
@@ -383,7 +379,7 @@ async function k3env(t, opts) {
       await page.emulateMedia({ reducedMotion: opts.reducedMotion || "no-preference", colorScheme: "light" });
       await page.addInitScript({ content: init });
       await page.goto(base + "/index.html", { waitUntil: "load" });
-      await page.waitForSelector("#app .acts, #app .card, #app header", { timeout: 20000 });
+      await page.waitForSelector("#app .hm", { timeout: 20000 });
       return page;
     },
     async close() {
@@ -401,14 +397,11 @@ test("K3: the saved stop-motion choice turns every motion off in the app", { tim
   try {
     const page = await env.open();
     assert.ok(await page.evaluate(() => document.body.classList.contains("cm")), "the cm class is applied from the saved choice");
-    assert.strictEqual(await page.$eval("#gear", (e) => getComputedStyle(e).transitionDuration), "0s", "the gear rotation transition is removed");
+    assert.strictEqual(await page.$eval("#gear", (e) => getComputedStyle(e).transitionDuration), "0s", "the settings button's fade is removed");
     const entrance = await page.$eval("#app.pg>*:not(header)", (e) => getComputedStyle(e).transitionDuration);
     assert.ok(/^(0s|0\.001s)$/.test(entrance), "the page entrance transition is removed (got " + entrance + ")");
-    const btn = await page.$("#app .acts .btn");
-    if (btn) {
-      const d = await btn.evaluate((e) => getComputedStyle(e).transitionDuration);
-      assert.ok(/^(0s|0\.001s)$/.test(d), "the hover-lift transition is removed (got " + d + ")");
-    }
+    const lift = await page.$eval("#app .hmc .btn", (e) => getComputedStyle(e).transitionDuration);
+    assert.ok(/^(0s|0\.001s)$/.test(lift), "the hover-lift transition is removed (got " + lift + ")");
     await page.evaluate(() => { location.hash = "#/day/1"; });
     await page.waitForSelector("#dw .dcard", { timeout: 20000 });
     const names = await page.evaluate(() => [...document.querySelectorAll("#dw .dcard")].map((c) => getComputedStyle(c).animationName));
@@ -424,9 +417,8 @@ test("K3: a saved stop-motion choice is used as-is instead of the device default
   try {
     const page = await off.open();
     assert.ok(!(await page.evaluate(() => document.body.classList.contains("cm"))), "no cm class when motion is on");
-    // the gear's motion is a one-shot 60-degree turn (an animation on its icon, ~400ms); a press (.gp) plays it
-    const gear = await page.evaluate(() => { const g = document.getElementById("gear"); g.classList.add("gp"); const c = getComputedStyle(g.querySelector("svg")); const r = c.animationName + " " + c.animationDuration; g.classList.remove("gp"); return r; });
-    assert.ok(/^gear-turn-p 0\.4s$/.test(gear), "the gear's one-shot turn is present when motion is on (got " + gear + ")");
+    const lift = await page.$eval("#app .hmc .btn", (e) => getComputedStyle(e).transitionDuration);
+    assert.ok(lift.split(",").some((d) => parseFloat(d) >= 0.2), "the hover-lift transition is present when motion is on (got " + lift + ")");
   } finally {
     await off.close();
   }

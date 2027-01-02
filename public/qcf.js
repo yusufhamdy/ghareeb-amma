@@ -40,6 +40,19 @@
  *       has loaded every page font the ayah needs, the glyph layer holds the ayah's final space, invisible (never the
  *       Hafs rendering first); class "on" shows the glyphs, class "hafs" (a font failed or took over ~1 s) the Hafs
  *       rendering. data-qs: the surah, used to warm its other page fonts.
+ *   QCF.quote(table, text, ref, esc, QText)
+ *       A text that quotes one whole ayah (ref: "83:14") between ornate parentheses, as HTML: the ayah drawn like every
+ *       other (QCF.html), the rest as written. Without the table or the ref it is the escaped text.
+ *   QCF.headword(table, special, surah, ayah, slug, text, esc)
+ *       The headword alone, in the same page glyphs as its ayah: '<span class="qcf qh" ...>' with the same two layers and
+ *       states as QCF.html; text is the official headword (QText.displayWord), used for copy, search and screen readers.
+ *       special is public/headwords.json: for the words written with an attached waw the glyph is drawn as SVG text and
+ *       the waw is masked, and two words are composed of whole letter shapes. A long headword (q2)
+ *       has one place where it may break: the page keeps it on one line and breaks it only where it would get too small.
+ *       --n is the width of the longest line in em (--n1: all of it on one line), so a surface fits the word to its card with font-size alone.
+ *       --a and --z (special.ink) are the empty space above and below its letters in em, at a line height of 1.5: a
+ *       surface takes them off (--a1 and --z1, special.line: the same on one line), so low and tall letters keep the same distance to what is around them.
+ *       Without a match it is the escaped text (the Hafs rendering).
  *   QCF.layout(items, maxWidth, gap)  the canvas adapter: greedy right-to-left line breaking of measured items
  *       ({ w: width, ... }) -> [{ items, width }], each item given x: its distance from the line's right edge.
  *       Lines wrap to the given width (the card), not to the Mushaf's lines.
@@ -151,8 +164,8 @@
       // the ayah-end marker stays on the line of the word before it (never alone at a line start)
       if (out.length > 1 && ws[ws.length - 1].end && !ws[ws.length - 1].hl) out.splice(out.length - 2, 2, out[out.length - 2] + " " + out[out.length - 1]);
       // the parentheses stay outside the mark and on the line of the first / last item (never alone at a line end)
-      out[0] = OL + out[0];
-      out[out.length - 1] = out[out.length - 1] + OR;
+      out[0] = '<b class="br o">' + OL + "</b>" + out[0];
+      out[out.length - 1] = out[out.length - 1] + '<b class="br c">' + OR + "</b>";
       if (out.length > 1) { out[0] = nb(out[0]); out[out.length - 1] = nb(out[out.length - 1]); } else out[0] = nb(out[0]);
       return out.join(" ");
     }).join(" ");
@@ -163,6 +176,82 @@
     if (!parts.ok) return plain;
     return '<span class="qcf" data-p="' + parts.pages.join(" ") + '" data-qs="' + Number(surah) + '"><span class="qcf-t">' + plain +
       '</span><span class="qcf-g" aria-hidden="true">' + glyphHtml(parts, esc) + "</span></span>";
+  }
+
+  function quote(table, text, ref, esc, QText) {
+    var m = String(text).match(/^([^\ufd3f]*)\ufd3f[^\ufd3e]*\ufd3e([\s\S]*)$/), at = String(ref || "").split(":"), e = entries(table, at[0], at[1]);
+    if (!m || !e) return esc(text);
+    return esc(m[1]) + '<span class="q">' + html(table, at[0], { segments: [{ num: Number(at[1]), before: joined(e).s, hl: "", after: "" }] }, esc, QText) + "</span>" + esc(m[2]);
+  }
+
+  var GAP = 0.24, ONE_LINE = 4.6, maskCount = 0;
+  function chr(code) { return "&#x" + code + ";"; }
+  function num(x) { return String(+x.toFixed(4)); }
+
+  // the page glyph of a word written with an attached waw, with the waw masked out (font units, scaled to 100 per em)
+  function masked(m, slug, upem) {
+    var k = 100 / upem, x = m.ink[0] * k - 3, w = (m.ink[1] - m.ink[0]) * k + 6, id = "hm-" + slug + (typeof window !== "undefined" ? "-" + ++maskCount : ""); // the same word can be on a page twice
+    // drawn twice: the mask would cut the waw out of the selection colour too, so that shows on a copy clipped to the word (.qsel)
+    var glyph = function (fill) {
+      return '<text x="0" y="0" text-anchor="start" font-size="100" fill="' + fill + '" style="font-family:\'QCF2 ' + m.page + "\'\">" + chr(m.code) + "</text>";
+    };
+    return { w: w / 100, html: '<svg viewBox="' + num(x) + " -112 " + num(w) + ' 172" style="height:1.72em;vertical-align:-.6em"><defs><mask id="' + id +
+      '" maskUnits="userSpaceOnUse" x="-20" y="-200" width="400" height="340"><rect x="-20" y="-200" width="400" height="340" fill="#fff"/><path transform="scale(' + k +
+      ')" d="' + m.hide + '" fill="#000" stroke="#000" stroke-width="' + (m.grow || 0) + '"/></mask><clipPath id="' + id + 'c"><rect x="' + num(x) + '" y="-200" width="' + num(w) + '" height="340"/></clipPath></defs>' +
+      '<g class="qsel" clip-path="url(#' + id + 'c)">' + glyph("none") + '</g><g mask="url(#' + id + ')">' + glyph("currentColor") + "</g></svg>" };
+  }
+  // one piece of a composed word: a letter shape (bounds: left, bottom, right, top) or a glyph of a page font
+  function piece(p, upem) {
+    if (!p.d) return { w: 0, page: p.page, html: '<span style="font-family:\'QCF2 ' + p.page + "\'\">" + chr(p.code) + "</span>" };
+    var b = p.bounds, h = b[3] - b[1];
+    return { w: (b[2] - b[0]) / upem, html: '<svg viewBox="' + [b[0], -b[3], b[2] - b[0], h].join(" ") + '" style="height:' + num(h / upem) + "em;vertical-align:" + num(b[1] / upem) +
+      'em"><path fill-rule="evenodd" fill="currentColor" d="' + p.d + '"/></svg>' };
+  }
+
+  // where measured words may break: nowhere when they are short, else into the two most even lines
+  function split(ws) {
+    var width = function (l) { return l.reduce(function (a, w) { return a + w.w; }, 0) + GAP * (l.length - 1); };
+    if (width(ws) <= ONE_LINE || ws.length < 2) return [ws];
+    var best = null;
+    for (var i = 1; i < ws.length; i++) {
+      var n = Math.max(width(ws.slice(0, i)), width(ws.slice(i)));
+      if (!best || n < best.n) best = { n: n, i: i };
+    }
+    return [ws.slice(0, best.i), ws.slice(best.i)];
+  }
+
+  function headword(table, special, surah, ay, slug, text, esc) {
+    var parts = ayah(table, surah, ay), sp = special || {};
+    if (!parts.ok) return esc(text);
+    var ws = [], widths = {}, pages = [], lines;
+    parts.segments.forEach(function (p) {
+      p.words.forEach(function (w) {
+        widths[w.page + ":" + w.code] = w.width;
+        if (w.hl) ws.push({ w: w.width, page: w.page, html: '<span class="w p' + w.page + '" style="--w:' + w.width + 'em">' + esc(w.code) + "</span>" });
+      });
+    });
+    var ink = sp.ink && sp.ink[slug], line = sp.line && sp.line[slug]; // space above and below the ink: as shown, and on one line
+    var m = sp.masked && sp.masked[slug], c = sp.composed && sp.composed[slug];
+    if (m) lines = [[Object.assign(masked(m, slug, sp.upem), { page: m.page })]];
+    else if (c) {
+      lines = c.map(function (l) {
+        return l.map(function (p) {
+          var x = piece(p, sp.upem);
+          if (p.page) x.w = widths[p.page + ":" + String.fromCharCode(parseInt(p.code, 16))] || 1;
+          return x;
+        });
+      });
+    } else lines = split(ws);
+    if (!lines[0] || !lines[0].length) return esc(text);
+    var n = 0, all = -GAP, html = lines.map(function (l) {
+      var width = l.reduce(function (a, w) { return a + w.w; }, 0) + GAP * (l.length - 1);
+      n = Math.max(n, width);
+      all += width + GAP;
+      l.forEach(function (w) { if (w.page && pages.indexOf(w.page) < 0) pages.push(w.page); });
+      return '<span class="ql">' + l.map(function (w) { return w.html; }).join(" ") + "</span>";
+    }).join(" ");
+    return '<span class="qcf qh' + (lines.length > 1 ? " q2" : "") + '" style="--n:' + num(n) + (lines.length > 1 ? ";--n1:" + num(all) : "") + (ink ? ";--a:" + ink[0] + ";--z:" + ink[1] : "") + (line ? ";--a1:" + line[0] + ";--z1:" + line[1] : "") + '" data-p="' + pages.join(" ") + '" data-qs="' + Number(surah) + '"><span class="qcf-t">' + esc(text) +
+      '</span><span class="qcf-g" aria-hidden="true"><span class="w" data-t="' + esc(text) + '">' + html + "</span></span></span>";
   }
 
   function layout(items, maxWidth, gap) {
@@ -178,5 +267,5 @@
     return lines;
   }
 
-  return { FILE: FILE, family: family, segment: segment, ayah: ayah, glyphHtml: glyphHtml, html: html, layout: layout };
+  return { FILE: FILE, family: family, segment: segment, ayah: ayah, glyphHtml: glyphHtml, html: html, quote: quote, headword: headword, layout: layout };
 });

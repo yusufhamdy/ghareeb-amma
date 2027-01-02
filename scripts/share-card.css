@@ -1,0 +1,36 @@
+/* The look of the share images (scripts/gen-share-images.js), 1200x630: the site's night glass and turquoise palette. Kept
+   apart from the site's own stylesheet, so a change to the site does not change them. */
+:root{--bg:#0A0E1D;--tx:#ECEFFA;--mu:#A3ABC9;--ac:#9FB4FF;--b1:#24508A;--b2:#1B6670;--hw:color-mix(in srgb,var(--ac) 36%,#fff)}
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden}
+body{height:630px;color:var(--tx);font-family:"IBM Plex Sans Arabic",sans-serif;line-height:1.5;background:var(--bg)}
+body>:not(#share){display:none!important}
+.q{font-family:"KFGQPC Uthmanic Hafs","Amiri Quran",serif}
+#share{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center}
+.logo{display:block;height:58px;margin-top:32px}
+.domain{position:fixed;left:0;right:0;bottom:24px;text-align:center;direction:ltr;font-size:25px;font-weight:500;color:var(--mu)}
+.card{position:relative;width:1010px;height:430px;margin-top:26px;padding:26px 48px 30px;border-radius:52px;display:flex;flex-direction:column;align-items:center;
+  background:rgba(255,255,255,.07);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.15),inset 0 2px 2px rgba(255,255,255,.28),0 26px 50px -22px rgba(0,0,0,.65)}
+.label{font-size:29px;font-weight:600;color:var(--mu)}
+.body{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(44px*var(--k,1))}
+.wd{--fs:calc(148px*var(--k,1));--fw:92cqw;margin:0;width:100%;color:var(--hw);container-type:inline-size;font-size:var(--fs);font-weight:400;line-height:1.5;text-align:center}
+.wd .q2{--fs2:calc(104px*var(--k,1));--fmin:62px}
+.ay{width:100%;font-size:calc(50px*max(var(--k,1),.62));line-height:1.75;text-align:center;text-wrap:balance}
+.br{font-weight:400;font-family:"Amiri Quran",serif;color:var(--ac);opacity:.8}
+mark{display:inline-block;position:relative;isolation:isolate;padding:.08em .32em .14em;line-height:1.6;background:none;color:inherit}
+mark::before{content:"";position:absolute;z-index:-1;top:var(--hl-t,0);left:var(--hl-l,0);width:var(--hl-w,100%);height:var(--hl-h,100%);border-radius:14px;background:color-mix(in srgb,var(--ac) 24%,transparent)}
+.nb{white-space:nowrap}.nb mark{white-space:normal}
+.qcf-g{--qcf-size:1.1em}.qcf-g mark{padding-left:0;padding-right:0}.qcf-g .w{line-height:1}
+/* the headword in the Mushaf page glyphs, as in index.html */
+.qh{--qcf-size:1em;font-size:min(var(--fs,1em),calc(var(--fw,96cqw)/var(--n,1)));line-height:1.5;--sa:calc(var(--a,0)*1em);--sz:calc(var(--z,0)*1em)}
+.qh>.qcf-g{--qcf-size:1em}.qh .qcf-g .w{line-height:0;font-size:1em}.qh>.qcf-g>.w{display:block;width:auto}
+.ql{white-space:nowrap}.ql::before{content:"";display:inline-block;height:1.5em;vertical-align:-.16em}
+.ql svg{display:inline-block;overflow:visible;direction:ltr}.ql svg text{direction:ltr;unicode-bidi:bidi-override}
+.qh.q2{--f1:min(var(--fs,1em),calc(var(--fw,96cqw)/var(--n1)));--f2:min(var(--fs2,var(--fs,1em)),calc(var(--fw,96cqw)/var(--n)));--tw:clamp(0px,calc((var(--fmin,30px) - var(--f1))*9999),9999px);font-size:calc(var(--f1) + max(min(var(--f2) - var(--f1),var(--tw)),-1*var(--tw)));--sa:calc(var(--a1)*1em + max(min((var(--a) - var(--a1))*1em,var(--tw)),-1*var(--tw)));--sz:calc(var(--z1)*1em + max(min((var(--z) - var(--z1))*1em,var(--tw)),-1*var(--tw)))}
+.qh.q2>.qcf-g>.w{white-space:normal}
+.wd .qcf.qh,.wd .qh:not(.hafs){display:block;margin:calc(-1*var(--sa)) 0 calc(-1*var(--sz))}
+/* the general image */
+.general{justify-content:center}
+.general .logo{height:132px;margin:0 0 30px}
+.general .sub{white-space:nowrap;text-align:center;font-size:39px;font-weight:500;color:var(--tx)}

@@ -90,20 +90,18 @@ function checkRedirects() {
 }
 
 // -------------------------------------------------------------- 3) sitemap
-function checkSitemap() {
+function checkSitemap(dir) {
   const smPath = path.join(ROOT, 'public', 'sitemap.xml');
-  const wordDir = path.join(ROOT, 'public', 'word');
+  const wordDir = path.join(ROOT, 'public', dir);
   if (!fs.existsSync(smPath) || !fs.existsSync(wordDir)) {
-    failures.push('sitemap: public/sitemap.xml or public/word/ missing');
+    failures.push('sitemap: public/sitemap.xml or public/' + dir + '/ missing');
     return;
   }
+  const base = 'https://ghareebalquran.com/' + dir + '/';
   const sm = readText(smPath);
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const wordLocs = locs.filter((u) => u.includes('/word/'));
-  const locFiles = new Set(wordLocs.map((u) => {
-    const i = u.indexOf('/word/');
-    return u.slice(i + '/word/'.length);
-  }));
+  const wordLocs = locs.filter((u) => u.startsWith(base));
+  const locFiles = new Set(wordLocs.map((u) => u.slice(base.length)));
   const files = fs.readdirSync(wordDir).filter((f) => f.toLowerCase().endsWith('.html'));
   const missingInSitemap = files.filter((f) => !locFiles.has(f));
   const missingOnDisk = [...locFiles].filter((f) => !files.includes(f));
@@ -111,7 +109,7 @@ function checkSitemap() {
   if (missingInSitemap.length) problems.push('word files not in sitemap: ' + missingInSitemap.slice(0, 5).join(', '));
   if (missingOnDisk.length) problems.push('sitemap word URLs without a file: ' + missingOnDisk.slice(0, 5).join(', '));
   if (problems.length) failures.push('sitemap: ' + problems.join('; '));
-  else ok.push('sitemap: ' + files.length + ' word pages match sitemap exactly');
+  else ok.push('sitemap: ' + files.length + ' ' + dir + ' pages match sitemap exactly');
 }
 
 // -------------------------------------------------------------- 4) secrets
@@ -209,19 +207,19 @@ function checkPwa() {
 }
 
 // ------------------------------------------------- 6) canonical word pages
-function checkCanonical() {
-  const wordDir = path.join(ROOT, 'public', 'word');
-  if (!fs.existsSync(wordDir)) { failures.push('canonical: public/word/ missing'); return; }
+function checkCanonical(dir) {
+  const wordDir = path.join(ROOT, 'public', dir);
+  if (!fs.existsSync(wordDir)) { failures.push('canonical: public/' + dir + '/ missing'); return; }
   const files = fs.readdirSync(wordDir).filter((f) => f.toLowerCase().endsWith('.html'));
   const problems = [];
   for (const f of files) {
     const m = readText(path.join(wordDir, f)).match(/<link\s+rel="canonical"\s+href="([^"]+)"/);
-    const expected = 'https://ghareebalquran.com/word/' + f;
+    const expected = 'https://ghareebalquran.com/' + dir + '/' + f;
     if (!m) problems.push('missing canonical tag: ' + f);
     else if (m[1] !== expected) problems.push('canonical mismatch: ' + f + ' -> ' + m[1]);
   }
   if (problems.length) failures.push('canonical: ' + problems.slice(0, 10).join('; '));
-  else ok.push('canonical: ' + files.length + ' word pages declare a matching canonical URL');
+  else ok.push('canonical: ' + files.length + ' ' + dir + ' pages declare a matching canonical URL');
 }
 
 // ------------------------------------------------- 7) non-failing SEO notes
@@ -230,15 +228,15 @@ function seoNotes() {
     (p) => !fs.existsSync(path.join(ROOT, 'public', p, 'index.html')) && !fs.existsSync(path.join(ROOT, 'public', p + '.html'))
   );
   if (missing.length) notes.push('seo: legal pages not yet real static URLs (implementation deferred): ' + missing.join(', '));
-  notes.push('seo: canonical slug scheme is verified by test/seo.test.js against the 73 static words + redirects');
+  notes.push('seo: canonical slug scheme is verified by test/seo.test.js against the static words + redirects');
 }
 
 checkNoGoogleFonts();
 checkRedirects();
-checkSitemap();
+['word', 'en/word'].forEach(checkSitemap);
 checkSecrets();
 checkPwa();
-checkCanonical();
+['word', 'en/word'].forEach(checkCanonical);
 seoNotes();
 
 for (const n of notes) console.log('NOTE ' + n);

@@ -59,7 +59,7 @@ test("every sitemap URL has a valid <lastmod>, the dates file covers exactly the
   const mod = await loadPublish();
   const xml = read("sitemap.xml"), dates = JSON.parse(read(mod.DATES_FILE));
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
-  assert.strictEqual(urls.length, 106, "106 URLs");
+  assert.strictEqual(urls.length, 2 * 320, "320 URLs in each language: home, 279 words, 36 surahs, 4 legal pages");
   const today = new Date().toISOString().slice(0, 10);
   for (const u of urls) {
     const loc = (u.match(/<loc>https:\/\/ghareebalquran\.com([^<]*)<\/loc>/) || [])[1];
@@ -78,17 +78,17 @@ test("a meaning edit on one word moves only that word's date and the home's (wor
   const { files } = mod.buildSite(words, CHALLENGE, { today: "2099-01-01" });
   const before = JSON.parse(read(mod.DATES_FILE)), after = JSON.parse(files[mod.DATES_FILE]);
   const moved = Object.keys(after).filter((u) => after[u].lastmod !== before[u].lastmod).sort();
-  const changedWordPages = Object.keys(files).filter((f) => f.startsWith("word/") && files[f] !== read(f)).map((f) => "/" + f);
-  assert.strictEqual(changedWordPages.length, 1, "the edit changes one word page");
-  assert.deepStrictEqual(moved, ["/"].concat(changedWordPages).sort(), "that word page and the home page only");
+  const changedWordPages = Object.keys(files).filter((f) => /^(en\/)?word\//.test(f) && files[f] !== read(f)).map((f) => "/" + f);
+  assert.strictEqual(changedWordPages.length, 2, "the edit changes one word page and its English counterpart");
+  assert.deepStrictEqual(moved, ["/", "/en/"].concat(changedWordPages).sort(), "that word page and the home page only, in both languages");
   assert.ok(moved.every((u) => after[u].lastmod === "2099-01-01"));
 });
 
 test("a template-only change (a script tag, CSS, a ?v= string) moves no date", async () => {
   const mod = await loadPublish();
   const tpl = read("index.html");
-  assert.ok(tpl.includes("?v=2") && tpl.includes("</style>") && tpl.includes("</body>"));
-  const changed = tpl.split("?v=2").join("?v=3").replace("</style>", "#zz-test{color:red}</style>").replace("</body>", '<script src="/zz-test.js" defer></script></body>');
+  assert.ok(tpl.includes("?v=3") && tpl.includes("</style>") && tpl.includes("</body>"));
+  const changed = tpl.split("?v=3").join("?v=4").replace("</style>", "#zz-test{color:red}</style>").replace("</body>", '<script src="/zz-test.js" defer></script></body>');
   const { files } = mod.buildSite(WORDS, CHALLENGE, { today: "2099-01-01", template: changed });
   assert.notStrictEqual(files["index.html"], read("index.html"), "the home HTML did change");
   assert.strictEqual(files[mod.DATES_FILE], read(mod.DATES_FILE), "every date and hash is kept");
@@ -124,8 +124,8 @@ test("app links: static hrefs that exist, in-app routing on a plain click, the s
     const hrefs = [...seen.keys()];
     assert.ok(hrefs.length > 100, "links collected: " + hrefs.length);
     assert.deepStrictEqual(hrefs.filter((h) => h.startsWith("#")), [], "no hash-only surah or word links");
-    assert.deepStrictEqual(hrefs.filter((h) => !exists(h)), [], "every href is an existing static page");
-    assert.deepStrictEqual(hrefs.filter((h) => !/^#\/(surah|word)\/[0-9-]+$/.test(seen.get(h) || "")), [], "every link has its app route");
+    assert.deepStrictEqual(hrefs.filter((h) => !exists(h.replace(/#\d+-\d+$/, ""))), [], "every href is an existing static page");
+    assert.deepStrictEqual(hrefs.filter((h) => !/^#\/(surah\/[0-9]+|word\/[0-9-]+(\/[0-9]+-[0-9]+)?)$/.test(seen.get(h) || "")), [], "every link has its app route");
     assert.deepStrictEqual(SURAH_FILES.filter((f) => !seen.has(f)), [], "every surah page is linked from the app");
 
     // a plain left click routes in the app: same document, hash route
@@ -142,14 +142,14 @@ test("app links: static hrefs that exist, in-app routing on a plain click, the s
     assert.strictEqual(await p.evaluate(() => window.__doc), 1, "still no page load");
 
     // Ctrl+click: the browser opens the static page; the app doesn't route
-    await p.waitForSelector("#app a.pill");
+    await p.waitForSelector("#app .wp a.bk");
     const before = await p.evaluate(() => location.hash);
-    const pill = await p.$eval("#app a.pill", (a) => a.getAttribute("href"));
-    const [tab] = await Promise.all([ctx.waitForEvent("page"), p.click("#app a.pill", { modifiers: ["Control"] })]);
+    const back = await p.$eval("#app .wp a.bk", (a) => a.getAttribute("href"));
+    const [tab] = await Promise.all([ctx.waitForEvent("page"), p.click("#app .wp a.bk", { modifiers: ["Control"] })]);
     // the new tab starts as about:blank: wait for its own navigation before reading its URL
     await tab.waitForURL((u) => u.protocol !== "about:", { timeout: 20000 });
     await tab.waitForLoadState("domcontentloaded");
-    assert.strictEqual(new URL(tab.url()).pathname, pill, "the new tab is the static surah page");
+    assert.strictEqual(new URL(tab.url()).pathname, back, "the new tab is the static surah page");
     await tab.close();
     assert.strictEqual(await p.evaluate(() => location.hash), before, "the app stayed on its page");
 

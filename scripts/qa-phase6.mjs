@@ -283,7 +283,7 @@ async function main() {
     await page.goto(BASE + '/#/surahs', { waitUntil: 'domcontentloaded' });
     await waitFor(page, '#app .list.sl .row', 8000);
     const rows = await page.$$eval('#app .list.sl .row', (a) => a.map((r) => r.textContent || '')).catch(() => []);
-    check('surahs: lists all 28 data surahs', rows.length === model.S.length, rows.length + ' vs ' + model.S.length);
+    check('surahs: lists all data surahs', rows.length === model.S.length, rows.length + ' vs ' + model.S.length);
     const numbers = await page.$$eval('#app .list.sl .row .bd', (a) => a.map((x) => +x.textContent.trim())).catch(() => []);
     const ascending = numbers.length > 0 && numbers.every((n, i) => i === 0 || n > numbers[i - 1]);
     check('surahs: mushaf order ascending', ascending, numbers.join(','));
@@ -293,7 +293,10 @@ async function main() {
       const m = t.match(/(\d+)\s*\u0643\u0644\u0645/); return m ? +m[1] : -1;
     });
     const total = counts.reduce((a, b) => a + (b > 0 ? b : 0), 0);
-    check('surahs: word counts sum to 73', total === 73, 'sum=' + total);
+    // a repeated word counts in each of its surahs
+    const own = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8')).flatMap((s) => s.ayahs.map((a) => ({ no: model.S.find((x) => x.name === s.surah.replace(/^\S+\s*/, '')).num, also: a.also || [] })));
+    const listed = own.reduce((n, w) => n + new Set([w.no].concat(w.also.map((p) => p.no))).size, 0);
+    check('surahs: word counts sum to every listed word', total === listed, 'sum=' + total + ' of ' + listed);
     await go(page, '#/surah/114');
     await waitFor(page, '#app .list.g .row', 8000);
     const s114 = model.S.find((s) => s.num === 114);

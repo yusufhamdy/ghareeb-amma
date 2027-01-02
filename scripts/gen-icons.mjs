@@ -2,15 +2,15 @@
 /*
  * gen-icons.mjs - every icon PNG (and favicon.ico) from one SVG source: public/favicon.svg (scripts/gen-favicon.py).
  *
- * The design is the day ("glass, emerald, day") tile: cream background, green and gold glows, the eight-pointed
- * star, the circle and the letter ghain in emerald #1E6B50. One identity everywhere: no dark variant.
+ * The design is the tile of the site's logo: the letter ghain with a gold star for its dot, on navy with two soft glows.
+ * One identity everywhere: no dark variant.
  *
  * Three layouts, all made from the same SVG text (only the background corners and the content scale change):
  *   any       the favicon as it is: a rounded tile with transparent corners.
  *             favicon-32.png, favicon.ico (16, 32, 48), icon-192.png, icon-512.png (manifest "any"),
  *             icon_ultra_clean_transparent_1254px.png (an old URL, kept so it shows the current identity)
  *   full      full-bleed, opaque square, same scale: apple-touch-icon.png (180; iOS applies its own mask)
- *   maskable  full-bleed, opaque square, the star, circle and letter scaled to MASK_SCALE around the centre, so the
+ *   maskable  full-bleed, opaque square, the letter and its star scaled to MASK_SCALE around the centre, so the
  *             whole drawing stays inside the central 80% safe zone (a circle of radius 40% of the side):
  *             icon-maskable-192.png, icon-maskable-512.png (manifest "maskable")
  *
@@ -26,9 +26,9 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = path.join(ROOT, "public");
-// The star's outer points sit 30*sqrt(2) = 42.43 from the centre, plus half the 4.2 stroke = 44.5 (of 100). The safe
-// zone's radius is 40: 0.8 keeps every point at 35.6, with room to spare for masks that cut a little deeper.
-export const MASK_SCALE = 0.8;
+// The star's top and the letter's foot sit about 39 from the centre (of 100). The safe zone's radius is 40: 0.88 keeps
+// every point at 34, with room to spare for masks that cut a little deeper.
+export const MASK_SCALE = 0.88;
 
 export function source() {
   return fs.readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8");

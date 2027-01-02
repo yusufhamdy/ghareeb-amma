@@ -4,7 +4,7 @@
  *
  * These are the old site's five levels (main d4405a7, GLLV). The app's continuous
  * 0..100 slider goes piecewise-linear through them (the GQ_THEME block, table GL,
- * in public/index.html, theme-boot.js and theme.js): 0, 25, 50, 75 and 100 are
+ * in public/index.html and theme-boot.js): 0, 25, 50, 75 and 100 are
  * levels 1..5 exactly. test/glass-slider.test.js checks the table and the CSS
  * variables the real page writes, so the copies cannot silently drift.
  *

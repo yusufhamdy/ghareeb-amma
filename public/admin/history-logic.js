@@ -20,9 +20,12 @@
   var nameOfDefault = function (e) { return String(e && e.surah || "").replace(/^\u0633\u0648\u0631\u0629\s*/, ""); };
   var list = function (x) { return Array.isArray(x) ? x : []; };
 
+  // what an added or a deleted word shows: its meaning, its ayah and the optional fields it has
+  function shown(w) { return ["meaning", "segments"].concat(WM.EXTRA.filter(function (f) { return w[f] != null; })); }
+
   function entry(e, wi, name) {
     var a = list(e.ayahs)[wi] || {};
-    return { surah: name, word: list(e.words)[wi], meaning: list(e.meanings)[wi], label: a.label, segments: a.segments };
+    return Object.assign({ surah: name, word: list(e.words)[wi], meaning: list(e.meanings)[wi], label: a.label, segments: a.segments }, WM.extra(a));
   }
 
   /*
@@ -66,7 +69,7 @@
     news.forEach(function (t, ti) {
       list(t.words).forEach(function (w, tj) {
         var after = entry(t, tj, newNames[ti]), p = paired[ti + "." + tj];
-        if (!p) { words.push({ type: "add", surah: newNames[ti], word: w, label: after.label, fields: ["meaning", "segments"].map(function (f) { return { field: f, after: after[f] }; }) }); return; }
+        if (!p) { words.push({ type: "add", surah: newNames[ti], word: w, label: after.label, fields: shown(after).map(function (f) { return { field: f, after: after[f] }; }) }); return; }
         var before = entry(olds[p.si], p.wi, oldNames[p.si]), fields = [];
         FIELDS.forEach(function (f) {
           if (f === "surah" && asOld(t) === oldNames[p.si]) return; // the surah was renamed: reported once, on the surah
@@ -77,7 +80,7 @@
     });
     dels.forEach(function (o) {
       var before = entry(olds[o.si], o.wi, oldNames[o.si]);
-      words.push({ type: "del", surah: oldNames[o.si], word: before.word, label: before.label, fields: ["meaning", "segments"].map(function (f) { return { field: f, before: before[f] }; }) });
+      words.push({ type: "del", surah: oldNames[o.si], word: before.word, label: before.label, fields: shown(before).map(function (f) { return { field: f, before: before[f] }; }) });
     });
 
     news.forEach(function (t, ti) {
@@ -96,7 +99,7 @@
     return { surahs: surahs, words: words };
   }
 
-  var ONE_FIELD = { meaning: "\u062a\u0639\u062f\u064a\u0644 \u0645\u0639\u0646\u0649", label: "\u062a\u0639\u062f\u064a\u0644 \u0631\u0642\u0645 \u0622\u064a\u0629", segments: "\u062a\u0639\u062f\u064a\u0644 \u0646\u0635 \u0622\u064a\u0629", word: "\u062a\u0639\u062f\u064a\u0644 \u0646\u0635", surah: "\u0646\u0642\u0644" };
+  var ONE_FIELD = { source: "\u062a\u0639\u062f\u064a\u0644 \u0645\u0635\u062f\u0631", also: "\u062a\u0639\u062f\u064a\u0644 \u0623\u0645\u0627\u0643\u0646 \u0648\u0631\u0648\u062f", supplement: "\u062a\u0639\u062f\u064a\u0644 \u0645\u0644\u062d\u0642", reelIg: "\u062a\u0639\u062f\u064a\u0644 \u0631\u0627\u0628\u0637 \u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645", reelTt: "\u062a\u0639\u062f\u064a\u0644 \u0631\u0627\u0628\u0637 \u062a\u064a\u0643 \u062a\u0648\u0643", reelYt: "\u062a\u0639\u062f\u064a\u0644 \u0631\u0627\u0628\u0637 \u064a\u0648\u062a\u064a\u0648\u0628", meaning: "\u062a\u0639\u062f\u064a\u0644 \u0645\u0639\u0646\u0649", label: "\u062a\u0639\u062f\u064a\u0644 \u0631\u0642\u0645 \u0622\u064a\u0629", segments: "\u062a\u0639\u062f\u064a\u0644 \u0646\u0635 \u0622\u064a\u0629", word: "\u062a\u0639\u062f\u064a\u0644 \u0646\u0635", surah: "\u0646\u0642\u0644" };
   function wordItem(w) {
     var q = "\u00ab" + w.word + "\u00bb";
     if (w.type === "add") return "\u0625\u0636\u0627\u0641\u0629 " + q;

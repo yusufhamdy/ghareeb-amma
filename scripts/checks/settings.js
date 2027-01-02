@@ -1,5 +1,5 @@
 // Settings sheet and gear (read-only). Checks: order and grouping (المظهر with the note "يتبع إعداد جهازك", النمط with
-// شدة الزجاج inside it (shown only for glass: it collapses to hidden and inert in shade and expands again, ~200ms height
+// شفافية الزجاج inside it (shown only for glass: it collapses to hidden and inert in shade and expands again, ~200ms height
 // and opacity), اللون, a divider, the motion and sound switches, the reset link), no overlay and an outside tap still
 // closes, how much of the page stays visible, five swatches in one row (320/390/1440), every control >= 44px tall, each
 // switch row toggles from anywhere on the row, radio groups (one Tab stop each, arrow keys move the selection,
@@ -67,7 +67,7 @@ const turn = (s) => { const v = s.map((x) => x[1]), pk = Math.max(...v), at = v.
       ok(x.on ? +x.weight === 600 && x.ring === `${L.sheetBg} 0px 0px 0px 3px, ${hexToRgb(L.accent)} 0px 0px 0px 5px` : x.ring === "none" && +x.weight < 600, `${w}/${mode}: ${x.k} selected=${x.on} ring "${x.ring}" weight ${x.weight}`);
     }
     ok(L.swatches.filter((x) => x.on).length === 1, `${w}/${mode}: selected swatches ${L.swatches.filter((x) => x.on).length}`);
-    ok(JSON.stringify(L.heads) === JSON.stringify(["المظهر", "النمط", "شدة الزجاج", "اللون"]), `${w}/${mode}: order ${L.heads}`);
+    ok(JSON.stringify(L.heads) === JSON.stringify(["المظهر", "النمط", "شفافية الزجاج", "اللون"]), `${w}/${mode}: order ${L.heads}`);
     ok(L.note === "يتبع إعداد جهازك", `${w}/${mode}: the note under المظهر is "${L.note}"`);
     ok(L.colourBeforeDivider && L.tail === "hr.shd div.tgs button.rst", `${w}/${mode}: after the colours: ${L.tail}`);
     ok(L.glassUnderStyle, `${w}/${mode}: glass strength not under النمط`);

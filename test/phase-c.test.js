@@ -13,6 +13,7 @@ const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
+const { transitionsDone } = require("../scripts/ci/settle.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
@@ -73,39 +74,40 @@ async function setup(t, opts = {}) {
 function nav(page, hash) { return page.evaluate((h) => { location.hash = h; }, hash); }
 
 // ---------------------------------------------------------------------------
-// F1: settings gear sits just outside the content column on desktop only
+// F1: the settings gear sits in the top bar on desktop, at the content edge on a phone
 // ---------------------------------------------------------------------------
-test("F1: desktop gear is inset outside the content column and unchanged on mobile", { timeout: 120000 }, async (t) => {
+test("F1: desktop gear sits inside the top bar, clear of its tabs; on mobile it lines up with the content edge", { timeout: 120000 }, async (t) => {
   const env = await setup(t);
   if (!env) return;
   try {
-    const page = await env.page(1440, 900);
-    await page.waitForSelector('#gear', { timeout: 20000 });
-    const desk = await page.evaluate(() => {
-      const g = document.querySelector('#gear');
-      const wrap = document.querySelector('#app');
-      const gb = g.getBoundingClientRect(), wb = wrap.getBoundingClientRect();
-      const overlap = !(gb.right <= wb.left || gb.left >= wb.right || gb.bottom <= wb.top || gb.top >= wb.bottom);
-      return {
-        pos: getComputedStyle(g).position,
-        gapEnd: wb.left - gb.left,           // RTL: inline-end side is the left
-        overlap,
-        visTop: gb.top, visBottom: gb.bottom,
-      };
-    });
-    assert.equal(desk.pos, "fixed", "gear stays position:fixed");
-    assert.ok(!desk.overlap, "gear does not intersect the content column");
-    assert.ok(desk.gapEnd >= 0 && desk.gapEnd <= 72, "inline-end gap to the column is 0..72px (got " + desk.gapEnd.toFixed(1) + ")");
+    for (const w of [1024, 1440]) {
+      const page = await env.page(w, 900);
+      await page.waitForSelector("#gear", { timeout: 20000 });
+      const desk = await page.evaluate(() => {
+        const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+        const hit = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+        const g = box("#gear");
+        return {
+          pos: getComputedStyle(document.querySelector("#gear")).position, gear: g, bar: box("#nv"),
+          covers: [...document.querySelectorAll("#nv .t, #app .lgx")].filter((e) => hit(g, e.getBoundingClientRect())).length,
+        };
+      });
+      assert.equal(desk.pos, "fixed", w + ": gear stays position:fixed");
+      assert.ok(desk.gear.left >= desk.bar.left && desk.gear.right <= desk.bar.right && desk.gear.top >= desk.bar.top && desk.gear.bottom <= desk.bar.bottom, w + ": the gear is inside the bar");
+      assert.ok(Math.abs((desk.gear.top + desk.gear.bottom) - (desk.bar.top + desk.bar.bottom)) <= 2, w + ": and centred in its height");
+      assert.ok(desk.gear.left - desk.bar.left <= 24, w + ": at the bar's end (got " + (desk.gear.left - desk.bar.left).toFixed(1) + ")");
+      assert.equal(desk.covers, 0, w + ": it covers neither a tab nor the logo");
+      await page.close();
+    }
 
     const mob = await env.page(400, 800);
-    await mob.waitForSelector('#gear', { timeout: 20000 });
+    await mob.waitForSelector("#app .hmt", { timeout: 20000 });
     const m = await mob.evaluate(() => {
-      const g = document.querySelector('#gear');
-      const r = g.getBoundingClientRect();
-      return { left: r.left, pos: getComputedStyle(g).position };
+      const g = document.querySelector("#gear");
+      return { left: g.getBoundingClientRect().left, content: document.querySelector("#app .hmt").getBoundingClientRect().left, pos: getComputedStyle(g).position };
     });
     assert.equal(m.pos, "fixed", "mobile gear stays fixed");
-    assert.ok(Math.abs(m.left - 16) < 1.5, "mobile gear keeps its 16px edge offset (got " + m.left.toFixed(1) + ")");
+    assert.ok(Math.abs(m.left - m.content) < 1.5, "mobile gear lines up with the content's edge (got " + m.left.toFixed(1) + " vs " + m.content.toFixed(1) + ")");
   } finally { await env.close(); }
 });
 
@@ -123,13 +125,7 @@ test("F2: prev/next are pills with the icon beside the text on desktop and share
       const rect = (b) => ({ top: b.top, bottom: b.bottom, left: b.left, right: b.right, h: b.height });
       const el = (s) => document.querySelector(s);
       const svgR = (e) => { const s = e.querySelector("svg"); return s ? rect(s.getBoundingClientRect()) : null; };
-      const textR = (e) => {
-        const tn = [...e.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
-        if (!tn) return null;
-        const s = tn.textContent, a = s.search(/\S/), b = s.replace(/\s+$/, "").length;
-        const rng = document.createRange(); rng.setStart(tn, a); rng.setEnd(tn, b);
-        return rect(rng.getBoundingClientRect());
-      };
+      const textR = (e) => rect(e.querySelector(".pt").getBoundingClientRect());
       const d = (e) => { const p = e.querySelector("path"); return p ? (p.getAttribute("d") || "") : ""; };
       const out = {};
       for (const k of ["pv", "nx"]) {
@@ -138,7 +134,7 @@ test("F2: prev/next are pills with the icon beside the text on desktop and share
         const er = e.getBoundingClientRect();
         out[k] = {
           h: er.height,
-          pill: parseFloat(getComputedStyle(e).borderTopLeftRadius) >= er.height / 2 - 0.5,
+          radius: getComputedStyle(e).borderTopLeftRadius,
           flex: getComputedStyle(e).flexDirection,
           svg: s, text: tx,
           // beside: the chevron overlaps the text vertically and sits on its own side of it
@@ -151,7 +147,7 @@ test("F2: prev/next are pills with the icon beside the text on desktop and share
     });
     assert.ok(r.pv.iconBeside, "previous icon sits beside its text, on the right");
     assert.ok(r.nx.iconBeside, "next icon sits beside its text, on the left");
-    assert.ok(r.pv.pill && r.nx.pill, "both controls are fully rounded pills");
+    assert.equal(r.pv.radius, r.nx.radius, "both controls have the same corners");
     assert.ok(Math.abs(r.pv.h - r.nx.h) < 0.5, "both controls share a height (" + r.pv.h + " vs " + r.nx.h + ")");
     assert.ok(r.pv.h >= 44 && r.nx.h >= 44, "controls keep a >=44px touch target");
     assert.ok(r.pv.d.indexOf("M9 5l7 7") >= 0, "previous chevron points right");
@@ -170,75 +166,40 @@ test("F2: prev/next are pills with the icon beside the text on desktop and share
 });
 
 // ---------------------------------------------------------------------------
-// F3: filled draw button inverts with its outlined siblings on hover
+// F3: buttons keep their colour on hover, only the shadow changes
 // ---------------------------------------------------------------------------
-const probeBg = (page, name) => page.evaluate((v) => {
-  const d = document.createElement("div");
-  d.style.position = "absolute"; d.style.left = "-9999px"; d.style.background = "var(" + v + ")";
-  document.body.appendChild(d);
-  const c = getComputedStyle(d).backgroundColor; d.remove(); return c;
-}, name);
+const FILLED = "#app .hmc a.btn", OUTLINED = "#app .acts .btn.o";
+const look = (page, sel) => page.$eval(sel, (e) => { const c = getComputedStyle(e); return { bg: c.backgroundColor, img: c.backgroundImage, tr: c.transform, sh: c.boxShadow }; });
+// The hover shadow has started to change; if it never does, the checks after this say so.
+const shadowLeaves = (page, sel, sh) => page.waitForFunction(([s, was]) => getComputedStyle(document.querySelector(s)).boxShadow !== was, [sel, sh], { timeout: 3000 }).catch(() => {});
+async function hoverLook(page, sel) {
+  await page.waitForSelector(sel, { timeout: 20000 });
+  await page.$eval(sel, (e) => e.scrollIntoView({ block: "center" }));
+  const before = await look(page, sel);
+  await page.hover(sel);
+  await shadowLeaves(page, sel, before.sh);
+  await transitionsDone(page, sel);
+  return [before, await look(page, sel)];
+}
 
-test("F3: glass buttons never change colour on hover (filled swaps its shadow, outlined gets the generic shadow); every shade button inverts", { timeout: 120000 }, async (t) => {
-  const env = await setup(t);
-  if (!env) return;
-  try {
-    const page = await env.page(1440, 900);
-    await page.waitForSelector('#app [data-a="rnd"]', { timeout: 20000 });
-    const accent = await probeBg(page, "--ac");
-    const filled0 = await page.$eval('#app [data-a="rnd"]', (e) => ({ bg: getComputedStyle(e).backgroundColor, tr: getComputedStyle(e).transform, sh: getComputedStyle(e).boxShadow }));
-    await page.hover('#app [data-a="rnd"]');
-    await page.waitForTimeout(340);
-    const filled1 = await page.$eval('#app [data-a="rnd"]', (e) => ({ bg: getComputedStyle(e).backgroundColor, tr: getComputedStyle(e).transform, sh: getComputedStyle(e).boxShadow }));
-    assert.equal(filled1.bg, filled0.bg, "the glass filled draw button keeps its background");
-    assert.equal(filled1.tr, filled0.tr, "the glass filled draw button does not move");
-    assert.notEqual(filled1.sh, filled0.sh, "the glass filled draw button swaps only its shadow");
-
-    const olSel = '#app .acts .btn.o';
-    const ol0 = await page.$eval(olSel, (e) => ({ bg: getComputedStyle(e).backgroundColor, sh: getComputedStyle(e).boxShadow }));
-    await page.hover(olSel);
-    await page.waitForTimeout(340);
-    const ol1 = await page.$eval(olSel, (e) => ({ bg: getComputedStyle(e).backgroundColor, sh: getComputedStyle(e).boxShadow }));
-    assert.equal(ol1.bg, ol0.bg, "hovering the outlined sibling keeps its background (no inversion)");
-    assert.notEqual(ol1.bg, accent, "the outlined button does not invert to the accent fill");
-    assert.notEqual(ol1.sh, ol0.sh, "hovering the outlined sibling adds the generic hover shadow");
-    assert.ok(/inset/.test(ol1.sh), "the outlined hover shadow is the generic rim + glow");
-  } finally { await env.close(); }
-
-  const shade = await setup(t, { set: { style: "shade" } });
-  if (!shade) return;
-  try {
-    const page = await shade.page(1440, 900);
-    await page.waitForSelector('#app [data-a="rnd"]', { timeout: 20000 });
-    const tx = await probeBg(page, "--tx");
-    const bg = await probeBg(page, "--bg");
-    const f0 = await page.$eval('#app [data-a="rnd"]', (e) => getComputedStyle(e).backgroundColor);
-    await page.hover('#app [data-a="rnd"]');
-    await page.waitForTimeout(340);
-    const f1 = await page.$eval('#app [data-a="rnd"]', (e) => getComputedStyle(e).backgroundColor);
-    assert.notEqual(f1, f0, "shade: filled button inverts on hover");
-    const oSel = '#app .acts .btn.o';
-    const o0 = await page.$eval(oSel, (e) => ({ bg: getComputedStyle(e).backgroundColor, c: getComputedStyle(e).color, sh: getComputedStyle(e).boxShadow }));
-    await page.hover(oSel);
-    await page.waitForTimeout(340);
-    const o1 = await page.$eval(oSel, (e) => ({ bg: getComputedStyle(e).backgroundColor, c: getComputedStyle(e).color, sh: getComputedStyle(e).boxShadow }));
-    assert.notEqual(o1.sh, o0.sh, "shade: outlined button gets the generic hover shadow");
-    assert.equal(o1.bg, tx, "shade: outlined sibling inverts to the filled surface");
-    assert.equal(o1.c, bg, "shade: outlined sibling's text inverts to the page background colour");
-  } finally { await shade.close(); }
-
-  const rmv = await setup(t, { reducedMotion: "reduce" });
-  if (!rmv) return;
-  try {
-    const page = await rmv.page(1440, 900);
-    await page.waitForSelector('#app [data-a="rnd"]', { timeout: 20000 });
-    const b0 = await page.$eval('#app [data-a="rnd"]', (e) => getComputedStyle(e).backgroundColor);
-    await page.hover('#app [data-a="rnd"]');
-    await page.waitForTimeout(340);
-    const r = await page.$eval('#app [data-a="rnd"]', (e) => ({ bg: getComputedStyle(e).backgroundColor, tr: getComputedStyle(e).transform }));
-    assert.equal(r.tr, "none", "reduced motion keeps colour, drops the transform");
-    assert.equal(r.bg, b0, "the glass filled draw button keeps its colour under reduced motion");
-  } finally { await rmv.close(); }
+test("F3: buttons never change colour or move on hover: only the shadow changes", { timeout: 120000 }, async (t) => {
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    const env = await setup(t, { reducedMotion });
+    if (!env) return;
+    try {
+      const page = await env.page(1440, 900);
+      const check = async (sel, name) => {
+        const [a, b] = await hoverLook(page, sel);
+        assert.deepEqual([b.bg, b.img], [a.bg, a.img], name + " keeps its background (" + reducedMotion + ")");
+        assert.equal(b.tr, "none", name + " does not move (" + reducedMotion + ")");
+        assert.notEqual(b.sh, a.sh, name + " changes its shadow (" + reducedMotion + ")");
+        assert.ok(/inset/.test(b.sh), name + ": the hover shadow keeps the rim (" + reducedMotion + ")");
+      };
+      await check(FILLED, "the filled button");
+      await nav(page, "#/word/78-0");
+      await check(OUTLINED, "the outlined button");
+    } finally { await env.close(); }
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -268,50 +229,23 @@ test("F4: the social strip container has no hover effect and never moves; the ic
     const op = await page.$eval("#app .so", (e) => getComputedStyle(e, "::before").opacity);
     assert.ok(parseFloat(op) > 0.9, "social icon hover disc is still intact");
   } finally { await env.close(); }
-
-  const shade = await setup(t, { set: { style: "shade" } });
-  if (!shade) return;
-  try {
-    const page = await shade.page(1440, 900);
-    await page.waitForSelector("#app .strip", { timeout: 20000 });
-    const b0 = await page.$eval("#app .strip", (e) => getComputedStyle(e).boxShadow);
-    await page.hover("#app .strip");
-    await page.waitForTimeout(420);
-    const s = await page.$eval("#app .strip", (e) => ({ sh: getComputedStyle(e).boxShadow, tr: getComputedStyle(e).transform }));
-    assert.equal(s.sh, b0, "shade: the non-clickable social card has no hover shadow");
-    assert.equal(s.tr, "none", "shade: the card never moves");
-  } finally { await shade.close(); }
 });
 
 // ---------------------------------------------------------------------------
-// F5: shade header tagline and counts line do not overlap
+// F5: the home title, its counts line and the search box do not overlap
 // ---------------------------------------------------------------------------
-test("F5: shade header lines get line-height >=1.5 and an 8px gap at 3 widths", { timeout: 120000 }, async (t) => {
-  const env = await setup(t, { set: { style: "shade" } });
+test("F5: the home title, counts line and search box are stacked with a gap at 3 widths", { timeout: 120000 }, async (t) => {
+  const env = await setup(t);
   if (!env) return;
   try {
-    const page = await env.page(390, 844);
-    await page.waitForSelector("#app h1", { timeout: 20000 });
     for (const w of [400, 820, 1440]) {
-      await page.setViewportSize({ width: w, height: 900 });
-      await page.waitForTimeout(80);
-      const r = await page.evaluate(() => {
-        const h1 = document.querySelector("#app h1");
-        const sub = h1.nextElementSibling;
-        const ch = getComputedStyle(h1), cs = getComputedStyle(sub);
-        const hb = h1.getBoundingClientRect(), sb = sub.getBoundingClientRect();
-        return {
-          h1Bottom: hb.bottom, subTop: sb.top,
-          hLine: parseFloat(ch.lineHeight), hFont: parseFloat(ch.fontSize),
-          sLine: parseFloat(cs.lineHeight), sFont: parseFloat(cs.fontSize),
-          subIsSub: sub.classList.contains("sub"),
-        };
-      });
-      assert.ok(r.subIsSub, "@" + w + ": the tagline is followed by the counts line");
-      assert.ok(r.hLine >= 1.5 * r.hFont - 0.5, "@" + w + ": tagline line-height >=1.5");
-      assert.ok(r.sLine >= 1.5 * r.sFont - 0.5, "@" + w + ": counts line-height >=1.5");
-      assert.ok(r.subTop - r.h1Bottom >= 6, "@" + w + ": lines are separated by ~8px (got " + (r.subTop - r.h1Bottom).toFixed(1) + ")");
-      assert.ok(!(r.h1Bottom > r.subTop), "@" + w + ": the two header lines do not intersect");
+      const page = await env.page(w, 900);
+      await page.waitForSelector("#app .hmt .sb", { timeout: 20000 });
+      const rows = await page.$$eval("#app .hmt > *", (els) => els.filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return { cls: e.className || e.tagName, top: r.top, bottom: r.bottom }; }));
+      // the counts line is for the wider layouts only
+      assert.equal(rows.length, w < 601 ? 2 : 3, "@" + w + ": the rows shown");
+      for (let i = 1; i < rows.length; i++) assert.ok(rows[i].top - rows[i - 1].bottom >= 6, "@" + w + ": " + rows[i].cls + " starts below " + rows[i - 1].cls + " (gap " + (rows[i].top - rows[i - 1].bottom).toFixed(1) + ")");
+      await page.close();
     }
   } finally { await env.close(); }
 });
@@ -460,7 +394,7 @@ test("C2: the day screen stacks rising word cards, and reduced motion keeps them
 });
 
 // ---------------------------------------------------------------------------
-// C3: theme-aware audio cues, silent (and no AudioContext) when sound is off
+// C3: audio cues, silent (and no AudioContext) when sound is off
 // ---------------------------------------------------------------------------
 const AUDIO_STUB =
   "(function(){window.__AU=[];window.__AUC=0;window.__AUR=0;" +
@@ -487,7 +421,7 @@ async function clickCorrect(page) {
 }
 const OSCS = "window.__AU.map(function(o){return {type:o.type,f:o.frequency.value,len:o.stopAt-o.startAt}})";
 
-test("C3: correct answer plays a theme-aware cue; sound off stays silent", { timeout: 120000 }, async (t) => {
+test("C3: correct answer plays its cue; sound off stays silent", { timeout: 120000 }, async (t) => {
   const on = await setup(t, { set: { snd: true }, init: AUDIO_STUB });
   if (!on) return;
   try {
@@ -495,10 +429,10 @@ test("C3: correct answer plays a theme-aware cue; sound off stays silent", { tim
     assert.ok(await clickCorrect(page), "found a correct quiz answer");
     const g = await page.evaluate(OSCS);
     assert.ok(g.some((o) => o.type === "sine" && o.f === 660) && g.some((o) => o.type === "sine" && o.f === 880),
-      "glass correct cue uses two soft sine notes (got " + JSON.stringify(g) + ")");
+      "the correct cue uses two soft sine notes (got " + JSON.stringify(g) + ")");
     assert.ok(g.every((o) => o.len <= 0.3), "each note stays short");
 
-    await nav(page, "#/");
+    await nav(page, "#/word/78-0");
     await page.waitForSelector('#app [data-a="rnd"]', { timeout: 10000 });
     await page.evaluate(() => { window.__AU.length = 0; });
     await page.click('#app [data-a="rnd"]');
@@ -506,16 +440,6 @@ test("C3: correct answer plays a theme-aware cue; sound off stays silent", { tim
     const reel = await page.evaluate(OSCS);
     assert.ok(reel.some((o) => o.f === 1400), "the roulette ticks while it spins");
   } finally { await on.close(); }
-
-  const onS = await setup(t, { set: { snd: true, style: "shade" }, init: AUDIO_STUB });
-  if (!onS) return;
-  try {
-    const page = await onS.page(390, 844);
-    assert.ok(await clickCorrect(page), "found a correct quiz answer (shade)");
-    const s = await page.evaluate(OSCS);
-    assert.ok(s.some((o) => o.type === "triangle" && o.f === 440) && s.some((o) => o.type === "triangle" && o.f === 587),
-      "shade correct cue is a different (triangle) pair (got " + JSON.stringify(s) + ")");
-  } finally { await onS.close(); }
 
   const off = await setup(t, { set: { snd: false }, init: AUDIO_STUB });
   if (!off) return;

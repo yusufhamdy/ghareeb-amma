@@ -42,7 +42,15 @@ const SURAH_SLUG = {
   "\u0627\u0644\u062a\u0643\u0648\u064a\u0631": "at-takwir",
   "\u0639\u0628\u0633": "abasa",
   "\u0627\u0644\u0646\u0627\u0632\u0639\u0627\u062a": "an-naziat",
-  "\u0627\u0644\u0646\u0628\u0623": "an-naba"
+  "\u0627\u0644\u0646\u0628\u0623": "an-naba",
+  "\u0627\u0644\u0627\u0646\u0641\u0637\u0627\u0631": "al-infitar",
+  "\u0627\u0644\u0628\u0631\u0648\u062c": "al-buruj",
+  "\u0627\u0644\u062a\u064a\u0646": "at-tin",
+  "\u0627\u0644\u0642\u062f\u0631": "al-qadr",
+  "\u0627\u0644\u062a\u0643\u0627\u062b\u0631": "at-takathur",
+  "\u0627\u0644\u0639\u0635\u0631": "al-asr",
+  "\u0627\u0644\u0646\u0635\u0631": "an-nasr",
+  "\u0627\u0644\u0645\u0633\u062f": "al-masad"
 };
 
 // Leading "surah" word in a surah name (escaped; see note above).

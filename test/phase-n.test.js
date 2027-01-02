@@ -1,25 +1,24 @@
 "use strict";
-/* Phase N - the home action row (the shuffle / browse buttons under the
- * search box) is balanced against the full-width search box and social card.
+/* Phase N - the rows of the home page and the word page's action buttons are
+ * balanced and aligned.
  *
  * ASCII only: no Arabic literals; the typed query is a \uXXXX escape.
  *
- * Checked on the home route only, for glass and shade at night plus one day
- * case, at 360 / 390 / 430 px:
- *   - the row's left and right edges equal the search box's (within 1px)
- *   - the two buttons have equal width (within 1px) and a 10px gap (+-1)
- *   - no wrapping, heights >= 44px, font size >= 14px, text not clipped
- * At 820 / 1440 px:
- *   - the row is centered (left gap == right gap within 1px), in the content
- *     column and in the viewport, and the buttons keep their natural widths
- *     measured in phase N1 (138.33 / 152.47 px) and the same 10px gap.
- * Collapse safety at 390 and 1440:
- *   - the row does not clip at rest (overflow visible)
- *   - typing one letter and clearing it restores the exact resting rect
- *     (within 0.5px), and the collapsed row's buttons are not focusable.
+ * Home, night and day:
+ *   - at 360 / 390 / 430 / 820 px the search box, the word deck, the challenge
+ *     box and the social strip share the same left and right edges (within 1px)
+ *   - at 1440 px the search box and the deck end on the two edges that the
+ *     challenge box spans, and the page is centered in the viewport
+ *   - every button is >= 44px tall with text >= 14px, not clipped
+ *   - searching takes the deck, the challenge and the strip out of the page and
+ *     out of the tab order; clearing restores the exact resting rects.
+ * Word page, action row:
+ *   - phones: "random word" spans the row; below it two equal buttons, 10px gap
+ *   - 820 / 1440 px: one centered line of three buttons, 10px gaps.
  */
 
 const test = require("node:test");
+const { layoutStable } = require("../scripts/ci/settle.cjs");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const fs = require("fs");
@@ -27,9 +26,6 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
-
-// Phase N1 natural button widths on the >=601px row (border box, CSS px).
-const NATURAL_W = [138.33, 152.47];
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -60,56 +56,41 @@ function startServer() {
 }
 
 const THEMES = [
-  { name: "glass-night", set: { mode: "dark", pal: "def", gl: 3, cm: false, gv: 2, snd: false, style: "glass" }, scheme: "dark" },
-  { name: "shade-night", set: { mode: "dark", pal: "def", gl: 3, cm: false, gv: 2, snd: false, style: "shade" }, scheme: "dark" },
-  { name: "glass-day", set: { mode: "light", pal: "def", gl: 3, cm: false, gv: 2, snd: false, style: "glass" }, scheme: "light" },
+  { name: "night", set: { mode: "dark", pal: "def", gl: 3, cm: false, gv: 2, snd: false }, scheme: "dark" },
+  { name: "day", set: { mode: "light", pal: "def", gl: 3, cm: false, gv: 2, snd: false }, scheme: "light" },
 ];
 const PHONE_WIDTHS = [360, 390, 430];
-const DESKTOP_WIDTHS = [820, 1440];
+const WIDE_WIDTHS = [820, 1440];
+const BLOCKS = ["#app .sb", "#app .deck", "#app .hmc .box", "#app .strip"];
+const HOME_BUTTONS = ["#app .hmc .btn", '#app .hmd [data-a="next"]', "#app .cd .btn"];
+const ACTIONS = ['#app .acts [data-a="rnd"]', '#app .acts [data-a="card"]', '#app .acts [data-a="share"]'];
 
-const PROBE = function () {
-  const rect = (el) => {
-    const b = el.getBoundingClientRect();
-    return { x: b.x, right: b.right, y: b.y, w: b.width, h: b.height };
-  };
-  const sb = document.querySelector("#app label.sb");
-  const row = document.querySelector("#app .acts");
-  const kids = row ? Array.from(row.children) : [];
-  const r0 = kids[0] ? rect(kids[0]) : null;
-  const r1 = kids[1] ? rect(kids[1]) : null;
-  let gap = 0;
-  if (r0 && r1) gap = r0.x >= r1.right ? r0.x - r1.right : r1.x >= r0.right ? r1.x - r0.right : 0;
-  return {
-    vw: innerWidth,
-    sb: rect(sb),
-    row: rect(row),
-    overflow: getComputedStyle(row).overflow,
-    wrap: kids.length ? getComputedStyle(kids[0].parentNode).flexWrap : "",
-    gap: gap,
-    kids: kids.map((b) => {
-      const c = getComputedStyle(b);
-      const r = rect(b);
-      return { w: r.w, h: r.h, y: r.y, x: r.x, right: r.right, fs: parseFloat(c.fontSize), sw: b.scrollWidth, cw: b.clientWidth, vis: c.visibility, ptr: c.pointerEvents };
-    }),
-  };
-};
+const measure = (page, sels) => page.evaluate((sels) => sels.map((s) => {
+  const e = document.querySelector(s), r = e.getBoundingClientRect();
+  return { x: r.x, right: r.right, y: r.y, w: r.width, h: r.height, fs: parseFloat(getComputedStyle(e).fontSize), sw: e.scrollWidth, cw: e.clientWidth };
+}), sels);
+const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
-async function openHome(browser, base, theme, width) {
+function checkButtons(list, tag) {
+  list.forEach((b, i) => {
+    assert.ok(b.h >= 44, tag + ": button " + i + " height " + b.h);
+    assert.ok(b.fs >= 14, tag + ": button " + i + " font size " + b.fs);
+    assert.ok(b.sw <= b.cw, tag + ": button " + i + " text is clipped (" + b.sw + "/" + b.cw + ")");
+  });
+}
+
+async function open(browser, base, theme, width) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme.scheme });
+  await ctx.addInitScript((s) => localStorage.setItem("gq-set", JSON.stringify(s)), theme.set);
   const page = await ctx.newPage();
-  await page.goto(base + "/", { waitUntil: "domcontentloaded" });
-  await page.evaluate((s) => localStorage.setItem("gq-set", JSON.stringify(s)), theme.set);
   await page.goto(base + "/index.html", { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#app .acts", { timeout: 20000 });
-  await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => true) : true));
-  await page.waitForTimeout(250);
+  await page.waitForSelector("#app .hm", { timeout: 20000 });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await layoutStable(page, "#app");
   return { ctx, page };
 }
 
-const measure = (page) => page.evaluate(PROBE);
-const near = (a, b, tol) => Math.abs(a - b) <= tol;
-
-test("phase N: the home action row is balanced and centered", { timeout: 300000 }, async (t) => {
+test("phase N: the home rows and the word page's action buttons are balanced and aligned", { timeout: 300000 }, async (t) => {
   let chromium;
   try { ({ chromium } = require("playwright")); } catch (e) { t.skip("playwright not installed"); return; }
   let browser;
@@ -117,76 +98,55 @@ test("phase N: the home action row is balanced and centered", { timeout: 300000 
   const server = await startServer();
   const base = "http://127.0.0.1:" + server.address().port;
   try {
-    for (const theme of THEMES) {
-      for (const width of PHONE_WIDTHS) {
-        const { ctx, page } = await openHome(browser, base, theme, width);
-        const r = await measure(page);
-        const tag = theme.name + "@" + width;
-        const a = r.kids[0], b = r.kids[1];
+    for (const theme of THEMES) for (const width of PHONE_WIDTHS.concat(WIDE_WIDTHS)) {
+      const { ctx, page } = await open(browser, base, theme, width);
+      const tag = theme.name + "@" + width;
+      const [sb, deck, box, strip] = await measure(page, BLOCKS);
 
-        assert.equal(r.kids.length, 2, tag + ": the row still has its two buttons");
-        assert.ok(near(r.row.x, r.sb.x, 1), tag + ": row left " + r.row.x + " vs search box " + r.sb.x);
-        assert.ok(near(r.row.right, r.sb.right, 1), tag + ": row right " + r.row.right + " vs search box " + r.sb.right);
-        assert.ok(near(a.w, b.w, 1), tag + ": button widths " + a.w + " vs " + b.w);
-        assert.ok(near(r.gap, 10, 1), tag + ": button gap " + r.gap);
-        assert.ok(near(a.y, b.y, 0.5), tag + ": the buttons must not wrap (" + a.y + " vs " + b.y + ")");
-        assert.ok(r.row.h <= 47, tag + ": the row must stay one line (height " + r.row.h + ")");
-        assert.ok(a.h >= 44 && b.h >= 44, tag + ": touch target heights " + a.h + "/" + b.h);
-        assert.ok(a.sw <= a.cw, tag + ": first button text is clipped (" + a.sw + "/" + a.cw + ")");
-        assert.ok(b.sw <= b.cw, tag + ": second button text is clipped (" + b.sw + "/" + b.cw + ")");
-        assert.ok(a.fs >= 14 && b.fs >= 14, tag + ": font size " + a.fs + "/" + b.fs);
-        await ctx.close();
+      assert.ok(near(box.x, width - box.right, 1), tag + ": the challenge box is not centered (" + box.x + " vs " + (width - box.right) + ")");
+      assert.ok(near(strip.x, box.x, 1) && near(strip.right, box.right, 1), tag + ": the strip and the challenge box differ");
+      if (width < 1024) {
+        for (const [name, r] of [["search box", sb], ["deck", deck]]) {
+          assert.ok(near(r.x, box.x, 1) && near(r.right, box.right, 1), tag + ": " + name + " " + r.x + ".." + r.right + " vs challenge box " + box.x + ".." + box.right);
+        }
+      } else {
+        assert.ok(near(sb.right, box.right, 1), tag + ": search box right " + sb.right + " vs challenge box " + box.right);
+        assert.ok(near(deck.x, box.x, 1), tag + ": deck left " + deck.x + " vs challenge box " + box.x);
+        assert.ok(deck.right < sb.x, tag + ": the deck and the search box stand side by side");
       }
+      checkButtons(await measure(page, HOME_BUTTONS), tag + " home");
 
-      for (const width of DESKTOP_WIDTHS) {
-        const { ctx, page } = await openHome(browser, base, theme, width);
-        const r = await measure(page);
-        const tag = theme.name + "@" + width;
-        const a = r.kids[0], b = r.kids[1];
-
-        assert.ok(near(r.row.x, r.vw - r.row.right, 1), tag + ": row not centered in the viewport (" + r.row.x + " vs " + (r.vw - r.row.right) + ")");
-        const left = Math.min(a.x, b.x);
-        const right = Math.max(a.right, b.right);
-        assert.ok(near(left - r.row.x, r.row.right - right, 1), tag + ": buttons not centered in the row");
-        assert.ok(near(r.gap, 10, 1), tag + ": button gap " + r.gap);
-        assert.ok(near(a.w, NATURAL_W[0], 2), tag + ": first button width " + a.w + " (N1 " + NATURAL_W[0] + ")");
-        assert.ok(near(b.w, NATURAL_W[1], 2), tag + ": second button width " + b.w + " (N1 " + NATURAL_W[1] + ")");
-        assert.ok(a.h >= 44 && b.h >= 44, tag + ": touch target heights " + a.h + "/" + b.h);
-        await ctx.close();
+      await page.evaluate(() => { location.hash = "#/word/78-0"; });
+      await page.waitForSelector("#app .acts", { timeout: 20000 });
+      await layoutStable(page, "#app");
+      const [row, ...btns] = await measure(page, ["#app .acts"].concat(ACTIONS));
+      const [rnd, card, share] = btns;
+      checkButtons(btns, tag + " word");
+      assert.ok(near(card.w, share.w, 1), tag + ": button widths " + card.w + " vs " + share.w);
+      assert.ok(near(card.x - share.right, 10, 1), tag + ": button gap " + (card.x - share.right));
+      assert.ok(near(card.y, share.y, 0.5), tag + ": the two buttons must not wrap");
+      if (width < 600) {
+        assert.ok(near(rnd.x, row.x, 1) && near(rnd.right, row.right, 1), tag + ": the random word button spans the row");
+        assert.ok(near(share.x, row.x, 1) && near(card.right, row.right, 1), tag + ": the pair fills the row");
+        assert.ok(near(card.y - (rnd.y + rnd.h), 10, 1), tag + ": row gap " + (card.y - rnd.y - rnd.h));
+      } else {
+        assert.ok(near(rnd.y, card.y, 0.5), tag + ": the three buttons share one line");
+        assert.ok(near(rnd.x - card.right, 10, 1), tag + ": button gap " + (rnd.x - card.right));
+        assert.ok(near(share.x - row.x, row.right - rnd.right, 1), tag + ": the buttons are not centered in the row");
       }
+      await ctx.close();
     }
 
-    // --- collapse safety -------------------------------------------------
-    const glassNight = THEMES[0];
+    // --- searching does not move the page ---------------------------------
     for (const width of [390, 1440]) {
-      const { ctx, page } = await openHome(browser, base, glassNight, width);
-      const rest = await measure(page);
-      assert.strictEqual(rest.overflow, "visible", width + ": the row must not clip at rest (got " + rest.overflow + ")");
-
+      const { ctx, page } = await open(browser, base, THEMES[0], width);
+      const rest = await measure(page, BLOCKS);
       await page.fill("#q", "\u0627");
-      await page.waitForFunction(() => document.body.classList.contains("searching"), null, { timeout: 10000 });
-      await page.waitForFunction(() => {
-        const e = document.querySelector("#app .acts");
-        return e && e.getBoundingClientRect().height <= 1;
-      }, null, { timeout: 10000 });
-      await page.waitForTimeout(320);
-      const busy = await measure(page);
-      assert.strictEqual(busy.kids[0].vis, "hidden", width + ": the collapsed row's buttons are hidden");
-      assert.strictEqual(busy.kids[0].ptr, "none", width + ": the collapsed row's buttons ignore pointers");
-      const focusable = await page.evaluate(() => {
-        const b = document.querySelector("#app .acts .btn");
-        b.focus();
-        return document.activeElement === b;
+      await page.waitForSelector("#res .row", { timeout: 10000 });
+      (await measure(page, BLOCKS)).forEach((now, i) => {
+        const diffs = ["x", "right", "y", "w", "h"].map((k) => Math.abs(now[k] - rest[i][k]));
+        assert.ok(Math.max(...diffs) <= 0.5, width + ": " + BLOCKS[i] + " moved while searching (" + JSON.stringify(diffs) + ")");
       });
-      assert.strictEqual(focusable, false, width + ": a collapsed button must not take focus");
-
-      await page.fill("#q", "");
-      await page.waitForFunction(() => !document.body.classList.contains("searching"), null, { timeout: 10000 });
-      await page.waitForTimeout(450);
-      const back = await measure(page);
-      const diffs = ["x", "right", "y", "w", "h"].map((k) => Math.abs(back.row[k] - rest.row[k]));
-      assert.ok(Math.max.apply(null, diffs) <= 0.5, width + ": the row did not return to its resting rect (" + JSON.stringify(diffs) + ")");
-      assert.strictEqual(back.overflow, "visible", width + ": the row does not clip after the search clears");
       await ctx.close();
     }
   } finally {

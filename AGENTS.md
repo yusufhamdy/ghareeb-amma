@@ -42,6 +42,19 @@ the handbook describe what is deployed now.
 8. Screenshots: headless Playwright page screenshots only. Never capture real screen or desktop windows.
 9. Don't stop mid-step during a release step. When blocked, report and wait.
 10. Refer to people by role (owner, admin), not by name or e-mail address.
+11. Drawings, permanent religious rule: Never depict or symbolise Allah, any prophet (including the Prophet (peace be upon him), not even as a
+    light), the Companions, angels, Satan or the unseen (Paradise, Hell, sijjin, illiyyun...). No shape that reads as a
+    cross. Such words use the watch-the-video card.
+12. Reciters, permanent rule: Never add السديس, العفاسي or العجمي. A reciter is shown only when every needed ayah exists
+    and has been checked (`shamsan` stays hidden until then). An ayah the reciter joins to its neighbour is never cut: its
+    file holds the whole passage, from pause to pause (`JOINED` in `public/player.js`). Recitations are served from this site only, never
+    hot-linked.
+
+13. English version (`/en/`): ayat and headwords stay in Arabic. Its texts are in `shared/english.js`; an English meaning
+    goes live only after the owner approves it (handbook 3.1a and 10.11).
+14. Interface, permanent rules: every visual change follows handbook 3.1b. In short: a box inside a card has the same gap on
+    every side and its radius is the card's radius minus the gap (tokens `--nr`, `--ng`, `--np`); things that look alike
+    move and react alike; touch targets are at least 44 px; nothing jumps; contrast is WCAG AA.
 
 ## Challenge video links command
 

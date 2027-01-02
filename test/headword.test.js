@@ -37,6 +37,9 @@ function expected(ayah) {
 }
 const all = [];
 WORDS.forEach((e) => e.words.forEach((w, i) => all.push({ surah: e.surah, word: w, ayah: e.ayahs[i], dw: QText.displayWord(e.ayahs[i]) })));
+// a repeated word is also shown as it is written in its other places
+const shownForms = new Set(all.flatMap((x) => [x.ayah].concat(x.ayah.also || []).map(QText.displayWord)));
+const modernForms = new Set(all.map((x) => x.word).filter((w) => !shownForms.has(w)));
 const isMark = (c) => /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08f0-\u08ff]/.test(c);
 
 const WORD_COUNT = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", "words.json"), "utf8")).reduce((n, s) => n + s.words.length, 0); // the published words: pages, images and sitemap entries must equal it exactly
@@ -65,13 +68,12 @@ test("dw follows the rule for every word, marks included", () => {
 });
 
 test("static pages: visible headwords in the mushaf spelling, the stored word in titles and data", () => {
-  const dws = new Set(all.map((x) => x.dw));
-  const modern = new Set(all.filter((x) => x.word !== x.dw).map((x) => x.word));
+  const dws = shownForms, modern = modernForms;
   const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
   let n = 0;
   for (const d of ["word", "surah"]) for (const f of fs.readdirSync(path.join(PUBLIC, d)).filter((x) => x.endsWith(".html"))) {
     const html = fs.readFileSync(path.join(PUBLIC, d, f), "utf8");
-    const shown = [...html.matchAll(/<(h1 class="wd q"|a class="g chip q"[^>]*|span class="q w"[^>]*)>([^<]*)</g)].map((m) => unesc(m[2]));
+    const shown = [...html.matchAll(/<(h1 class="wd q"|span class="w q")>(?:<span class="qcf qh[^>]*><span class="qcf-t">)?([^<]*)</g)].map((m) => unesc(m[2]));
     for (const s of shown) { n++; assert.ok(dws.has(s), d + "/" + f + ": shows a headword that is not dw: " + s); assert.ok(!modern.has(s), d + "/" + f + ": modern spelling shown: " + s); }
     if (d === "word") {
       const title = unesc((html.match(/<title>([^<]*)<\/title>/) || [])[1] || "");
@@ -113,7 +115,9 @@ test("the app: visible headwords, search from both spellings, the challenge, mea
     const r = await page.evaluate(async () => {
       const wait = () => new Promise((res) => setTimeout(res, 40));
       const shown = [];
-      const grab = () => document.querySelectorAll("#app .wd, #app .w.q, #app .dword, #sh .aw").forEach((e) => shown.push(e.textContent));
+      // the official text of a headword; the page glyphs drawn beside it are not text
+      const text = (e) => (e.querySelector(".qcf-t") || e).textContent;
+      const grab = () => document.querySelectorAll("#app .wd, #app .w.q, #app .dword, #sh .aw").forEach((e) => shown.push(text(e)));
       for (const w of W) { location.hash = "#/word/" + w.id; await wait(); grab(); }
       for (const s of S) { location.hash = "#/surah/" + s.num; await wait(); grab(); }
       for (let d = 1; d <= CH.length; d++) { location.hash = "#/day/" + d; await wait(); grab(); }
@@ -121,13 +125,14 @@ test("the app: visible headwords, search from both spellings, the challenge, mea
       location.hash = "#/"; await wait();
       const q = document.getElementById("q"); q.value = W[5].word; q.dispatchEvent(new Event("input", { bubbles: true })); await new Promise((res) => setTimeout(res, 400)); grab();
       // the drawn word in the random reel (motion off: one row)
-      const reel = []; rouOpen(W, () => {}); document.querySelectorAll(".reelrow").forEach((e) => reel.push(e.textContent)); if (rouAbort) rouAbort();
+      const reel = []; rouOpen(W, () => {}); document.querySelectorAll(".reelrow").forEach((e) => reel.push(text(e))); if (rouAbort) rouAbort();
       const search = W.map((w) => ({ id: w.id, byWord: rank(w.word).includes(w), byDw: rank(w.dw).includes(w), byBare: rank(QText.searchNorm(w.word)).includes(w) }));
       const days = CH.map((c) => ({ d: c.d, ids: dayWords(c).map((w) => w.id) }));
       const means = W.map((w) => ({ id: w.id, word: w.word, mean: w.mean }));
       return { shown, reel, search, days, means, dws: W.map((w) => w.dw), words: W.map((w) => [w.id, w.word, w.s.num]) };
     });
-    const dws = new Set(r.dws), modern = new Set(all.filter((x) => x.word !== x.dw).map((x) => x.word));
+    const dws = shownForms, modern = modernForms;
+    for (const w of r.dws) assert.ok(dws.has(w), "the app's headword is not dw: " + w);
     assert.ok(r.shown.length >= 140, "headwords seen: " + r.shown.length);
     for (const s of r.shown.concat(r.reel)) { assert.ok(dws.has(s), "not dw: " + s); assert.ok(!modern.has(s), "modern spelling shown: " + s); }
     for (const s of r.search) assert.ok(s.byWord && s.byDw && s.byBare, "search finds " + s.id + " " + JSON.stringify(s));
@@ -149,4 +154,12 @@ test("the app: visible headwords, search from both spellings, the challenge, mea
     await br.close();
     await new Promise((res) => server.close(res));
   }
+});
+
+test("selecting a word whose waw is masked colours the word only, not a waw-shaped hole", () => {
+  const read = (f) => require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "public", f), "utf8");
+  const slug = Object.keys(JSON.parse(read("headwords.json")).masked)[0];
+  const page = read("word/" + slug + ".html");
+  assert.match(page, /<g class="qsel" clip-path="url\(#hm-[^"]+c\)"><text [^>]*fill="none"/, "the selection colour has its own copy, clipped to the word");
+  assert.match(read("css/app.css"), /\.ql g\[mask\] text::selection\{background:none\}/, "the masked copy takes none");
 });

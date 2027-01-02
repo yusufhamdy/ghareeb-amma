@@ -9,12 +9,12 @@
  * These tests:
  *   - a static check that the counter no longer carries a settings attribute
  *     and that the settings options are gated to the settings sheet;
- *   - a full sweep: on every route, in glass/shade, night/day, at 400 and 1440,
+ *   - a full sweep: on every route, night/day, at 400 and 1440,
  *     clicking every clickable element and every text block leaves gq-set, the
  *     html/body classes and the inline CSS variables on <html> unchanged;
- *   - the day-progress text specifically (all 8 combinations);
+ *   - the day-progress text specifically (all 4 combinations);
  *   - keyboard activation on non-settings elements;
- *   - the real settings controls (mode, palette, style, glass strength) still
+ *   - the real settings controls (mode, palette, glass strength) still
  *     change the theme with mouse and keyboard.
  *
  * File is ASCII only (Arabic only as \uXXXX escapes, and here none is needed).
@@ -24,6 +24,7 @@ const assert = require("node:assert");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
+const { transitionsDone } = require("../scripts/ci/settle.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
@@ -120,7 +121,7 @@ function sweepInPage(skipArr) {
     return JSON.stringify({
       s: localStorage.getItem("gq-set"),
       hc: document.documentElement.className,
-      bc: document.body.className,
+      bc: document.body.className.replace(/\s*\bsearching\b/, ""), // the search panel opened or closed: not a setting
       iv: document.documentElement.getAttribute("style") || "",
       tc: (document.querySelector('meta[name="theme-color"]') || {}).content || "",
     });
@@ -161,7 +162,6 @@ async function sweepRoute(page, base, route) {
   return offenders;
 }
 
-const STYLES = ["glass", "shade"];
 const MODES = ["dark", "light"];
 const WIDTHS = [400, 1440];
 
@@ -180,7 +180,7 @@ test("I2: the day progress counter carries no settings attribute and options are
 // ---------------------------------------------------------------------------
 // full sweep: no non-settings click changes the theme, on any route
 // ---------------------------------------------------------------------------
-test("I2: no non-settings click changes the theme on any route (styles/modes/widths)", { timeout: 600000 }, async (t) => {
+test("I2: no non-settings click changes the theme on any route (modes/widths)", { timeout: 600000 }, async (t) => {
   const e = await env(t);
   if (!e) return;
   try {
@@ -209,14 +209,14 @@ test("I2: no non-settings click changes the theme on any route (styles/modes/wid
       { name: "rights", hash: "rights" },
     ];
     const combos = [];
-    for (const style of STYLES) for (const mode of MODES) for (const width of WIDTHS) combos.push({ style, mode, width });
+    for (const mode of MODES) for (const width of WIDTHS) combos.push({ mode, width });
 
     const all = [];
     for (const c of combos) {
-      const page = await e.page(c.width, { mode: c.mode, pal: "def", gl: 3, style: c.style, gv: 2, snd: false });
+      const page = await e.page(c.width, { mode: c.mode, pal: "def", gl: 3, gv: 2, snd: false });
       for (const r of routes) {
         const off = await sweepRoute(page, e.base, r);
-        for (const o of off) all.push({ combo: c.style + "/" + c.mode + "@" + c.width, route: r.name, desc: o.desc, before: o.before, after: o.after });
+        for (const o of off) all.push({ combo: c.mode + "@" + c.width, route: r.name, desc: o.desc, before: o.before, after: o.after });
       }
       await page.close();
     }
@@ -228,22 +228,22 @@ test("I2: no non-settings click changes the theme on any route (styles/modes/wid
 // ---------------------------------------------------------------------------
 // the reported case: the day progress text
 // ---------------------------------------------------------------------------
-test("I2: the day progress text never changes the theme (glass/shade, night/day, 400/1440)", { timeout: 300000 }, async (t) => {
+test("I2: the day progress text never changes the theme (night/day, 400/1440)", { timeout: 300000 }, async (t) => {
   const e = await env(t);
   if (!e) return;
   try {
-    for (const style of STYLES) for (const mode of MODES) for (const width of WIDTHS) {
-      const page = await e.page(width, { mode: mode, pal: "def", gl: 3, style: style, gv: 2, snd: false });
+    for (const mode of MODES) for (const width of WIDTHS) {
+      const page = await e.page(width, { mode: mode, pal: "def", gl: 3, gv: 2, snd: false });
       await loadRoute(page, e.base, "day/1", null);
       const snap = () => page.evaluate(() => ({
         s: localStorage.getItem("gq-set"),
         hc: document.documentElement.className,
-        bc: document.body.className,
+        bc: document.body.className.replace(/\s*\bsearching\b/, ""), // the search panel opened or closed: not a setting
         iv: document.documentElement.getAttribute("style") || "",
         tx: (document.documentElement.style.getPropertyValue("--tx") || "").trim().toUpperCase(),
       }));
       const before = await snap();
-      assert.equal(before.tx, mode === "dark" ? "#ECEFFA" : "#1D2B25", "theme applied before the click (" + style + "/" + mode + "@" + width + ")");
+      assert.equal(before.tx, mode === "dark" ? "#ECEFFA" : "#1D2B25", "theme applied before the click (" + mode + "@" + width + ")");
       assert.equal(await page.getAttribute(".dcount", "data-m"), null, "the counter carries no data-m");
       const box = await page.locator(".dcount").boundingBox();
       assert.ok(box && box.width > 0, "the progress text is laid out");
@@ -251,7 +251,7 @@ test("I2: the day progress text never changes the theme (glass/shade, night/day,
       const afterClick = await snap();
       assert.deepEqual({ s: afterClick.s, hc: afterClick.hc, bc: afterClick.bc, iv: afterClick.iv, tx: afterClick.tx },
         { s: before.s, hc: before.hc, bc: before.bc, iv: before.iv, tx: before.tx },
-        "mouse click on the progress text changed the theme (" + style + "/" + mode + "@" + width + ")");
+        "mouse click on the progress text changed the theme (" + mode + "@" + width + ")");
       const disp = await page.evaluate(() => {
         const el = document.querySelector(".dcount");
         const b = { s: localStorage.getItem("gq-set"), hc: document.documentElement.className, bc: document.body.className, iv: document.documentElement.getAttribute("style") || "" };
@@ -259,7 +259,7 @@ test("I2: the day progress text never changes the theme (glass/shade, night/day,
         const a = { s: localStorage.getItem("gq-set"), hc: document.documentElement.className, bc: document.body.className, iv: document.documentElement.getAttribute("style") || "" };
         return { changed: JSON.stringify(a) !== JSON.stringify(b) };
       });
-      assert.equal(disp.changed, false, "a click event on the progress text changed the theme (" + style + "/" + mode + "@" + width + ")");
+      assert.equal(disp.changed, false, "a click event on the progress text changed the theme (" + mode + "@" + width + ")");
       await page.close();
     }
   } finally { await e.close(); }
@@ -273,7 +273,7 @@ test("I2: keyboard activation on non-settings elements never changes the theme",
   if (!e) return;
   try {
     const page = await e.page(400, { mode: "dark", pal: "def", gl: 3, style: "glass", gv: 2, snd: false });
-    const focusables = "#app a[href],#app button,#nv a";
+    const focusables = "#app a[href]:not(.lng),#app button,#nv a"; // .lng opens the other language: another page
     const snap = () => page.evaluate(() => JSON.stringify({
       s: localStorage.getItem("gq-set"), hc: document.documentElement.className,
       bc: document.body.className, iv: document.documentElement.getAttribute("style") || "",
@@ -314,6 +314,7 @@ test("I2: the real settings controls still change the theme (mouse and keyboard)
     await loadRoute(page, e.base, "", null);
     await page.click("#gear");
     await page.waitForSelector("#sh.open", { timeout: 5000 });
+    await transitionsDone(page, "#sh .p");
 
     await page.click('#sh [data-m="dark"]');
     let s = await page.evaluate(() => JSON.parse(localStorage.getItem("gq-set")));
@@ -324,12 +325,7 @@ test("I2: the real settings controls still change the theme (mouse and keyboard)
     s = await page.evaluate(() => JSON.parse(localStorage.getItem("gq-set")));
     assert.equal(s.pal, "lav", "the palette button works");
 
-    await page.click('#sh [data-st="shade"]');
-    s = await page.evaluate(() => JSON.parse(localStorage.getItem("gq-set")));
-    assert.equal(s.style, "shade", "the style button works");
-    assert.ok(await page.evaluate(() => document.body.classList.contains("shade")), "the shade class is applied");
-
-    await page.click('#sh [data-st="glass"]');
+    assert.equal(await page.locator("#sh [data-st]").count(), 0, "there is no style row: glass is the one style");
     await page.waitForSelector("#gs", { timeout: 5000 });
     await page.evaluate(() => { const g = document.getElementById("gs"); g.value = "100"; g.dispatchEvent(new Event("input", { bubbles: true })); g.dispatchEvent(new Event("change", { bubbles: true })); });
     s = await page.evaluate(() => JSON.parse(localStorage.getItem("gq-set")));

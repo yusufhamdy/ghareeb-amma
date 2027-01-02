@@ -36,11 +36,11 @@ function checkRuns(runs, where) {
 }
 const segsOf = (a) => (a.segments || []).map((g) => OL + g.before + g.hl + g.after + OR).join(" ");
 const all = [];
-WORDS.forEach((e) => e.ayahs.forEach((a) => all.push(a)));
+WORDS.forEach((e) => e.ayahs.forEach((a) => all.push(a, ...(a.also || []))));
 
 const WORD_COUNT = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", "words.json"), "utf8")).reduce((n, s) => n + s.words.length, 0); // the published words: pages, images and sitemap entries must equal it exactly
 
-test("markParts: whole written words, same text, the 9 split segments widened", () => {
+test("markParts: whole written words, same text, the 38 split segments widened", () => {
   let widened = 0;
   for (const a of all) for (const g of a.segments) {
     const k = QText.markParts(g);
@@ -49,7 +49,7 @@ test("markParts: whole written words, same text, the 9 split segments widened", 
     assert.ok(okBefore([...k.pre].pop()) && okAfter([...k.post][0]), "word boundaries");
     if (k.mark !== g.hl) widened++;
   }
-  assert.strictEqual(widened, 9, "exactly the nine segments whose hl starts or ends inside a word");
+  assert.strictEqual(widened, 38, "exactly the 38 segments whose hl starts or ends inside a word");
 });
 
 test("static word pages: no mark inside a word, text unchanged", () => {
@@ -60,7 +60,7 @@ test("static word pages: no mark inside a word, text unchanged", () => {
   for (const f of fs.readdirSync(path.join(PUBLIC, "word")).filter((x) => x.endsWith(".html"))) {
     // the no-break wrappers around the parentheses (K) are layout only
     // the QCF V2 page: the official text (Hafs) is the .qcf-t layer, next to the aria-hidden glyph layer .qcf-g
-    const full = (fs.readFileSync(path.join(PUBLIC, "word", f), "utf8").match(/<div class="ay q">([\s\S]*?)<\/div>/) || [])[1] || "";
+    const full = (fs.readFileSync(path.join(PUBLIC, "word", f), "utf8").match(/<div class="ay q"[^>]*>([\s\S]*?)<\/div>/) || [])[1] || "";
     const qt = full.match(/^<span class="qcf" data-p="[0-9 ]+" data-qs="[0-9]+"><span class="qcf-t">([\s\S]*?)<\/span><span class="qcf-g" aria-hidden="true">[\s\S]*<\/span><\/span>$/);
     if (qt) glyphs++;
     const ay = (qt ? qt[1] : full).replace(/<span class="nb">|<\/span>/g, "");

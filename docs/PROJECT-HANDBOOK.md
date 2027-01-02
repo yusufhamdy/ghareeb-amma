@@ -21,7 +21,7 @@ Contents: 1 Overview · 2 Repository map · 3 Architecture · 4 Data model · 5 
 
 - **What it is:** an Arabic, right-to-left website that explains rare Quranic words (غريب القرآن). For each word it
   shows the meaning, the ayah with the word highlighted, the ayah number and the source. It also has a 30-day
-  challenge and a quiz. Today it covers 28 surahs and 73 words, with 30 challenge days (counted from
+  challenge and a quiz. Today it covers 36 surahs and 279 words, with 30 challenge days (counted from
   `public/words.json` and `public/challenge.json`).
 - **Who uses it:** the public, anonymously and with no accounts; their progress stays in the browser's
   `localStorage`. One owner, plus any admins the owner adds, edit the content in an admin panel at `/admin/`.
@@ -43,7 +43,7 @@ Tracked top-level entries (from `git ls-files`). Folders that exist only on a de
 | `public/index.html` | The single-page app (home, search, surahs, word, challenge, quiz, settings). All inline scripts are CSP-hashed. |
 | `public/admin/` | The admin panel: `index.html` plus pure logic modules `word-merge.js`, `history-logic.js`, `challenge-logic.js`, `ayah-check.js`, and `quran-hafs.json` (reference text for the ayah check). |
 | `public/words.json`, `public/challenge.json` | The published data the public site reads. |
-| `public/word/`, `public/surah/` | Static pages: 73 word pages and 28 surah pages, for search engines. |
+| `public/word/`, `public/surah/` | Static pages: 279 word pages and 36 surah pages, for search engines. |
 | `public/about/`, `privacy/`, `terms/`, `rights/` | The four legal pages (static). |
 | `public/sw.js` | The service worker. |
 | `public/firebase-config.js` | The public Firebase web config, used **only** by the admin. Contains public identifiers, no secrets. |
@@ -58,7 +58,7 @@ Tracked top-level entries (from `git ls-files`). Folders that exist only on a de
 | `scripts/checks/` | Browser and emulator checks, mostly run by the tests; `README.md` lists them. `vendor/firebasejs-10.14.1/` is the hash-pinned SDK copy used by the tests. |
 | `scripts/ci/checks.mjs` | Static checks run in CI: fonts, redirects, sitemap, secret patterns. |
 | `test/` | `node:test` suites (about 60 files; `npm test` runs them all). |
-| `shared/` | Code shared by the site and the build scripts: `normalize.js`, `seo.js`, `challenge.js`, `legal.js`. |
+| `shared/` | Code shared by the site and the build scripts: `normalize.js`, `seo.js`, `challenge.js`, `legal.js`, and `english.js` (every text of the English version). |
 | `data/` | `redirects.json` (old Arabic URLs to new slugs) and `data/quran/` (the official Hafs text and its loader). |
 | `src/utils/` | Older utilities (`migrate.js`, `normalize.js`, `theme-gen.js`); not loaded by the live site. |
 | `tools/` | Visual-parity tools from the rebuild (its own `package.json`); `tools/serve.mjs` is a small static server. |
@@ -89,6 +89,8 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   or `migrate.js` (deleted), and none talks to Firestore. `test/public-isolation.test.js` checks the code statically
   and in a browser on every route, and `npm run client:verify` checks there are 0 requests to gstatic or Firestore.
 - Visitor settings and progress are kept in `localStorage` under `gq-*` keys (for example `gq-set`, `gq-prog`).
+  `gq-drawn` holds the random words already shown (each word comes up once before any repeats), `gq-miss` the quiz
+  words answered wrong, which come back in the next quizzes until they are answered right.
 - Error tracking: the home page loads the Sentry loader script (added in `789179a`). The CSP allows the Sentry CDN
   and this project's Sentry ingest host.
 - **Visit counts: Cloudflare Web Analytics** (cookieless; the site stays on Firebase Hosting). Every public page (home,
@@ -127,26 +129,70 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
     Brotli (`Content-Encoding: br`): 3.7 MiB for all 23, from 6.6 MiB on disk.
   - The match check `node scripts/qcf-match.mjs` (ids and positions only) runs `--strict` in CI on pull requests; a
     publish build only lists a mismatch in its summary.
-- **Brand icon: one identity everywhere** ("glass, emerald, day"). `public/favicon.svg` (written by
-  `scripts/gen-favicon.py`) is the one source: cream tile, green and gold glows, the eight-pointed star, the circle and
-  the letter ghain in emerald `#1E6B50`, with no dark variant. `node scripts/gen-icons.mjs` renders every PNG from it:
+- **Brand icon: one identity everywhere** (owner decision, 2026-12-30). `public/favicon.svg` (written by
+  `scripts/gen-favicon.py` from `public/logo-night.svg`) is the one source: the tile of the logo, the letter ghain with
+  a gold star for its dot, on navy, with no dark variant. `node scripts/gen-icons.mjs` renders every PNG from it:
   `favicon-32.png`, `favicon.ico` (16, 32, 48), the manifest's "any" icons (`icon-192.png`, `icon-512.png`, rounded
-  tile), its "maskable" icons (`icon-maskable-192.png`, `icon-maskable-512.png`: full bleed, drawing scaled to 0.8 so
+  tile), its "maskable" icons (`icon-maskable-192.png`, `icon-maskable-512.png`: full bleed, drawing scaled to 0.88 so
   it stays in the 80% safe zone), `apple-touch-icon.png` (180, opaque, full bleed) and the old URL
-  `icon_ultra_clean_transparent_1254px.png`. Icon links carry `?v=2`; bump it when the design changes. The same icon
-  (`.lgi`, decorative, `alt=""`) sits before the site name in every header; the word share images hide it, so they
-  stay as they were.
+  `icon_ultra_clean_transparent_1254px.png`. Icon links carry `?v=3`; bump it when the design changes.
+- **Share images.** `node scripts/gen-share-images.js`, in the look of `scripts/share-card.css` (night glass, turquoise):
+  one per word (`og/word/<slug>.png`: surah, headword, ayah) and the general ones, `og-2027-01.png` and, for the English
+  pages, `og-2027-01-en.png`. `og-2026-10.png` stays for links that were shared before. A new design gets a new file
+  name, because apps keep the old picture of an address.
+- **The look: liquid glass.** One style, day and night (`.dk` on `<html>`), five palettes that drive the accent and the
+  background glows (`GQ_THEME`, identical in `public/index.html` and `public/theme-boot.js`, which
+  the admin loads too). A surface is `.g`: a translucent gradient, a bright rim (`::before`), a hairline (`::after`). In
+  Chromium `public/glass.js` adds refraction at the edge of the surfaces that carry `data-gl`; Safari, iOS and Firefox
+  show the stylesheet's blur; a weak device (`html.gsolid`) or no `backdrop-filter` gets a nearly solid fill. The glass
+  strength setting writes `--g1 --g2 --gk --sat --bl`. The old "shade" style is gone: a saved one shows glass.
+- **Word page layout.** From 1024 px the word and its meaning are the two halves of one glass panel. A word with no drawing
+  and no video (`.wp.solo`) has its meaning large in the middle of its half. The previous and next buttons of the word,
+  surah and day pages are one shape, `WordView.step()`: what it is, where it leads (a word shows itself) and its place.
+- **Word page parts.** `public/word-view.js` builds the word page and the tabs for both the app and the static pages.
+  Headwords are drawn in the QCF V2 glyphs of their ayah by `QCF.headword`; `public/headwords.json` holds the words with
+  an attached waw to mask, the composed ones, and the empty space above and below each word's letters (`ink`; `line`: the same on one line; a long headword breaks into two lines only where one line would get too small, `--fmin` in index.html), so every
+  word keeps the same distance to its ayah. A new word works without an entry.
+- **Drawings.** The drawing is its own card under the meaning (owner decision; it used to lie behind it), cropped from the
+  top to 10:9: the top fifth of a file is never seen, so the subject is framed whole and centred in the part below it,
+  from the first moment of the motion to the last. `public/clips/<slug>.mp4` and `.webp` (silent H.264, 720 px wide, under 500 KB). `CLIPS` in
+  `word-view.js` lists the words that have one, `VIDEO_ONLY` the words that show the watch-the-video card instead.
+  `public/scene.js` plays a clip once when it is on screen and leaves it on its last moment. `<slug>-start.webp` (the
+  first frame of the video) shows until the video plays, so a clip has no still start: its motion begins within about a third of a second; `<slug>.webp` (the end) only with data saver, reduced motion,
+  "stop motion" or a video that can't play.
+- **Recitations.** `public/audio/<reciter>/<surah><ayah>.mp3` (three digits each, mono). `public/player.js` holds the
+  list of reciters, the picker and the small player; the choice is kept on the device (`gq-rec`).
+  When a reciter joins an ayah to the one before or after it, its file holds the whole passage from pause to pause, and
+  `JOINED` in `player.js` gives the range the small player shows (owner decision: no ayah is cut in the middle of a breath).
+  Ayat that share a passage share one file, named after the first of them.
+- **Install message.** `public/install.js`. It opens by itself after 8 seconds on a page, when no ayah plays and no panel
+  is open, twice at most and 30 days apart (`gq-inst` in `localStorage`). The footer link opens it at any time.
+- **Headword lines.** The height of a headword's line and its baseline come from the `.ql::before` box, never from the
+  font: Safari on the iPhone reads the height tables of the Mushaf fonts in its own way and drew the words too high.
+- **Home deck.** `public/deck.js`: word cards that change every 7 s, on a swipe or with a button. It waits while an ayah
+  plays, while it is touched or focused, and when it is not seen.
+  The top card goes round behind the others to the back in one motion without a stop. The glass (`.cdg`) and the
+  edges of the pile (`.cde`) stay still, the new word is set after the card has landed, and a covered card is cut
+  on its frame (`.cdw`), which moves with the card above: a `path()` that changes is drawn again on every frame.
+  A card that is pulled resists after half its width. `body` clips what leaves the page, because Safari on the iPhone otherwise lets the whole page slide sideways (`test/deck-touch.test.js`).
 - **Card grids: a short row is centred.** In the grids of cards (a surah's words in the app and on the static surah
   pages, the surahs list, quiz options, challenge days), a short row (a grid with fewer cards than columns, or the
   last row of a longer grid) is centred and every card keeps its full-row width. The grid keeps its 1fr columns and
   the last r cards (r = cards mod columns) move by (columns - r) / 2 column steps (`position:relative;
-  inset-inline-start`), so the width is exactly the full-row width. Shade's challenge days (fixed 44px cells, as many
-  columns as fit) are a wrapping flex row with the same cells and gaps instead. Full rows are laid out as before. The
-  rules sit at the end of the `<style>` block in `public/index.html`, one width range each (to 600px, 601-1024px, from
-  1025px), and name each grid's column count and gap: change them together with those grids. Search results are a
+  inset-inline-start`), so the width is exactly the full-row width. Full rows are laid out as before. The
+  rules sit at the end of the `<style>` block in `public/index.html`, one width range each (to 600px, 601-1023px, from
+  1024px), and name each grid's column count and gap: change them together with those grids. Search results are a
   single column, so they are always full rows.
-- Static SEO pages (`public/word/*.html`, `public/surah/`, legal pages) are plain HTML. The sitemap has 106 URLs: home,
-  73 word pages, 28 surah pages and 4 legal pages.
+- **Challenge card on home**: `dayCell()` draws a day for it and for the challenge page: an open day is a link, a locked one
+  shows its opening time. The title and the rest of the card (`.hco`) open the challenge page; `test/home-challenge.test.js`.
+- **Settings panel**: `sheet()` draws it on opening; after that `sheetSync()` updates the controls in place so they animate.
+  `liquidDrag()` is the one drag behind the bottom nav and the appearance row; on the nav a touch held for 180 ms starts it too. The glass slider is a transparent native
+  range over a drawn one (`gsShow()`).
+- **Home search.** Hints (empty box) and results open in a panel under the box (`homeSearch` in `public/index.html`);
+  the page behind it does not change. It finds a word with or without diacritics, a word of a meaning, and a surah by
+  its name with or without its article. The panel ends above the phone's keyboard and the bottom bar.
+- Static SEO pages (`public/word/*.html`, `public/surah/`, legal pages) are plain HTML. The sitemap has 320 URLs in each language: home,
+  279 word pages, 36 surah pages and 4 legal pages.
 - **Crawlable links.** Search engines ignore everything after `#`, so the app's surah and word links carry the static
   page as `href` (`/surah/<slug>.html`, `/word/<slug>.html`, the slugs the publish build uses) and the app route in
   `data-r`. A plain left click is routed in the app (`location.hash = data-r`, no page load); Ctrl/Cmd/middle click
@@ -172,18 +218,88 @@ Local-only (git-ignored, see `.gitignore`): `node_modules/`; `backup/firestore/`
   build copies that file and changes only the surah-links block, so a Publish keeps them. `test/home-meta.test.js`
   checks the strings, both blocks, and that `sameAs` equals the footer.
 
+### 3.1a English version (`public/en/`)
+
+- Every public page has an English counterpart at the same address under `/en/` (`/en/word/<slug>.html`,
+  `/en/#/word/88-1`). The ayat and the headwords stay in Arabic; the interface, the meanings, the source line and the
+  legal pages are English. The button in the header opens the same page in the other language, and the two name each
+  other with `hreflang`. Settings and progress are shared (same `localStorage`).
+- `scripts/publish-build.mjs` writes all of `public/en/` in the same run as the Arabic pages, so nothing there is edited
+  by hand. The texts are in `shared/english.js`: `APP` pairs an Arabic text of `public/index.html` with its English,
+  `STATIC` is for the static pages, `LEGAL` for the legal pages, `MEANINGS` for the words. The interface scripts
+  (`word-view.js`, `player.js`, `install.js`) carry both languages and pick by `<html lang>`.
+- A translation is tied to the exact Arabic meaning by a short key. When the owner changes a meaning or adds a word, the
+  English page shows the Arabic meaning until it is translated again, and the Publish log lists the word (runbook
+  10.11). A missing translation never stops a Publish.
+- A text changed in `public/index.html` must be changed in `APP` too (`test/english.test.js` fails otherwise).
+
+### 3.1b Interface rules (permanent; they hold for every change to the site)
+
+New work uses the shared tokens and rules below, never its own numbers. `test/nested-boxes.test.js` checks rule 1.
+
+1. **A box inside a card** (a lit row in the search, the surah list or a surah's words). Tokens in `public/index.html`:
+   `--nr` 36px, `--ng` 10px, `--np` 20px.
+   - The gap between the box and the card's edge is the same on all four sides: `--ng`. It stays between 8 and 12 px:
+     less reads as a double border (the card's rim takes 1.5 px of it), more as a separate element.
+   - The corners are parallel: inner radius = card radius - gap (`calc(var(--nr) - var(--ng))`), never the same number.
+   - The content sits twice the gap from the box's edge (`--np`), the same at the start and at the end.
+   - One border only: the card has the rim, the box is a quiet tint with no border and no shadow.
+   - A pill that slides in its own track (tabs, appearance) keeps 5 px, with the same radius formula.
+2. **Hover.** Raised things (cards, glass buttons) lift; flat things (tabs, rows, options, footer links) take a 14% accent
+   tint; pills that are tinted already go from 14% to 26%. Things that look alike react alike. Every hover is inside
+   `@media(hover:hover)`, and nothing is reachable by hover only.
+3. **Sliding pills** move with `pillMove()` only, like Instagram's bar on iOS 26: one plain pill slides under the items on a
+   spring (0.42 s), passes its place by about 2% of the way and settles. No lens, no magnified copy of the labels, no second
+   look on the way (one exception: the bottom bar, below), and no background on the item under the mouse (only its text changes colour): one pill is seen at a time. A press gives the item its chosen colour at once; the bar itself never moves or changes size on a touch, and a label keeps its weight when it is chosen, so its width stays the same. The same for
+   every option and every distance.
+   **The bottom bar on a phone or a tablet** is the one exception (owner decision, 2027-01-01), like WhatsApp's on iOS 26
+   (`public/nav-glass.js`). The bar, its tabs and its edge keep their place and size. At rest the chosen tab is a lighter
+   patch inside the glass, with no border and no shadow. While a finger is on the bar, and while the patch travels, the
+   patch is a clear lens that reaches 6 px over the top and the bottom of the bar; 0.3 s after the release it is the quiet
+   patch again. The bar and the lens are one piece of glass with one outline: the bar's edge stops where the lens begins,
+   and the lens has no shadow; over the bar its polished edge shows only as a hair of light, strongest at two corners.
+   What is under the lens is seen only through it, like through real glass: a tab is cut at the lens's edge and never leans
+   or stretches as a whole. The same tabs are drawn inside the lens pixel by pixel (WebGL, in Safari too): clear and 14%
+   larger in the middle, bent at the rim: it gathers what lies just outside, so between two tabs both are seen, and at
+   the very edge the picture turns over. Inside it every icon is solid and in the chosen colour; outside it, while it is
+   held, every tab has the plain colour. Its glass is as light as the bar and never shows the words of the page behind
+   it, only their colour. Its names have a soft halo, so they stay readable over any page. Each pixel adds up 24 colours
+   of light, and each colour bends by its own amount: the rim parts them into a rainbow that follows what is under it and
+   how the lens moves.
+   It is never a coloured border or a tint. The page behind the bar bends only in Chromium (an SVG displacement filter).
+   Without WebGL the patch just slides.
+   Calm motion and reduced motion: no lens and no colours, only the patch. The desktop bar and the settings keep the plain pill.
+4. **Focus.** A key press shows the 2 px accent ring; a mouse or touch press does not (`data-ptr` on `<html>`).
+5. **Touch.** A target is at least 44 px each way, with 8 px between neighbouring buttons.
+6. **Nothing jumps.** A mark, icon or number that appears later has its place kept from the start.
+7. **Text.** One size for equal items, a line is never cut, contrast is WCAG AA (4.5:1, large text 3:1) in all five
+   palettes, day and night.
+8. **Motion** respects "calm motion" (`.cm`) and `prefers-reduced-motion`.
+   **Icons** are one family: a 24 grid, round ends and joins, lines about 1.4 px on screen, one drawing per meaning. Each
+   answers a hover, a key focus or a press with a small move that says what it does (`--m`, or `.im` for drawn ones);
+   it never disappears or cuts on the way.
+9. **Before a change is shown:** look at it at 360, 390, 834, 1280 and 1440 px, day and night, Arabic and English.
+
 ### 3.2 Service worker (`public/sw.js`)
 
-- Cache name: **`ghareeb-pwa-v52`**. On install it precaches `/`, `/index.html`, `/favicon.svg` (the header logo) and the icons, `/css/app.css`,
+- Cache name: `ghareeb-pwa-vN`. On install it precaches `/`, `/index.html`, `/favicon.svg`, the header logos and the icons, `/css/app.css`,
+  the interface scripts (`word-view`, `glass`, `player`, `scene`, `deck`, `cursor`), `/headwords.json`,
   `/theme-boot.js`, `/quiz-core.js`, `/word-gap.js`, `/qfont.js`, `/qtext.js`, `/qcf.js`, `/qcf-dom.js`, `/qcf.css`,
   `/qcf-v2.json`, `/fonts/fonts.css`, the Hafs and Amiri font files, `/words.json` and `/challenge.json`. The QCF V2
-  page fonts (`/fonts/qcf-v2/`) are cached on first use and then served from the cache. It calls `skipWaiting()`; on activate it deletes every other
-  cache and calls `clients.claim()`.
+  page fonts (`/fonts/qcf-v2/`) are cached on first use in `ghareeb-fonts-v1`, which a version bump keeps. It calls `skipWaiting()`; on activate it deletes every other
+  `ghareeb-pwa-` cache and calls `clients.claim()`.
 - Fetch handling: only same-origin `GET`. **`/admin` and `/admin/*` are never handled** (always network).
-  Navigations are network-first, falling back to the cached page, then `/index.html`, then a small offline page (503).
+  Navigations are network-first, falling back to the cached page, then `/index.html` (`/en/` for an English page), then a small offline page (503).
+  `/en/` and `/en/meanings.json` are cached on install only when an English page is open.
   `words.json`, `challenge.json`, `qcf-v2.json` and any `.js` or `.css` are network-first with `cache: 'no-cache'`, falling back to
-  the cache. Everything else is cache-first.
-- `test/public-isolation.test.js` pins the cache name (currently asserts `v50`) and checks the worker precaches no
+  the cache. Slow network: a page or a data file that takes over 3 s is served from the cache when it is there, and the
+  late answer is kept for the next visit; for 20 s after a page came from the cache, its scripts do too, so page and
+  scripts are of one version. Everything else is cache-first.
+- Recitations (`/audio/`) are not precached. The first play keeps the whole file in the separate cache
+  `ghareeb-audio-v2`, which survives a version bump (raise its number when a published recitation is corrected), and byte ranges are cut from it, so a played ayah plays offline.
+  The drawings (`/clips/`) work the same way in `ghareeb-clips-v6`; when a published drawing changes, raise that number and `CLIP_SET` in `word-view.js`. The oldest files go when there are more than 400
+  recitations or 120 drawing files.
+- `test/public-isolation.test.js` pins the cache name and checks the worker precaches no
   Firebase file. Bump the version on any release that changes cached files (runbook 10.6).
 
 ### 3.3 Content-Security-Policy and headers
@@ -217,7 +333,7 @@ Every path below is readable by admins only; the public site never reads Firesto
 
 | Path | Fields | Notes |
 |---|---|---|
-| `public/data` | `rev` (int), `surahs` (list, at most 114), `updatedAt` (timestamp), `by` (the writer's Firebase uid) | The words. Each surah entry: `surah` (name), `no` (surah number), `words`, `meanings`, `ayahs` (parallel lists by index), `source`. Each ayah: `label` and `segments`, each segment `{num, before, hl, after}` (`hl` is the highlighted word). |
+| `public/data` | `rev` (int), `surahs` (list, at most 114), `updatedAt` (timestamp), `by` (the writer's Firebase uid) | The words. Each surah entry: `surah` (name), `no` (surah number), `words`, `meanings`, `ayahs` (parallel lists by index), `source`. Each ayah: `label` and `segments`, each segment `{num, before, hl, after}` (`hl` is the highlighted word), and the optional fields below. |
 | `public/challenge` | `startDate` (null or `YYYY-MM-DD`), `releasedUpTo` (null or int), `schedule` (only when it has an entry: a list of 1 to 10 `{from, date, every}`), `days` (list, at most 366) | The 30-day plan. Each day `{d, w, reel...}`; `w` lists `[surahNo, word]` pairs. Release (owner decision, 2026-11): day N opens at 22:00 Africa/Cairo on `startDate` + (N - 1) days, for everyone; `releasedUpTo` opens days up to it at once (admin override); finishing a day never opens the next early. Schedule changes (owner decision, 2026-12): day N uses the last `schedule` entry with `from` <= N and opens at 22:00 Cairo on `date` + (N - `from`) x `every` days; days before the first entry follow `startDate`. Since 2026-12: `[{from: 18, date: "2026-12-12", every: 2}]` (day 18 on 12 Dec, day 30 on 5 Jan 2027). `validateSchedule` (`from` 2..days and increasing, `every` 1..7, a real date after the day before it) blocks the admin save and the publish build; the admin previews every date. One rule: `computeUnlocked` in `shared/challenge.js`, mirrored by `released()` in `public/index.html`, which re-checks at each opening time without a reload (`test/challenge-schedule.test.js`). |
 | `public/prev` | `rev`, `surahs`, `savedAt` | The last copy from before version history. The admin no longer writes it; kept as a last resort. |
 | `snapshots/{rev}` | `rev`, `surahs` | The full words of version `rev`. Create-only. |
@@ -225,6 +341,24 @@ Every path below is readable by admins only; the public site never reads Firesto
 | `config/admins` | `emails` (list of lowercase addresses, at most 50) | Extra admins. The owner is named in the rules, not here. **This document does not exist in production today** (single admin), which is normal. |
 | `admin/challengeNotes` | day number -> note text | The owner's private day notes («التدبر»). Never public; never in `challenge.json`. |
 
+- **Optional fields of a word**, kept inside its `ayahs[i]` entry, so they move with the word when the admin renames it or
+  moves it to another surah; an empty one is not stored:
+  - `source`: the word's own source line. Without it the site shows the surah's `source`.
+  - `also`: the other places of the same word, `[{no, label, segments}]` (`no` is the surah number). One word is one page and
+    counts once; its page shows a chip for each place («وردت في»), and it is listed in every surah of `also` too, with a link
+    that opens the page at that place (`#/word/<id>/<surah>-<ayah>` in the app, `/word/<slug>.html#<surah>-<ayah>`).
+  - `supplement` («ملحق»): a text below the meaning and its source, such as a hadith: `{header, text, badge, ayahRef}`. It shows
+    on the word page only (not in search, the quiz, the saved card or the share image). An ayah in `text` is written between
+    `﴿ ﴾`; it must be one whole ayah and `ayahRef` names it (`83:14`), because the page draws that ayah in the Mushaf's page
+    fonts in its place. The admin and the publish check both refuse anything else (`AyahCheck.supplement` in
+    `public/admin/ayah-check.js`). The English page shows it in Arabic under the label "Hadith"; an approved translation goes
+    into `SUPPLEMENTS` in `shared/english.js` and is then shown below it.
+  - `reelIg`, `reelTt`, `reelYt`: links to a video about this word. The word page shows them like the links of its
+    challenge day, and before them.
+  `data/approved-meanings.json` holds the 69 new meanings (with their sources) of words the site already had, and the first
+  supplement, as the owner approved them on 2026-12-28; its texts are copied, never edited.
+  `data/new-words.json` and `shared/new-words.js` hold the 206 words, the sources and the places added in 2026-12. A correction to one of
+  these words before the launch is made in the file (`words` are its positions in the ayah), then in `public/words.json`.
 - **`rev`:** every save of `public/data` raises `rev` by exactly 1, and writes `snapshots/{rev}` and `history/{rev}`
   in the same transaction. The rules enforce all of this (section 6).
 - **`baseline`:** the first save after version history was released (or after any write made outside the admin)
@@ -236,7 +370,7 @@ Every path below is readable by admins only; the public site never reads Firesto
 
 ### 4.2 Published JSON and how it is produced
 
-- `public/words.json`: a list of surahs `{surah, words, meanings, ayahs, source}` (no `no` field).
+- `public/words.json`: a list of surahs `{surah, words, meanings, ayahs, source}` (no `no` field; the optional fields of a word as in 4.1).
   `public/challenge.json`: `{startDate, releasedUpTo, schedule?, days}` (`schedule` only when it has an entry, so a challenge without one is unchanged). The private notes never appear in either
   (`scripts/check-private.ps1`, `test/privacy.test.js`).
 - **Today the published files are the committed ones.** `release.yml` deploys `public/` from `main`, including
@@ -269,7 +403,7 @@ Every path below is readable by admins only; the public site never reads Firesto
   challenge with an empty day too (challenge integrity, below), however Firestore was edited.
 - **Removal ceilings.** An automatic publish never removes more than 7 words: the plan refuses it and the build is run
   with `--max-removals 7`, on top of the 10% ceiling. A scheduled run that finds more removals than the 10% ceiling
-  allows (8 or more of 73 words today) fails and says how to go on: the owner reviews the removals and runs Publish by
+  allows (28 or more of 279 words today) fails and says how to go on: the owner reviews the removals and runs Publish by
   hand with `allow_removals` set to the exact number (and `removed_surahs`). That run always opens a pull request,
   never an automatic publish, and the build skips the 10% ceiling for it (`--owner-review`), because the owner reviews
   the pull request. The exact count must still match.
@@ -282,7 +416,7 @@ Every path below is readable by admins only; the public site never reads Firesto
 - **Its safeguards** (any failure stops it, with nothing written):
   - **strict shape:** no unknown keys, types and lengths checked, label format;
   - **removal guard:** checked against the committed `words.json`. The number of removed words must equal
-    `allow_removals` exactly, never more than 10% of the words (7 of 73) except in a pull request the owner asked for
+    `allow_removals` exactly, never more than 10% of the words (27 of 279) except in a pull request the owner asked for
     by hand (`--owner-review`), never more than 7 in an automatic publish (`--max-removals 7`), and a removed surah must
     be listed;
   - **challenge integrity:** the same number of days, every day has at least one word, and every reference resolves
@@ -300,6 +434,12 @@ Every path below is readable by admins only; the public site never reads Firesto
 
 ## 5. Admin panel (`public/admin/index.html`)
 
+- **The look:** the site's glass, colours and fonts, day and night (`public/admin/admin.css`; the owner lifted the old
+  "the admin keeps its look" condition on 2026-12-30). It follows the theme saved for the site on the device, and its
+  day / night button (`gqMode` in `theme-boot.js`) changes that same record. The sections are a bar at the bottom of a
+  phone and in the header from 1024 px.
+- **The word editor** also holds the optional fields of a word: its source, the other places it appears in, and its video
+  links (section 4.1).
 - **Sign-in:** Google sign-in through Firebase Auth (`signInWithPopup`, falling back to `signInWithRedirect` when popups
   are blocked). The page loads the Firebase web SDK **10.14.1** from `https://www.gstatic.com/firebasejs/10.14.1/`.
   If `window.FIREBASE_CONFIG` is missing it runs in a **demo mode** that stores changes in `localStorage` only
@@ -327,7 +467,7 @@ Every path below is readable by admins only; the public site never reads Firesto
   on different reads, so a plain `JSON.stringify` comparison saw unchanged words as "changed" and caused false
   conflicts and refused saves. Fixed in `5617e7a` (PR #7). Stored Quran text is compared exactly and never
   normalized.
-- **Version history and restore:** the Tools tab («أدوات») has the version history («سجل النسخ»). It lists
+- **Version history and restore:** the Tools section («الأدوات») has the version history («سجل النسخ»). It lists
   `history/` rows, shows what changed between versions (`public/admin/history-logic.js`), and can restore a version.
   A restore is a **new** version with `kind: "restore"` and `restoredFrom`, never an overwrite. Nothing in the
   history can be changed or deleted, even by the owner. The old Undo button was removed with this change (`ab2ef6c`).
@@ -667,7 +807,7 @@ sources, headwords or the word list yourself (section 11).**
      in the admin removes its challenge references itself; a reference to a missing word now comes only from an import,
      a restore or a challenge edit: fix the day in the Challenge tab. "Day N has no words" means a day was emptied
      outside a delete (an import, a restore or a direct edit): add a word to it in the Challenge tab;
-   - **more removals than the ceiling** (8 or more of 73 words today): the run summary gives the exact count. Review
+   - **more removals than the ceiling** (28 or more of 279 words today): the run summary gives the exact count. Review
      the removals in the admin's version history, then run Publish by hand (Actions > Publish > Run workflow, on
      `main`) with `allow_removals` set to that count and `removed_surahs` to any removed surah numbers. That opens the
      PR (step 3) and never publishes by itself; a count that does not match exactly fails;
@@ -764,6 +904,31 @@ Instagram reel, TikTok video and YouTube Short on the owner's profiles, writes t
   links pass the admin, the publish build and the site's buttons) and `test/reel-links-cmd-emulator.test.js` (the
   command against the Firestore emulator).
 
+### 10.11 Translating a new or changed meaning
+
+1. The log of the publish build lists each word without a current translation as `slug [key]`.
+2. In `MEANINGS` in `shared/english.js`, set that slug to `["<key>", "<the English meaning>"]`. The owner approves the text.
+3. Rebuild the pages, run `node --test test/english.test.js`, and open a pull request.
+
+### 10.12 Adding the words and the approved meanings of 2026-12 to Firestore (owner, once, at the launch of the redesign)
+
+The script writes the 206 new words, every word's own source, the 69 approved meanings and the supplement
+(`data/new-words.json`, `data/approved-meanings.json`). An approved meaning replaces only the meaning it was approved
+against (`oldMeaning`). Any other change to an existing word stops it, with no write.
+
+The new code reads the old data, but the code before it refuses the new fields, so the code goes live first. Nobody edits
+in `/admin/` between steps 1 and 5.
+
+1. Turn Publish off: Actions > Publish > ... > Disable workflow. A scheduled run between the next steps would see the words
+   missing in Firestore as removals.
+2. Merge the redesign's pull request; Release deploys it with the new `words.json`.
+3. `node scripts/add-words-firestore.mjs --dry-run`: it backs up `public/data`, adds to the document as it is now, and must
+   say "69 meanings, 1 supplement" and end with "every check passed". Any `STOP` line: stop here, the live site is already right.
+4. `node scripts/add-words-firestore.mjs --apply --confirm` writes it in one transaction with its history row.
+5. Turn Publish on again. Its next run finds no change in the words and only records the new revision.
+
+To undo the data: restore the version before it in the admin's history. To undo the site: 10.8.
+
 ## 11. Hard rules for any agent or developer
 
 These are also in `AGENTS.md`.
@@ -782,6 +947,12 @@ These are also in `AGENTS.md`.
 - Don't stop mid-step during a release step. When blocked, report and wait.
 - Never commit or deploy `data/challenge-notes-private.json`, and never put its content in any public file or document.
 - Refer to people by role (owner, admin), not by name or e-mail address.
+- **Drawings, permanent religious rule.** Never depict or symbolise Allah, any prophet (including the Prophet (peace be upon him), not even as a
+  light), the Companions, angels, Satan or the unseen (Paradise, Hell, sijjin, illiyyun...). No shape that reads as a
+  cross. Such words use the watch-the-video card.
+- **Reciters, permanent rule.** Never add السديس, العفاسي or العجمي. A reciter is shown only when every needed ayah exists
+  and has been checked (`shamsan` stays hidden until then). Recitations are served from this site only, never
+  hot-linked.
 
 ## 12. Decision log
 
@@ -805,6 +976,8 @@ Releases and major changes, newest last. Dates are merge dates on `main`.
 | 2026-11-07 | `77097f1` (#25) | **D-6: automatic publish.** Publish runs every 15 minutes; edits, additions, challenge changes and at most 7 words removed by admin saves are committed to `main` and deployed through Release; larger removals, imports and restores open a PR. A delete in the admin removes its challenge references in the same save; one that would leave a day with no words is blocked, and the build refuses an empty day. A manual run with an exact `allow_removals` always opens a PR and may pass the 10% ceiling. The smoke check takes its word page from `words.json`. Keepalive re-enables Publish and Backup monthly | Owner decision: admin edits and deletions go live without a manual Publish step; saving or confirming a delete in the admin is the approval |
 | 2026-11-12 | `618fc31` (#29) | **QCF V2:** every ayah is drawn with the glyphs of its printed Madinah Mushaf page (KFGQPC page fonts V2, pages 582-604, `public/fonts/qcf-v2/`), from the table `public/qcf-v2.json` and `public/qcf.js`; Hafs v22 stays the fallback; stored text unchanged | Owner decision: the ayat look exactly as printed in the Mushaf |
 | 2026-11-12 | (owner decision) | **QCF V2 font licence: the owner chose to proceed** with serving the page fonts on the live site and committing them to the public repository. The font files carry no licence text, and the Complex's official download could not be reached to compare them (`public/fonts/qcf-v2/SOURCE.md`) | The owner's decision, 2026-11-12, made with that known |
+| not merged | branch `redesign-2026` | New look on every public page (glass, colours, navigation, headwords in Mushaf glyphs), a drawing for 87 words, recitation with a choice of reciter. An English version under `/en/` (section 3.1a). A first visit opens in night, the turquoise palette and the clearest glass (it was day and medium glass); saved settings stay. Preview only until the challenge ends | Owner's redesign brief (SPEC approved 2026-12). `?days=open` on localhost or a preview channel shows the challenge with every day open; it does nothing on the live site |
+| not merged | branch `redesign-2026` (owner decision, 2026-12-28) | New meanings and sources for 69 of the 73 first words, exactly as the owner approved them (`data/approved-meanings.json`), and the optional supplement of a word («ملحق»), first used for `al-mutaffifin-14`. Written to Firestore at the launch (runbook 10.12) | Simpler, more exact wording, and the hadith that explains the word |
 
 Decisions not to do something:
 - **SEC-2 (import skips the ayah check): not fixed as a security issue.** The owner is the only editor and is

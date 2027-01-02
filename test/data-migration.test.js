@@ -72,13 +72,15 @@ test('every challenge reference (every day, one ref per word) resolves against t
     total += 1;
     refs.add(Number(ref[0]) + '::' + normalizeArabic(ref[1]));
   }));
-  assert.strictEqual(total, WORD_COUNT, 'challenge must reference every word once in total');
-  assert.strictEqual(refs.size, WORD_COUNT, 'challenge references must be unique');
+  // the 206 words of data/new-words.json are not in the challenge; every other word is, once
+  const added = require('../data/new-words.json').new.length;
+  assert.strictEqual(total, WORD_COUNT - added, 'challenge must reference every word of its own once in total');
+  assert.strictEqual(refs.size, total, 'challenge references must be unique');
 
   const missing = [...refs].filter((r) => !keys.has(r));
   assert.deepStrictEqual(missing, [], 'every challenge reference must resolve against migrated data');
   const extra = [...keys].filter((k) => !refs.has(k));
-  assert.deepStrictEqual(extra, [], 'every migrated word must be assigned to exactly one challenge day');
+  assert.strictEqual(extra.length, added, 'only the added words are outside the challenge');
 
   const surahNos = new Set(doc.surahs.map((s) => s.no));
   const unknown = challenge.days.flatMap((d) => d.w || []).filter((ref) => !surahNos.has(Number(ref[0])));

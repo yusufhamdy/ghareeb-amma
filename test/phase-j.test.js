@@ -8,7 +8,7 @@
  * ASCII-only; Arabic only as \uXXXX escapes if needed.
  */
 const test = require("node:test");
-const { appReady } = require("../scripts/ci/settle.cjs");
+const { appReady, transitionsDone } = require("../scripts/ci/settle.cjs");
 const { timingTest } = require("../scripts/ci/timing.cjs");
 const assert = require("node:assert");
 const fs = require("fs");
@@ -86,6 +86,7 @@ const ROUTES = [
   ["surahs", "#/surahs", "#app .list"],
   ["surah", "#/surah/78", "#app .shd"],
   ["word", "#/word/78-0", "#app .acts"],
+  ["word with a drawing", "#/word/87-0", "#app .sc"],
   ["day", "#/day/1", "#dw .dcard"],
   ["challenge", "#/challenge", "#app .card"],
   ["quiz", "#/quiz", "#app .card"],
@@ -131,10 +132,13 @@ test("K4: every route blurs at most six surfaces, and the large cards still blur
       assert.ok(r.total <= 6, name + " has " + r.total + " blurred surfaces (max 6)");
       assert.ok(r.visible <= 6, name + " has " + r.visible + " visible blurred surfaces (max 6)");
     }
-    await goHash(page, "#/word/78-0", "#app .acts");
+    await goHash(page, "#/quiz", "#app .card");
     const card = await page.$eval("#app .card", (el) => getComputedStyle(el).backdropFilter);
-    assert.ok(card && card !== "none", "the word card still blurs");
-    const nav = await page.$eval("nav.g", (el) => getComputedStyle(el).backdropFilter);
+    assert.ok(card && card !== "none", "the quiz card still blurs");
+    await goHash(page, "#/word/87-0", "#app .sc");
+    const beside = await page.$$eval("#app .wpb .g", (els) => els.map((el) => getComputedStyle(el).backdropFilter));
+    assert.ok(beside.length && beside.every((f) => f === "none"), "no backdrop filter next to a playing drawing (it leaves streaks in Chromium)");
+    const nav = await page.$eval("#nv .gls", (el) => getComputedStyle(el).backdropFilter);
     assert.ok(nav && nav !== "none", "the nav still blurs");
     await page.close();
   } finally { await e.close(); }
@@ -150,15 +154,21 @@ test("K4: leaving a route leaves no interval, oscillator or rAF loop alive", { t
     await page.waitForSelector("#rou", { timeout: 5000 });
     const live = await page.evaluate(() => window.__K4.iv.size);
     assert.ok(live >= 1, "the roulette really starts an interval (got " + live + ")");
-    await page.evaluate(() => { location.hash = "#/"; });
-    await page.waitForSelector("#app .sb", { timeout: 20000 });
-    await page.waitForTimeout(120);
+    await goHash(page, "#/surahs", "#app .list.sl .row");
     const after = await page.evaluate(() => ({ iv: window.__K4.iv.size, osc: window.__K4.osc, rou: !!document.getElementById("rou") }));
     assert.strictEqual(after.iv, 0, "no interval survives the route change");
     assert.strictEqual(after.osc.c - after.osc.s, 0, "no oscillator is left running");
     assert.strictEqual(after.rou, false, "the roulette element is removed");
+    // the home deck's timer runs only while the home is shown
+    await goHash(page, "#/", "#app .deck .cd");
+    assert.ok(await page.evaluate(() => window.__K4.iv.size) >= 1, "the deck's timer runs on the home page");
+    await goHash(page, "#/surahs", "#app .list.sl .row");
+    await page.waitForTimeout(400);
+    assert.strictEqual(await page.evaluate(() => window.__K4.iv.size), 0, "the deck's timer stops when the home is left");
     for (const [name, hash, sel] of [["day", "#/day/1", "#dw .dcard"], ["challenge", "#/challenge", "#app .card"]]) {
       await goHash(page, hash, sel);
+      await transitionsDone(page, "#nv"); // the bar's lens travels to the new tab first
+      await page.waitForFunction(() => getComputedStyle(document.querySelector("#nv .glv")).getPropertyValue("--p").trim() === "0.000");
       const a = await page.evaluate(() => window.__K4.raf);
       await page.waitForTimeout(300);
       const b = await page.evaluate(() => window.__K4.raf);
@@ -208,30 +218,26 @@ timingTest("K4: at 4x CPU no navigation over 200ms, TBT under 300ms, and a clean
   } finally { await e.close(); }
 });
 
-test("K4b: the action rows only clip while the search collapses, so button shadows are not cut", { timeout: 120000 }, async (t) => {
+test("K4b: searching leaves the deck, the challenge and the strip in place; button shadows are never cut", { timeout: 120000 }, async (t) => {
   const e = await envOrSkip(t);
   if (!e) return;
   try {
     const page = await open(e, { mode: "light", pal: "def", gl: 3, style: "glass", gv: 2, snd: false, cm: false });
-    const rest = await page.evaluate(() => {
-      const a = document.querySelector("#app .acts");
-      const s = document.querySelector(".strip");
-      return { acts: getComputedStyle(a).overflow, clip: getComputedStyle(a).overflowClipMargin, strip: s ? getComputedStyle(s).overflow : "n/a" };
-    });
-    assert.strictEqual(rest.acts, "visible", "the action row does not clip at rest (got " + rest.acts + ")");
-    assert.ok(rest.strip === "visible" || rest.strip === "n/a", "the strip does not clip at rest (got " + rest.strip + ")");
+    const shown = () => page.evaluate(() => [".hmd", ".hmc", ".strip"].filter((s) => document.querySelector("#app " + s).getClientRects().length));
+    assert.deepStrictEqual(await shown(), [".hmd", ".hmc", ".strip"], "all three show at rest");
+    await page.fill("#q", "\u0627");
+    await page.waitForSelector("#res .row", { timeout: 5000 });
+    assert.deepStrictEqual(await shown(), [".hmd", ".hmc", ".strip"], "all three stay while searching");
+    await page.fill("#q", "");
+    await page.waitForTimeout(80);
+    assert.deepStrictEqual(await shown(), [".hmd", ".hmc", ".strip"], "and once the search clears");
+
+    await goHash(page, "#/word/78-0", "#app .acts");
+    assert.strictEqual(await page.$eval("#app .acts", (el) => getComputedStyle(el).overflow), "visible", "the action row does not clip");
     await page.hover('#app .acts [data-a="rnd"]');
     await page.waitForTimeout(300);
     const shadow = await page.$eval('#app .acts [data-a="rnd"]', (el) => getComputedStyle(el).boxShadow);
     assert.ok(shadow && shadow !== "none", "the hover shadow is painted");
-    await page.fill("#q", "\u0627");
-    await page.waitForTimeout(80);
-    const searching = await page.evaluate(() => getComputedStyle(document.querySelector("#app .acts")).overflow);
-    assert.strictEqual(searching, "hidden", "the action row clips while collapsing (got " + searching + ")");
-    await page.fill("#q", "");
-    await page.waitForTimeout(80);
-    const back = await page.evaluate(() => getComputedStyle(document.querySelector("#app .acts")).overflow);
-    assert.strictEqual(back, "visible", "the action row stops clipping once the search clears (got " + back + ")");
     await page.close();
   } finally { await e.close(); }
 });
@@ -268,14 +274,14 @@ timingTest("K4c: a burst of typing is coalesced into one result rebuild instead 
       }
     }, ["\u0627", "\u0644", "\u0644", "\u0647", "\u0645", "\u0627"]);
     // Feedback stays instant even though the list render is deferred.
-    assert.ok(await page.evaluate(() => document.body.classList.contains("searching")), "the collapse reacts on the first key");
+    assert.ok(await page.evaluate(() => document.body.classList.contains("searching")), "the search reacts on the first key");
     // Only the trailing keystroke should have rebuilt the list.
     const writes = await page.evaluate(() => window.__RESW);
     assert.ok(writes <= 2, "six keys caused " + writes + " result rebuilds (max 2)");
     // And the results do arrive once typing pauses.
     await page.fill("#q", "");
     await page.fill("#q", "\u0627");
-    await page.waitForSelector("#res .list.rs .row", { timeout: 5000 });
+    await page.waitForSelector("#res .row", { timeout: 5000 });
     const rows = await page.evaluate(() => document.querySelectorAll("#res .row").length);
     assert.ok(rows > 0, "the results still render after a pause (got " + rows + " rows)");
     await page.close();

@@ -3,8 +3,8 @@
  * install-banner.test.js - the "install the app" banner and footer link (public/install.js).
  *
  * Unit: the user agent decides the banner kind (Android Chrome, iOS 26 and iOS 18 Safari, Instagram, TikTok,
- * Facebook, other iPhone browsers, desktop). Browser: the banner opens once per browser session and stays closed
- * after X for that session, opens again in a new session, never shows when installed, sits above the bottom nav,
+ * Facebook, other iPhone browsers, desktop). Browser: the banner opens by itself after a delay, never while an ayah
+ * plays, twice at most and 30 days apart, closes with X, "not now" or Escape, never shows when installed, sits above the bottom nav,
  * has a 44x44 close button lined up with the logo and the title, the Android prompt runs on "install" and hides on
  * appinstalled, the footer link shows only where install is possible and reopens the banner, the arrows keep clear of
  * the card, the nav and the header, the step numbers read "1." right to left, and the arrow does not move with reduced
@@ -83,7 +83,9 @@ function staticServer(root) {
 
 // standalone: the page runs as the installed app (display-mode standalone and navigator.standalone).
 function initScript(opts) {
-  let s = opts.static ? "" : "if(location.pathname==='/index.html'){window.__WORDS__=" + WORDS_JSON + ";window.__CH__=[];}";
+  // the banner's 8 s wait is skipped, its other timers are not
+  const wait = "{const st=window.setTimeout;window.setTimeout=(f,d,...a)=>st(f,d===8000&&!window.__wait?0:d,...a);}";
+  let s = wait + (opts.static ? "" : "if(location.pathname==='/index.html'){window.__WORDS__=" + WORDS_JSON + ";window.__CH__=[];}");
   if (opts.standalone) {
     s += "(()=>{const mm=window.matchMedia.bind(window);window.matchMedia=(q)=>/display-mode:\\s*standalone/.test(q)?Object.assign(mm('(min-width:0px)'),{matches:true,media:q}):mm(q);" +
       "Object.defineProperty(navigator,'standalone',{get:()=>true});})();";
@@ -111,11 +113,13 @@ const firePrompt = (page) => page.evaluate(() => {
   e.prompt = () => { window.__prompted++; return Promise.resolve(); };
   e.userChoice = Promise.resolve({ outcome: "accepted" });
   window.dispatchEvent(e);
+  return new Promise((r) => setTimeout(r, 30)); // the banner opens in a later task
 });
 
 // The banner and its geometry; arrows are measured at rest (their animation removed for the measurement).
 const state = (page) => page.evaluate(() => {
   const b = document.getElementById("inst");
+  if (b) b.getAnimations().forEach((x) => x.finish()); // measured at rest, after it has risen
   const r = (e) => { if (!e) return null; const x = e.getBoundingClientRect(); return { top: x.top, bottom: x.bottom, left: x.left, right: x.right, w: x.width, h: x.height, cy: x.top + x.height / 2 }; };
   const fi = document.querySelector("footer .fi");
   const ars = [...document.querySelectorAll(".inst-ar")];
@@ -143,6 +147,7 @@ const state = (page) => page.evaluate(() => {
     digits,
     go: b && b.querySelector(".inst-go") ? b.querySelector(".inst-go").textContent : null,
     goBox: b ? r(b.querySelector(".inst-go")) : null,
+    goLines: b && b.querySelector(".inst-go") ? (() => { const range = document.createRange(); range.selectNodeContents(b.querySelector(".inst-go")); return new Set([...range.getClientRects()].map((x) => Math.round(x.top))).size; })() : null,
     x: b ? Object.assign(r(b.querySelector(".inst-x")), { label: b.querySelector(".inst-x").getAttribute("aria-label") }) : null,
     xc: b ? r(b.querySelector(".inst-xc")) : null,
     lg: b ? r(b.querySelector(".inst-lg")) : null,
@@ -150,9 +155,10 @@ const state = (page) => page.evaluate(() => {
     title1,
     titleBox: b ? r(b.querySelector(".inst-t")) : null,
     titleLines: b ? Math.round(b.querySelector(".inst-t").getBoundingClientRect().height / parseFloat(getComputedStyle(b.querySelector(".inst-t")).lineHeight)) : null,
-    logo: b ? b.querySelector(".inst-lg").getAttribute("src") : null,
+    logo: b ? getComputedStyle(b.querySelector(".inst-lg")).backgroundImage : null,
+    no: b ? r(b.querySelector(".inst-no")) : null,
     box: r(b), nav: r(document.getElementById("nv")), vh: innerHeight,
-    header: r(document.querySelector("header .logo")), gear: r(document.getElementById("gear")),
+    header: r(document.querySelector("header .lgx")), gear: r(document.getElementById("gear")),
     arrows: ars.map((a) => a.className.replace("inst-ar inst-ar-", "")), arrowRects,
     arrowAnim: anim,
     link: fi ? getComputedStyle(fi).display !== "none" : null,
@@ -163,20 +169,22 @@ const state = (page) => page.evaluate(() => {
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, msg + " (" + a.toFixed(1) + " vs " + b.toFixed(1) + ")");
 const apart = (a, b, gap) => a.right + gap <= b.left || b.right + gap <= a.left || a.bottom + gap <= b.top || b.bottom + gap <= a.top;
 
-// The close button looks and sits the same in every state: a 32px circle in a 44x44 target, as far from the top and
+// The close button looks and sits the same in every state: a 34px circle in a 44x44 target, as far from the top and
 // left edges as the logo is from the top and right ones, centred on the title's first line. Android: the install button
 // on its own row under the title, its text on one line, so the title keeps its width.
 function checkClose(s) {
   assert.strictEqual(s.x.label, CLOSE);
   assert.ok(s.x.w >= 44 && s.x.h >= 44, "close target " + s.x.w + "x" + s.x.h);
-  assert.deepStrictEqual([s.xc.w, s.xc.h], [32, 32], "the visible circle");
+  assert.deepStrictEqual([s.xc.w, s.xc.h], [34, 34], "the visible circle");
   near(s.xc.left - s.box.left, s.box.right - s.lg.right, 1.5, "side inset: the circle like the logo");
   near(s.xc.top - s.box.top, s.lg.top - s.box.top, 1.5, "top inset: the circle like the logo");
   near(s.xc.cy, s.title1.cy, 2.5, "the circle centred on the title's first line");
   if (s.kind === "prompt") {
     assert.ok(s.goBox.top >= s.titleBox.bottom, "the install button on its own row, under the title");
     near(s.goBox.right, s.titleBox.right, 1, "the button lines up with the title's start");
-    assert.strictEqual(s.goBox.h, 40, "the button text on one line");
+    assert.strictEqual(s.goLines, 1, "the button text on one line");
+    assert.ok(s.no.h >= 44 && Math.abs(s.no.top - s.goBox.top) < 1 && s.no.left >= s.box.left, "\"not now\" beside it, inside the card");
+    assert.ok(s.goBox.h >= 44, "the install button is a full target (" + s.goBox.h + ")");
     assert.ok(s.titleLines <= 2, "the title keeps its width (" + s.titleLines + " lines)");
   }
 }
@@ -197,13 +205,13 @@ test("browser: banner per kind, session show/hide, standalone, footer link", { t
   const base = "http://127.0.0.1:" + server.address().port;
   const phone = (ua) => browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: ua });
   try {
-    await t.test("iOS 26 Safari: steps, arrow to the bottom right, X, once per session", async () => {
+    await t.test("iOS 26 Safari: steps, arrow to the bottom right, X, then not again for 30 days", async () => {
       const ctx = await phone(UA.ios26);
       const page = await open(ctx, base);
       const s = await state(page);
       checkSteps(s, "ios26");
       assert.strictEqual(s.go, null);
-      assert.strictEqual(s.logo, "/icon-192.png?v=2", "the site logo");
+      assert.match(s.logo, /logo-(day|night)-neo\.svg/, "the mark of the header logo");
       checkClose(s);
       assert.deepStrictEqual(s.arrows, ["end"]);
       const a = s.arrowRects[0];
@@ -217,7 +225,7 @@ test("browser: banner per kind, session show/hide, standalone, footer link", { t
       assert.strictEqual((await state(page)).shown, false, "X hides it");
       await page.reload({ waitUntil: "load" });
       await appReady(page);
-      assert.strictEqual((await state(page)).shown, false, "hidden for the rest of the visit");
+      assert.strictEqual((await state(page)).shown, false, "not on the next page");
       assert.ok((await state(page)).link, "the footer link stays");
       await page.click("#app .ft .fi");
       const again = await state(page);
@@ -225,9 +233,27 @@ test("browser: banner per kind, session show/hide, standalone, footer link", { t
       assert.strictEqual(await page.evaluate(() => location.hash), "", "the link does not route");
       await ctx.close();
 
+    });
+
+    await t.test("twice at most, 30 days apart; not while an ayah plays; Escape closes it", async () => {
+      const ctx = await phone(UA.ios26);
+      const page = await open(ctx, base);
+      const days = (n) => page.evaluate((n) => { const s = JSON.parse(localStorage.getItem("gq-inst")); s.t = Date.now() - n * 864e5; localStorage.setItem("gq-inst", JSON.stringify(s)); }, n);
+      const reopen = async () => { await page.reload({ waitUntil: "load" }); await appReady(page); return (await state(page)).shown; };
+      assert.ok((await state(page)).shown, "the first time");
+      await page.keyboard.press("Escape");
+      assert.strictEqual((await state(page)).shown, false, "Escape closes it");
+      await days(29);
+      assert.strictEqual(await reopen(), false, "29 days later");
+      await days(31);
+      assert.strictEqual(await reopen(), true, "31 days later");
+      await days(400);
+      assert.strictEqual(await reopen(), false, "never a third time");
+      await ctx.close();
+
       const ctx2 = await phone(UA.ios26);
-      const next = await open(ctx2, base);
-      assert.strictEqual((await state(next)).kind, "ios26", "a new session shows it again");
+      await ctx2.addInitScript(() => document.addEventListener("DOMContentLoaded", () => document.documentElement.classList.add("gq-play")));
+      assert.strictEqual((await state(await open(ctx2, base))).shown, false, "it waits while an ayah plays");
       await ctx2.close();
     });
 
@@ -339,15 +365,15 @@ test("browser: banner per kind, session show/hide, standalone, footer link", { t
       await ctx.close();
     });
 
-    await t.test("static word and surah pages: the same banner and footer link, at the screen's bottom", async () => {
+    await t.test("static word and surah pages: the same banner and footer link, above the nav", async () => {
       for (const p of [WORD_PAGE, SURAH_PAGE]) {
         const ctx = await phone(UA.ios26);
         const page = await open(ctx, base, { static: true, path: p });
         const s = await state(page);
         checkSteps(s, "ios26");
         checkClose(s);
-        assert.strictEqual(s.solo, true, "no nav on this page");
-        assert.ok(s.arrowRects[0].bottom + 6 <= s.vh, "the arrow stays on screen");
+        assert.strictEqual(s.solo, false, "the page has the nav");
+        assert.ok(s.arrowRects[0].bottom + 6 <= s.nav.top, "the arrow stays above the nav");
         assert.ok(s.link, p + " footer link shown");
         await page.click(".inst-x");
         await page.click("footer .fi");
@@ -409,7 +435,7 @@ test("static pages: the install additions are the only change, outside every SEO
   const m = await import(pathToFileURL(path.join(__dirname, "..", "scripts", "publish-build.mjs")).href);
   const pages = ["word", "surah"].flatMap((d) => fs.readdirSync(path.join(PUBLIC, d)).filter((f) => f.endsWith(".html")).map((f) => d + "/" + f));
   assert.ok(pages.length > 50);
-  const ICONS = '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n';
+  const ICONS = '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">\n';
   const RIGHTS = '<a href="/rights/">' + "\u0627\u0644\u062D\u0642\u0648\u0642 \u0648\u0627\u0644\u0645\u0635\u0627\u062F\u0631" + "</a>";
   for (const p of pages) {
     const html = fs.readFileSync(path.join(PUBLIC, p), "utf8");
@@ -417,7 +443,7 @@ test("static pages: the install additions are the only change, outside every SEO
     assert.ok(html.includes(ICONS + m.INSTALL_HEAD_LINK), p + ": the manifest link follows the icons");
     assert.ok(html.indexOf(m.INSTALL_SCRIPT) < html.indexOf("</head>"), p + ": install.js in the head");
     assert.ok(html.includes(RIGHTS + m.INSTALL_FOOTER_LINK), p + ": the footer link follows the rights link");
-    assert.ok(/<meta name="theme-color" content="#F2F0E8">/.test(html), p + ": theme colour");
+    assert.ok(/<meta name="theme-color" content="#0A0E1D">/.test(html), p + ": theme colour");
     const seo = [
       ...html.match(/<title>[^<]*<\/title>/g), ...html.match(/<meta (name|property)="[^"]*" content="[^"]*">/g),
       ...html.match(/<link rel="canonical"[^>]*>/g), ...html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g),

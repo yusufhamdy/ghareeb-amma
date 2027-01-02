@@ -1,10 +1,10 @@
 "use strict";
 /*
- * share-images.test.js - every word page shares its own image, and the favicon is the green hizb star.
+ * share-images.test.js - every word page shares its own image, and the favicon is the tile of the logo.
  *   - each public/word/<slug>.html points og:image and twitter:image at /og/word/<slug>.png, with width 1200, height 630
  *     and alt; that file exists and is a 1200x630 PNG; there is no image without a page;
  *   - the generator writes the same tags, so a publish keeps them;
- *   - favicon.svg has the letter as a path (no web font, no text), the green palette only (one identity, also in
+ *   - favicon.svg has the letter as a path (no web font, no text), the logo's navy, gold and white only (one identity, also in
  *     dark browser tabs); favicon-32.png is 32x32;
  *   - the general image stays 1200x630.
  * ASCII only.
@@ -57,18 +57,18 @@ test("the generator writes the same word-page tags, and the general image for ot
     assert.strictEqual(files[k], fs.readFileSync(path.join(PUBLIC, k), "utf8"), k + " is what the generator writes");
   }
   const surah = Object.keys(files).find((k) => k.startsWith("surah/") && k.endsWith(".html"));
-  assert.strictEqual(meta(files[surah], "property", "og:image"), SITE + "/og-2026-10.png", "a surah page keeps the general image");
+  assert.strictEqual(meta(files[surah], "property", "og:image"), SITE + "/og-2027-01.png", "a surah page keeps the general image");
   assert.strictEqual(meta(files[surah], "property", "og:image:alt"), null);
 });
 
-test("the favicon: always the day green (no dark variant), the letter as a path", () => {
+test("the favicon: the tile of the logo (no dark variant), the letter as a path", () => {
   const svg = fs.readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8");
   assert.ok(!/<text|<image|font-family|@font-face|url\(http/.test(svg), "no text, image or web font");
   assert.ok(/<path class="f" d="M/.test(svg), "the letter is a path");
   assert.ok(!/prefers-color-scheme|@media/.test(svg), "no dark variant");
-  for (const c of ["#F2F0E8", "#1E6B50", "#8FCBAE", "#EBC98A"]) assert.ok(svg.includes(c), c + " in the design");
-  for (const c of ["#0A0E1F", "#9FB4FF", "#4B5BDB", "#2FB5A8"]) assert.ok(!svg.includes(c), c + " (the old night colours) is gone");
-  assert.strictEqual((svg.match(/<rect width="100" height="100" rx="22\.83"/g) || []).length, 3, "the background has the general icon's corner radius (21/92)");
+  for (const c of ["#1F2B58", "#FBFAF5", "#E9C37C"]) assert.ok(svg.includes(c), c + " in the design");
+  for (const d of svg.match(/ d="[^"]+"/g)) assert.ok(fs.readFileSync(path.join(PUBLIC, "logo-night.svg"), "utf8").includes(d), "the letter and its star are the logo's");
+  assert.strictEqual((svg.match(/<rect width="100" height="100" rx="24"/g) || []).length, 3, "the background has the logo's corners");
   assert.deepStrictEqual(pngSize(path.join(PUBLIC, "favicon-32.png")), [32, 32]);
   assert.strictEqual(fs.readFileSync(path.join(PUBLIC, "favicon-32.png"))[25], 6, "favicon-32.png has alpha, for its rounded corners");
 });
@@ -85,10 +85,12 @@ test("the general image has its new name everywhere, and the old file is gone", 
   const old = walk(PUBLIC).filter((f) => /\.(html|js|json|xml|css)$/.test(f) && /\/og\.png/.test(fs.readFileSync(f, "utf8")));
   assert.deepStrictEqual(old, [], "nothing in public/ points at /og.png");
   const home = fs.readFileSync(path.join(PUBLIC, "index.html"), "utf8");
-  assert.strictEqual(meta(home, "property", "og:image"), SITE + "/og-2026-10.png");
-  assert.strictEqual(meta(home, "name", "twitter:image"), SITE + "/og-2026-10.png");
+  assert.strictEqual(meta(home, "property", "og:image"), SITE + "/og-2027-01.png");
+  assert.strictEqual(meta(home, "name", "twitter:image"), SITE + "/og-2027-01.png");
 });
 
-test("the general image is 1200x630", () => {
-  assert.deepStrictEqual(pngSize(path.join(PUBLIC, "og-2026-10.png")), [1200, 630]);
+test("the general images are 1200x630, and the English pages show theirs", () => {
+  assert.deepStrictEqual(pngSize(path.join(PUBLIC, "og-2027-01-en.png")), [1200, 630]);
+  assert.strictEqual(meta(fs.readFileSync(path.join(PUBLIC, "en", "index.html"), "utf8"), "property", "og:image"), SITE + "/og-2027-01-en.png");
+  assert.deepStrictEqual(pngSize(path.join(PUBLIC, "og-2027-01.png")), [1200, 630]);
 });

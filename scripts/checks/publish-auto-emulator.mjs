@@ -33,8 +33,12 @@ const removeAt = (list, si, wi) => { for (const k of ["words", "meanings", "ayah
 const multi = WORDS.map((s, i) => [s.words.length, i]).filter(([n]) => n >= 2).map(([, i]) => i);
 // Every published word is used by a challenge day, and the build refuses a reference to a word that is gone. So a
 // delete is published together with the challenge edit that drops the word from its day, as the admin does it.
-const free = multi.map((si) => [si, 0]);
+
 const keyOf = (list, si, wi) => [build.surahNumber(list[si].surah), build.siteWordKey(list[si].words[wi])];
+// first words alone in their ayah: another word of the same ayah would take over the address
+const free = multi.filter((si) => WORDS[si].ayahs.filter((a) => a.label === WORDS[si].ayahs[0].label).length === 1).map((si) => [si, 0])
+  // and not the only word of their challenge day, which would be left empty
+  .filter(([si, wi]) => { const [no, key] = keyOf(WORDS, si, wi); return CH.days.every((d) => d.w.length > 1 || d.w[0][0] !== no || d.w[0][1] !== key); });
 const dropRefs = (ch, refs) => { const c = clone(ch); c.days.forEach((d) => { d.w = d.w.filter(([no, k]) => !refs.some(([n2, k2]) => n2 === no && k2 === k)); }); return chToFirestore(c); };
 
 function treeFiles(dir) {
@@ -119,7 +123,7 @@ try {
     ok(r.next === "commit and deploy", "commit and deploy (" + r.next + ")");
     const c = changed(before, treeFiles(path.join(work, "site")));
     const cm = c.filter((f) => f !== "sitemap.xml"); // the sitemap changes only when the build date differs from the page's stored date
-    ok(cm.length === 4 && cm.includes("words.json") && cm.includes("rev.json") && cm.includes(".sitemap-dates.json") && cm.filter((f) => f.startsWith("word/")).length === 1, "changed: " + c.join(", "));
+    ok(cm.length === 6 && cm.includes("words.json") && cm.includes("rev.json") && cm.includes(".sitemap-dates.json") && cm.includes("en/meanings.json") && cm.filter((f) => /^(en\/)?word\//.test(f)).length === 2, "changed: " + c.join(", "));
     ok(readJson(path.join(work, "site", "rev.json")).rev === PUBLISHED + 1, "rev.json is the new rev");
     const again = run(work);
     ok(again.next === "nothing", "the next run finds the site current (" + again.next + ")");
@@ -140,40 +144,42 @@ try {
     ok(!!red && red.destination === "/surah/" + surahSlug + ".html" && red.type === 301, "301 /word/" + slug + ".html -> " + (red && red.destination));
   });
 
-  await kase("8 words deleted in the admin, on 73 published words: no auto-publish; the 10% guard refuses the build", async (work) => {
+  // one word over the 10% ceiling
+  const COUNT = WORDS.reduce((n, s) => n + s.words.length, 0), OVER = Math.floor(COUNT / 10) + 1;
+  await kase(OVER + " words deleted in the admin, on " + COUNT + " published words: no auto-publish; the 10% guard refuses the build", async (work) => {
     let list = clone(WORDS); const steps = [];
-    for (let k = 0; k < 8; k++) { const si = list.findIndex((s) => s.words.length >= 2); list = removeAt(clone(list), si, 0); steps.push([PUBLISHED + 1 + k, "edit", list]); }
-    await seed({ list, rev: PUBLISHED + 8, steps });
+    for (let k = 0; k < OVER; k++) { const si = list.findIndex((s) => s.words.length >= 2); list = removeAt(clone(list), si, 0); steps.push([PUBLISHED + 1 + k, "edit", list]); }
+    await seed({ list, rev: PUBLISHED + OVER, steps });
     const before = treeFiles(path.join(work, "site"));
     const r = run(work);
     ok(r.plan && r.plan.mode === "pr", "planned: a pull request (" + (r.plan && r.plan.mode) + ")");
-    ok(r.next === "fail" && r.step === "build" && /more than the ceiling/.test(r.out), "the build refuses it: more than 10% of " + WORDS.reduce((n, s) => n + s.words.length, 0) + " words");
+    ok(r.next === "fail" && r.step === "build" && /more than the ceiling/.test(r.out), "the build refuses it: more than 10% of " + COUNT + " words");
     ok(changed(before, treeFiles(path.join(work, "site"))).length === 0, "nothing written");
   });
 
-  await kase("8 words deleted, on 73 published words: Publish run by hand with the exact count opens a pull request", async (work) => {
+  await kase(OVER + " words deleted, on " + COUNT + " published words: Publish run by hand with the exact count opens a pull request", async (work) => {
     let list = clone(WORDS); const steps = [], refs = [];
-    for (let k = 0; k < 8; k++) { const si = list.findIndex((s) => s.words.length >= 2); refs.push(keyOf(list, si, 0)); list = removeAt(clone(list), si, 0); steps.push([PUBLISHED + 1 + k, "edit", list]); }
-    await seed({ list, rev: PUBLISHED + 8, steps, challenge: dropRefs(CH, refs) });
+    for (let k = 0; k < OVER; k++) { const si = list.findIndex((s) => s.words.length >= 2); const last = list[si].words.length - 1; refs.push(keyOf(list, si, last)); list = removeAt(clone(list), si, last); steps.push([PUBLISHED + 1 + k, "edit", list]); }
+    await seed({ list, rev: PUBLISHED + OVER, steps, challenge: dropRefs(CH, refs) });
     const before = treeFiles(path.join(work, "site"));
     const r0 = run(work);
-    ok(r0.next === "fail" && r0.step === "build" && /run Publish by hand with allow_removals 8/.test(r0.out), "the scheduled run fails and says how to go on (" + r0.next + ")");
+    ok(r0.next === "fail" && r0.step === "build" && r0.out.includes("run Publish by hand with allow_removals " + OVER), "the scheduled run fails and says how to go on (" + r0.next + ")");
     ok(changed(before, treeFiles(path.join(work, "site"))).length === 0, "nothing written by the scheduled run");
     const r7 = run(work, { allow: "7" });
     ok(r7.next === "fail" && r7.step === "build" && /must match exactly/.test(r7.out), "by hand with a wrong count (7): refused, the count must match exactly");
     ok(changed(before, treeFiles(path.join(work, "site"))).length === 0, "nothing written by the wrong count");
-    const r = run(work, { allow: "8" });
-    ok(r.next === "pull request", "by hand with allow_removals 8: a pull request, past the ceiling (" + r.next + ")");
-    ok(r.summary && r.summary.words.after === WORDS.reduce((n, s) => n + s.words.length, 0) - 8, "the pull request removes exactly 8 words");
+    const r = run(work, { allow: String(OVER) });
+    ok(r.next === "pull request", "by hand with allow_removals " + OVER + ": a pull request, past the ceiling (" + r.next + ")");
+    ok(r.summary && r.summary.words.after === COUNT - OVER, "the pull request removes exactly " + OVER + " words");
   });
 
   await kase("an automatic publish never removes more than 7, whatever the plan says", async (work) => {
     // a plan that allows 8 automatically cannot happen (decide() refuses it); the build's own --max-removals 7 is checked
-    // directly, on the 103-word list where the 10% ceiling alone would allow 10
+    // directly, on a longer list, where the 10% ceiling alone would allow more
     const big = clone(WORDS); const bi = multi[0];
     for (let k = 0; k < 30; k++) { big[bi].words.push(big[bi].words[0]); big[bi].meanings.push(big[bi].meanings[0] + " " + k); big[bi].ayahs.push({ ...clone(big[bi].ayahs[0]), label: String(200 + k) }); }
     await seed({ list: big, rev: PUBLISHED + 1, steps: [[PUBLISHED + 1, "edit", big]] });
-    ok(run(work).next === "commit and deploy", "103 words published");
+    ok(run(work).next === "commit and deploy", "the longer list is published");
     let list = clone(big);
     for (let k = 0; k < 8; k++) list = removeAt(clone(list), bi, list[bi].words.length - 1);
     fs.writeFileSync(path.join(work, "data.json"), JSON.stringify(list));
@@ -182,13 +188,13 @@ try {
     ok(b.status !== 0 && /more than the ceiling of 7 for this publish/.test(b.out), "the build refuses 8 removals with --max-removals 7");
   });
 
-  await kase("8 words deleted in the admin, on 103 published words: a pull request only", async (work) => {
+  await kase("8 words deleted in the admin, with 30 words more published: a pull request only", async (work) => {
     // publish 30 more words first (an addition goes live by itself), so 8 is under the 10% guard
     const big = clone(WORDS); const bi = multi[0];
     for (let k = 0; k < 30; k++) { big[bi].words.push(big[bi].words[0]); big[bi].meanings.push(big[bi].meanings[0] + " " + k); big[bi].ayahs.push({ ...clone(big[bi].ayahs[0]), label: String(200 + k) }); }
     await seed({ list: big, rev: PUBLISHED + 1, steps: [[PUBLISHED + 1, "edit", big]] });
     const r0 = run(work);
-    ok(r0.next === "commit and deploy" && r0.summary.words.after === 103, "the 30 added words go live by themselves (" + r0.next + ")");
+    ok(r0.next === "commit and deploy" && r0.summary.words.after === COUNT + 30, "the 30 added words go live by themselves (" + r0.next + ")");
     let list = clone(big); const steps = [[PUBLISHED + 1, "edit", big]];
     for (let k = 0; k < 8; k++) { list = removeAt(clone(list), bi, list[bi].words.length - 1); steps.push([PUBLISHED + 2 + k, "edit", list]); }
     await seed({ list, rev: PUBLISHED + 9, steps });
