@@ -1,7 +1,8 @@
 "use strict";
 /*
  * word-places.test.js - the words, sources and places added in 2026-12 (data/new-words.json, shared/new-words.js):
- *   - added to the words as they were before, they give exactly public/words.json, and no old word, meaning or address changes;
+ *   - added to the words as they were before, with the approved meanings (data/approved-meanings.json), they give exactly
+ *     public/words.json: no old word, ayah or address changes, and no other meaning;
  *   - the app: a repeated word is one word; its chips switch the ayah in place, it is listed in each of its surahs, and one
  *     search result names all its places;
  *   - the admin (demo mode): the editor shows the source, the places and the video links, and a save keeps or changes them.
@@ -19,7 +20,7 @@ const { appReady } = require("../scripts/ci/settle.cjs");
 const ROOT = path.resolve(__dirname, ".."), PUBLIC = path.join(ROOT, "public");
 const read = (f) => fs.readFileSync(path.join(PUBLIC, f), "utf8");
 const WORDS = JSON.parse(read("words.json"));
-const FILE = require("../data/new-words.json");
+const FILE = require("../data/new-words.json"), APPROVED = require("../data/approved-meanings.json");
 const { addWords } = require("../shared/new-words.js");
 const BEFORE = "8f760b4"; // the last commit of words.json without them
 
@@ -45,21 +46,25 @@ test.before(async () => {
 });
 test.after(async () => { if (br) { await br.close(); server.close(); } });
 
-test("the owner's file added to the words before it gives words.json; nothing that was there changes", async () => {
+test("the owner's files added to the words before them give words.json; only the approved meanings change", async () => {
   const mod = await import(pathToFileURL(path.join(ROOT, "scripts", "publish-build.mjs")).href);
   const old = JSON.parse(execFileSync("git", ["show", BEFORE + ":public/words.json"], { cwd: ROOT, encoding: "utf8" }));
   assert.deepStrictEqual([FILE.new.length, FILE.existingSources.length], [206, 73]);
-  const next = mod.normaliseSurahs(addWords(old, FILE));
+  const next = mod.normaliseSurahs(addWords(old, FILE, APPROVED));
   assert.deepStrictEqual(next, WORDS);
   const a = mod.buildRecords(old), b = new Map(mod.buildRecords(WORDS).map((r) => [r.slug, r]));
+  const meanings = new Map(APPROVED.meanings.map((m) => [m.slug, m]));
+  assert.strictEqual(meanings.size, 69);
   // the app's id of a word is its position in its surah, in the order of the ayat; visitors' links hold it
   const id = (r) => a.filter((x) => x.no === r.no).sort((x, y) => x.ayah.segments[0].num - y.ayah.segments[0].num || x.idx - y.idx).indexOf(r);
   for (const r of a) {
     const n = b.get(r.slug);
     assert.ok(n, r.slug + " keeps its page");
-    assert.deepStrictEqual([n.word, n.meaning, n.no, n.idx, n.ayah.segments], [r.word, r.meaning, r.no, id(r), r.ayah.segments], r.slug);
+    const m = meanings.get(r.slug);
+    assert.deepStrictEqual([n.word, n.meaning, n.no, n.idx, n.ayah.segments], [r.word, m ? m.meaning : r.meaning, r.no, id(r), r.ayah.segments], r.slug);
+    if (m) assert.strictEqual(n.source, m.source, r.slug);
   }
-  assert.throws(() => addWords(next, FILE), "it cannot be added twice");
+  assert.throws(() => addWords(next, FILE, APPROVED), "it cannot be added twice");
 });
 
 test("the app: chips, the word in each of its surahs, one search result with every place", async (t) => {

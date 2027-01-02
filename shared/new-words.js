@@ -3,7 +3,10 @@
  * new-words.js - adds the 206 words of data/new-words.json (approved by the owner word by word) to a surah list, gives
  * every word its own source line, and lists the other places of a repeated word (ayahs[i].also).
  *
- *   addWords(surahs, file) -> a new surah list; throws when the data is not the one the file was made for.
+ *   addWords(surahs, file, approved) -> a new surah list; throws when the data is not the one the files were made for.
+ *
+ * approved (data/approved-meanings.json, approved by the owner): new meanings and sources of words the site already had,
+ * each tied to the meaning it replaces, and the supplements of words (ayahs[i].supplement).
  *
  * Quran text is never typed: a word is named by its position in its ayah, and its text is taken from data/quran.
  * New words go after the words a surah already has, so the slugs of those words do not change.
@@ -59,7 +62,23 @@ function place({ surah, ayah, words: [first, last] }) {
 
 const placeOf = (p) => ({ no: p.surah, ...place(p) });
 
-function addWords(surahs, file) {
+// The approved meanings, sources and supplements, put into a surah list whose slugs are given.
+function applyApproved(out, slugs, approved) {
+  const meaning = new Map(approved.meanings.map((m) => [m.slug, m])), extra = new Map(approved.supplements.map((x) => [x.slug, x]));
+  const missing = [...meaning.keys(), ...extra.keys()].filter((x) => !slugs.includes(x));
+  if (missing.length) throw new Error("words of the approved meanings are not there: " + missing.join(", "));
+  let k = 0;
+  for (const s of out) {
+    s.ayahs = s.ayahs.map((a, i) => {
+      const slug = slugs[k++], m = meaning.get(slug), x = extra.get(slug);
+      if (m && s.meanings[i] !== m.oldMeaning) throw new Error("the meaning of " + slug + " is not the one the approved meaning replaces");
+      if (m) s.meanings[i] = m.meaning;
+      return { ...a, ...(m && { source: m.source }), ...(x && { supplement: { header: x.header, text: x.text, badge: x.badge, ayahRef: x.ayahRef } }) };
+    });
+  }
+}
+
+function addWords(surahs, file, approved) {
   const out = surahs.map((s) => ({ ...s, words: s.words.slice(), meanings: s.meanings.slice(), ayahs: s.ayahs.slice() }));
   const number = (s) => quran.surahNumber(s.surah);
 
@@ -80,6 +99,7 @@ function addWords(surahs, file) {
       return { ...a, source: source.get(slug), ...(also && { also: also.map(placeOf) }) };
     });
   }
+  applyApproved(out, slugs, approved);
 
   for (const x of file.new) {
     let s = out.find((e) => number(e) === x.surah);

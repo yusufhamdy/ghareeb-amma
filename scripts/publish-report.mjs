@@ -28,6 +28,7 @@ const FIELDS = [
   ["source", (w) => w.source],
   ["other places", (w) => (w.ayah.also || []).map((p) => p.no + ":" + p.label).join(", ")],
   ["other places text", (w) => (w.ayah.also || []).map((p) => p.segments.map((g) => [g.before, g.hl, g.after].join("|")).join(" ")).join(" / ")],
+  ["supplement", (w) => (w.ayah.supplement ? ["header", "text", "badge", "ayahRef"].map((k) => w.ayah.supplement[k]).filter(Boolean).join(" / ") : "")],
   ["video links", (w) => ["reelIg", "reelTt", "reelYt"].map((k) => w.ayah[k]).filter(Boolean).join(", ")],
 ];
 

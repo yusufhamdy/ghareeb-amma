@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
- * add-words-firestore.mjs - writes the 206 new words and every word's own source (data/new-words.json, through
- * shared/new-words.js) into the production words document (Firestore public/data), once, at the launch of the redesign.
+ * add-words-firestore.mjs - writes the 206 new words and every word's own source (data/new-words.json), and the 69
+ * approved meanings and the supplement (data/approved-meanings.json), through shared/new-words.js, into the production words document (Firestore public/data), once, at the launch of the redesign.
  * The order of the launch steps is in the handbook (runbook 10.12): the site's new code must be live first, because the
  * code before it refuses the new fields.
  *
@@ -11,7 +11,9 @@
  *
  * It adds to the live document as it is now, so admin edits made meanwhile stay. It stops with no write when
  *   - a new word is already there, or a word that gets a source is gone or was renamed (shared/new-words.js);
- *   - the result does not have the published shape, or an existing word, meaning, ayah or address would change;
+ *   - an approved meaning's word does not have the meaning it replaces;
+ *   - the result does not have the published shape, or anything else of an existing word would change: its text, ayah,
+ *     address or video links, a meaning or a supplement that is not in the approved file;
  *   - the result is not public/words.json of this checkout, byte for byte (run it from the released commit).
  * The write is one transaction like an admin save: public/data with rev + 1, snapshots/{rev} and history/{rev} (and the
  * record of the version it replaces, when it has none), so it can be undone from the admin's version history.
@@ -28,7 +30,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { addWords } = require("../shared/new-words.js");
 const HistoryLogic = require("../public/admin/history-logic.js");
-const FILE = require("../data/new-words.json");
+const FILE = require("../data/new-words.json"), APPROVED = require("../data/approved-meanings.json");
 
 const argv = process.argv.slice(2);
 const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
@@ -37,16 +39,21 @@ const PROJECT = opt("--project") || "ghareebalquran-d9ae5", FROM_JSON = opt("--f
 
 // The next surahs, and what stops the write (empty: nothing does).
 export function plan(surahs, committed) {
-  const next = addWords(surahs, FILE), stop = [];
+  const next = addWords(surahs, FILE, APPROVED), stop = [];
   const before = wordIndex(normaliseSurahs(surahs)), after = wordIndex(normaliseSurahs(next));
+  const meanings = new Map(APPROVED.meanings.map((x) => [x.slug, x])), sources = new Map(FILE.existingSources.map((x) => [x.slug, x.source]));
+  const supplements = new Map(APPROVED.supplements.map(({ slug, header, text, badge, ayahRef }) => [slug, { header, text, badge, ayahRef }]));
   for (const [slug, w] of before) {
-    const n = after.get(slug);
-    const text = (x) => JSON.stringify([x.word, x.meaning, x.ayah.label, x.ayah.segments]);
-    if (!n || text(n) !== text(w)) stop.push("the word at " + slug + " would change");
+    const n = after.get(slug), m = meanings.get(slug), x = supplements.get(slug);
+    const kept = ({ word, ayah }) => JSON.stringify([word, ayah.label, ayah.segments, ayah.reelIg, ayah.reelTt, ayah.reelYt]);
+    if (!n || kept(n) !== kept(w)) { stop.push("the word at " + slug + " would change"); continue; }
+    if (n.meaning !== (m ? m.meaning : w.meaning) || (m && w.meaning !== m.oldMeaning)) stop.push("the meaning at " + slug + " would change to one that is not approved");
+    if (n.source !== (m ? m.source : sources.get(slug))) stop.push("the source at " + slug + " is not the approved one");
+    if (JSON.stringify(n.ayah.supplement) !== JSON.stringify(x || w.ayah.supplement)) stop.push("the supplement at " + slug + " is not the approved one");
   }
   if (after.size !== before.size + FILE.new.length) stop.push("words: " + before.size + " + " + FILE.new.length + " is not " + after.size);
   if (JSON.stringify(normaliseSurahs(next)) !== JSON.stringify(committed)) stop.push("the result is not this checkout's public/words.json");
-  return { next, stop, before: before.size, after: after.size };
+  return { next, stop, before: before.size, after: after.size, meanings: meanings.size, supplements: supplements.size };
 }
 
 async function connect() {
@@ -98,6 +105,7 @@ async function main() {
   }
   const committed = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "words.json"), "utf8")), p = plan(surahs, committed);
   console.log("public/data rev " + (doc.rev == null ? "?" : doc.rev) + ": " + p.before + " words in " + surahs.length + " surahs -> " + p.after + " words in " + p.next.length + " surahs");
+  console.log("approved changes: " + p.meanings + " meanings, " + p.supplements + " supplement (every other existing word keeps its meaning)");
   console.log("document size: " + Buffer.byteLength(JSON.stringify(surahs)) + " -> " + Buffer.byteLength(JSON.stringify(p.next)) + " bytes (Firestore's limit: 1048576)");
   p.stop.forEach((s) => console.log("STOP: " + s));
   if (p.stop.length) { console.log("add-words-firestore: nothing written."); return 1; }

@@ -82,6 +82,7 @@ jobs:
             public/qtext.js
             public/qcf.js
             public/word-view.js
+            public/admin/ayah-check.js
             public/headwords.json
             public/rev.json
             public/challenge.json

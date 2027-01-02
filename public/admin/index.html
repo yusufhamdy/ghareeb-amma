@@ -546,7 +546,14 @@ function alsoHtml(x,er){
 }
 const srcHtml=x=>`<label class="lb" for="e-src">مصدر المعنى (اختياري)</label><input class="in" id="e-src" data-f="e.source" value="${esc(x.source)}" placeholder="${esc((D.surahs[x.si]||{}).source||SRC)}">
 <div class="sm" style="margin:7px 4px 0">إذا تركته فارغًا يظهر مصدر السورة.</div>`;
-const optHtml=(x,er)=>`${alsoHtml(x,er)}<section class="sec"><h2>روابط الفيديو</h2>
+const SUP=[["header","العنوان"],["text","النص"],["badge","الدرجة والتخريج"],["ayahRef","الآية داخل النص (اختياري)"]];
+const SUP_ERR={header:"اكتب عنوان الملحق.",text:"اكتب النص. والآية التي بين ﴿ ﴾ يجب أن تكون الآية المكتوب رقمها كاملة.",badge:"اكتب الدرجة والتخريج.",ayahRef:"اكتب رقم سورة وآية من جزء عمّ، مثل 83:14."};
+const supForm=a=>Object.fromEntries(SUP.map(([k])=>[k,(a.supplement||{})[k]||""]));
+// as it is stored: no field for an empty ayah number, and nothing when every field is empty
+const supOf=x=>{const s=Object.fromEntries(SUP.map(([k])=>[k,x.sup[k].trim()]).filter(r=>r[1]));return Object.keys(s).length?s:undefined};
+const supHtml=(x,er)=>`<section class="sec"><h2>ملحق</h2><p class="sm" style="margin:0 0 10px">نص يظهر تحت المعنى والمصدر، مثل حديث (اختياري). لإزالته أفرغ خاناته كلها.</p>
+${SUP.map(([k,n])=>{const at=`id="e-sp-${k}" data-f="sp.${k}"${fe(er,"sp-"+k,"sp-"+k)}`;return`<label class="lb" for="e-sp-${k}">${n}</label>${k==="text"?`<textarea class="in" ${at}>${esc(x.sup[k])}</textarea>`:`<input class="in" ${at} value="${esc(x.sup[k])}"${k==="ayahRef"?' dir="ltr" placeholder="83:14"':""}>`}${fd(er,"sp-"+k,"sp-"+k)}`}).join("")}</section>`;
+const optHtml=(x,er)=>`${supHtml(x,er)}${alsoHtml(x,er)}<section class="sec"><h2>روابط الفيديو</h2>
 ${RL.map(r=>`<label class="lb" for="e-${r[1]}">${r[2]} لشرح هذه الكلمة (اختياري)</label><input class="in" id="e-${r[1]}" dir="ltr" data-f="e.${r[0]}" value="${esc(x[r[0]])}" placeholder="https://…"${fe(er,r[0],r[1])}>${fd(er,r[0],r[1])}`).join("")}</section>`;
 if(window.QCFDom)QCFDom.table().then(t=>{QT=t;pvPaint()});
 function wordHtml(){
@@ -565,8 +572,8 @@ ${x.segs.map((g,i)=>`<div class="sg"><label><span>رقم الآية</span><input
 `<button class="pill btn" data-a="saveW">${IC_CHECK}حفظ</button><button class="g pill" data-a="close">إلغاء</button>`);
 }
 /* a real conflict: nothing is saved until a value is chosen for each field; every other field keeps the merged value */
-const CF_LABEL={surah:"السورة",word:"الكلمة",meaning:"المعنى",label:"رقم الآية",segments:"نص الآية",source:"المصدر",also:"وردت أيضًا في",...Object.fromEntries(RL.map(r=>[r[0],r[2]]))};
-function cfValue(f,v){if(WordMerge.EXTRA.includes(f)&&v==null)return`<div class="v sm">لا يوجد</div>`;if(f==="also")return v.map(p=>`<div class="q ay v"><span class="sm">${esc(suraNameByNo(p.no))} ${esc(p.label)}</span> ${ayHtml(p.segments||[])}</div>`).join("");if(f==="segments")return`<div class="q ay v">${ayHtml(v||[])}</div>`;if(f==="word"||f==="surah")return`<div class="q v" style="font-size:22px">${esc(v)}</div>`;if(f==="label")return`<div class="v" dir="ltr" style="text-align:right">${esc(v)}</div>`;return`<div class="v">${esc(v)}</div>`}
+const CF_LABEL={surah:"السورة",word:"الكلمة",meaning:"المعنى",label:"رقم الآية",segments:"نص الآية",source:"المصدر",also:"وردت أيضًا في",supplement:"ملحق",...Object.fromEntries(RL.map(r=>[r[0],r[2]]))};
+function cfValue(f,v){if(WordMerge.EXTRA.includes(f)&&v==null)return`<div class="v sm">لا يوجد</div>`;if(f==="supplement")return`<div class="v">${SUP.map(([k])=>v[k]?`<div${k==="ayahRef"?' dir="ltr" style="text-align:right"':""}>${esc(v[k])}</div>`:"").join("")}</div>`;if(f==="also")return v.map(p=>`<div class="q ay v"><span class="sm">${esc(suraNameByNo(p.no))} ${esc(p.label)}</span> ${ayHtml(p.segments||[])}</div>`).join("");if(f==="segments")return`<div class="q ay v">${ayHtml(v||[])}</div>`;if(f==="word"||f==="surah")return`<div class="q v" style="font-size:22px">${esc(v)}</div>`;if(f==="label")return`<div class="v" dir="ltr" style="text-align:right">${esc(v)}</div>`;return`<div class="v">${esc(v)}</div>`}
 function conflictHtml(x){
  const er=x.conf.err||{};
  return winHtml("تعارض بين تعديلك والنسخة الأحدث",`<p class="sm" style="margin:8px 0;line-height:1.8">عُدِّلت هذه الكلمة في نافذة أو جهاز آخر بعد فتحها، واختلفت القيم في الحقول أدناه. لم يُحفظ شيء بعد. اختر قيمة لكل حقل ثم اضغط «حفظ». أما بقية الحقول فتبقى على النسخة الأحدث، مع تعديلاتك التي لا تعارض فيها.</p>
@@ -582,7 +589,7 @@ function openW(si,wi,btn){
  ED=wordForm(e,si,wi);openWin("word",wordHtml,btn);
 }
 function wordForm(e,si,wi){
- let x;const a1=wi<0?{}:e.ayahs[wi]||{},opt={source:a1.source||"",also:clone(a1.also||[]),...Object.fromEntries(RL.map(r=>[r[0],a1[r[0]]||""]))};
+ let x;const a1=wi<0?{}:e.ayahs[wi]||{},opt={source:a1.source||"",also:clone(a1.also||[]),sup:supForm(a1),...Object.fromEntries(RL.map(r=>[r[0],a1[r[0]]||""]))};
  if(wi<0)x={si,wi,w:"",m:"",label:"",af:"",ah:"",segs:[{num:"",before:"",hl:"",after:""}],err:{}};
  else{const a=e.ayahs[wi]||{label:"",segments:[]},s=clone(a.segments);x={si,wi,w:e.words[wi],m:meaning(e,wi),label:a.label,af:s.map(g=>g.before+g.hl+g.after).join(" "),ah:(s[0]||{}).hl||"",segs:s.length?s:[{num:"",before:"",hl:"",after:""}],err:{}};
   // what was stored when the editor opened: the base of the three-way merge at save, and the exact bytes of every
@@ -631,7 +638,7 @@ function wordErrors(x){const r={};if(!x.w.trim())r.w="اكتب الكلمة.";if
  x.also.forEach((p,i)=>{const k=p.no+"-"+p.label;if(at.has(k))r["al"+i]="هذا المكان مكرر.";else if(!p.segments.length)r["al"+i]="اكتب رقم آية موجودة في هذه السورة.";else if(!p.segments.every(g=>g.hl.trim()))r["al"+i]="اضغط على الكلمة داخل الآية لتحديدها.";at.add(k)});
  RL.forEach(l=>{const v=x[l[0]].trim();if(v&&!linkOk(v,l))r[l[0]]=l[2]+" غير صالح. يجب أن يبدأ بـ https:// وأن يكون من "+l[5]+"."});return r}
 // the optional fields as they are stored: an empty one is not there
-const optOf=x=>({source:x.source.trim()||undefined,also:x.also.length?x.also:undefined,...Object.fromEntries(RL.map(r=>[r[0],x[r[0]].trim()||undefined]))});
+const optOf=x=>({source:x.source.trim()||undefined,also:x.also.length?x.also:undefined,supplement:supOf(x),...Object.fromEntries(RL.map(r=>[r[0],x[r[0]].trim()||undefined]))});
 async function saveW(btn){
  const x=ED;if(!x||signedOut())return;
  x.err=wordErrors(x);if(Object.keys(x.err).length){x.conf=null;MD.err="";repaint(FIRSTERR);return}
@@ -646,6 +653,8 @@ async function saveW(btn){
   if(used.length&&(moved||renamed))return ask({title:"الكلمة «"+b.w+"» مستخدمة في التحدي",body:"تستخدمها: "+DAYS(used)+". بعد تغيير "+(moved?"سورتها":"نصها")+" لن تجدها هذه الأيام، ولن تظهر فيها على الموقع حتى تعدّلها من قسم «التحدي».",yes:"حفظ رغم ذلك",no:"رجوع",noIcon:IC_PEN,trig:btn,onYes:()=>{x.warned=true;saveW($('#md [data-a="saveW"]'))}})}
  const base=b&&!isNew?{surah:b.sName,word:b.w,meaning:b.m,label:ay0.label,segments:ay0.segments,...WordMerge.extra(ay0)}:null,mine={surah:tName,word:w,meaning:m,label,segments,...optOf(x)};
  for(const [i,p] of x.also.entries())if(AyahCheck.check(p.segments,p.no,ref).length){x.err={["al"+i]:"نص هذه الآية لا يطابق النص الرسمي. أزل المكان ثم أضفه من جديد."};MD.err="";return repaint(FIRSTERR)}
+ const sup=supOf(x),supBad=sup?AyahCheck.supplement(sup,ref):[];
+ if(supBad.length){x.err=Object.fromEntries(supBad.map(k=>["sp-"+k,SUP_ERR[k]]));MD.err="";return repaint(FIRSTERR)}
  let mergedIn=false;
  // the ayah text must match the official text before anything is written: the text being saved, after the merge
  const checkAyah=(segs,sName,sNo)=>{const ae=ayahErrors(segs,+sNo,sName,ref);if(Object.keys(ae).length){const er=errOf("ayah");er.ae=ae;er.mine=WordMerge.same(segs,mine.segments)&&sName===tName;throw er}};
@@ -823,6 +832,7 @@ document.addEventListener("input",e=>{
  const k=f.split("."),si0=ED.si;
  if(k[0]==="al"){const p=ED.also[+k[1]];if(k[2]==="no")p.no=+t.value;else p.label=t.value.trim();alFill(p);delete (ED.err||{})["al"+k[1]];const at=t.selectionStart;repaint(`[data-f="${f}"]`);const n=$(`[data-f="${f}"]`);if(n&&typeof at==="number")try{n.setSelectionRange(at,at)}catch(e){}return}
  if(k[0]==="e"){ED[k[1]]=k[1]==="si"?+t.value:t.value}
+ else if(k[0]==="sp")ED.sup[k[1]]=t.value;
  else if(k[0]==="g")ED.segs[+k[1]][k[2]]=t.value;
  // choosing the surah or the ayah number fills the ayah from the Mushaf fonts' table (it repaints the window)
  if(k[0]==="e"&&(k[1]==="label"||k[1]==="si")&&qFill(t,si0))return;

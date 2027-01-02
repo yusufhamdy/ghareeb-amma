@@ -9,8 +9,8 @@ const path = require("path");
 const WM = require(path.resolve(__dirname, "..", "public", "admin", "word-merge.js"));
 
 const seg = (t) => [{ num: 3, before: "a ", hl: t, after: "" }];
-const BASE = { surah: "S1", word: "w0", meaning: "m0", label: "3", segments: seg("t0"), source: "b0", also: [{ no: 80, label: "1", segments: seg("p0") }], reelIg: "i0", reelTt: "t0", reelYt: "y0" };
-const ALL = { surah: "S2", word: "w1", meaning: "m1", label: "4", segments: seg("t1"), source: "b1", also: [], reelIg: "i1", reelTt: "t1", reelYt: "y1" };
+const BASE = { surah: "S1", word: "w0", meaning: "m0", label: "3", segments: seg("t0"), source: "b0", also: [{ no: 80, label: "1", segments: seg("p0") }], supplement: { header: "h0", text: "x0", badge: "b0" }, reelIg: "i0", reelTt: "t0", reelYt: "y0" };
+const ALL = { surah: "S2", word: "w1", meaning: "m1", label: "4", segments: seg("t1"), source: "b1", also: [], supplement: { header: "h1", text: "x1", badge: "b1" }, reelIg: "i1", reelTt: "t1", reelYt: "y1" };
 const word = (over) => Object.assign({}, JSON.parse(JSON.stringify(BASE)), over);
 
 test("mine == base takes theirs, for every field", () => {
@@ -189,7 +189,7 @@ test("the admin page compares through canon or same, never through a bare JSON.s
 
 test("the optional fields of an ayah entry: read, written back, removed when empty, the rest untouched", () => {
   const a = { label: "3", segments: seg("t"), other: 1, source: "b", also: [{ no: 80 }] };
-  assert.deepStrictEqual(WM.extra(a), { source: "b", also: [{ no: 80 }], reelIg: undefined, reelTt: undefined, reelYt: undefined });
+  assert.deepStrictEqual(WM.extra(a), { source: "b", also: [{ no: 80 }], supplement: undefined, reelIg: undefined, reelTt: undefined, reelYt: undefined });
   assert.deepStrictEqual(WM.withExtra(a, Object.assign(WM.extra(a), { source: undefined, reelYt: "y" })), { label: "3", segments: seg("t"), other: 1, also: [{ no: 80 }], reelYt: "y" });
   assert.strictEqual(a.source, "b", "the argument is unchanged");
 });

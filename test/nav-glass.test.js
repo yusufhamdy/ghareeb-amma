@@ -37,18 +37,27 @@ const LOOK = () => {
     outline: nv.querySelectorAll(".nedge")[1].getBBox().height, room: nv.querySelector(".glv").clientHeight, hash: location.hash };
 };
 // what the lens shows, read from its canvas: how many pixels are painted, how many of them by colours that part (they are
-// neither the colour of a chosen tab nor a grey), and how large the picture is
+// neither the colour of a chosen tab nor a grey), and where those are: [left quarter, middle half, right quarter] of the
+// lens, and how many of them in the clear centre, away from every rim
 const LENS = () => {
   const c = document.querySelector("#nv .glo"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, [r, g, b] = getComputedStyle(document.querySelector("#nv .nink")).color.match(/[\d.]+/g).map(Number);
   const hue = (x, y, z) => Math.atan2(Math.sqrt(3) * (y - z), 2 * x - y - z), plain = hue(r, g, b);
+  const patch = document.querySelector("#nv .npatch"), k = c.width / c.clientWidth, left = +patch.getAttribute("x") * k, wide = patch.getAttribute("width") * k;
   let painted = 0, parted = 0;
+  const where = [0, 0, 0];
+  let centre = 0;
   for (let i = 0; i < d.length; i += 4) {
     if (d[i + 3] < 60) continue;
     painted++;
     const far = Math.abs(hue(d[i], d[i + 1], d[i + 2]) - plain);
-    if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 70 && Math.min(far, 2 * Math.PI - far) > 0.8) parted++;
+    if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 70 && Math.min(far, 2 * Math.PI - far) > 0.8) {
+      const x = ((i / 4) % c.width - left) / wide, y = Math.floor(i / 4 / c.width) / c.height;
+      parted++;
+      where[x < 0.25 ? 0 : x > 0.75 ? 2 : 1]++;
+      if (Math.abs(x - 0.5) < 0.2 && Math.abs(y - 0.5) < 0.2) centre++;
+    }
   }
-  return { painted, parted, cut: [...document.querySelectorAll("#nv .t")].map((t) => t.style.clipPath.startsWith("path")) };
+  return { painted, parted, where, centre, cut: [...document.querySelectorAll("#nv .t")].map((t) => t.style.clipPath.startsWith("path")) };
 };
 const TOUCH = ([type, k]) => {
   Element.prototype.setPointerCapture = () => {};
@@ -83,7 +92,7 @@ test("the bottom bar's lens", { timeout: 240000 }, async (t) => {
         for (const width of engine === "chromium" ? [360, 390, 834] : [390]) {
           const name = engine + " " + width, page = await open(browser, width);
           await page.waitForSelector("#nv[data-lq=ready]");
-          const rest = await page.evaluate(LOOK), none = { painted: 0, parted: 0, cut: [false, false, false, false] };
+          const rest = await page.evaluate(LOOK), none = { painted: 0, parted: 0, where: [0, 0, 0], centre: 0, cut: [false, false, false, false] };
           assert.deepStrictEqual(await page.evaluate(LENS), none, name + ": at rest the lens draws nothing and no tab is cut");
           assert.ok(rest.patch.h < rest.bar && rest.patch.top > 16, name + ": at rest the patch is inside the bar");
           await page.evaluate(TOUCH, ["pointerdown", 0]);
@@ -105,14 +114,22 @@ test("the bottom bar's lens", { timeout: 240000 }, async (t) => {
             return [[0, mid], [mid, c.width - mid]].map(([x, w]) => g.getImageData(x, 0, w, c.height).data.filter((v, i) => i % 4 === 3 && v > 200).length);
           });
           assert.ok(Math.min(...sides) > 80, name + ": between two tabs the lens shows a part of each (" + sides + ")");
-          const colours = [];
+          // the rim gathers what lies beside the lens: over one tab its left and right ends are plain, between two tabs both
+          // are coloured, each by its own tab. So the colours follow what is under the glass
+          const ends = {}, colours = [];
           for (const k of [0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2]) {
             await page.evaluate(TOUCH, ["pointermove", k]);
-            await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
-            colours.push((await page.evaluate(LENS)).parted);
+            await page.waitForFunction((x) => { const e = document.querySelector("#nv .npatch"); return Math.abs(+e.getAttribute("x") + e.getAttribute("width") / 2 - 16 - x) < 1; }, rest.fixed[4] + rest.fixed[6] / 2 - rest.fixed[0] + k * (rest.fixed[12] - rest.fixed[4]));
+            await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+            const look = await page.evaluate(LENS);
+            ends[k] = [look.where[0], look.where[2]];
+            colours.push(look.parted);
+            // the third tab has its own red mark, which the centre shows as it is
+            if (k <= 1.5) assert.ok(look.centre < 5, name + ", at " + k + ": the centre is clear (" + look.centre + ")");
           }
-          assert.ok(Math.max(...colours) > 100, name + ": colours part at the rim (" + colours + ")");
-          assert.ok(Math.max(...colours) > 1.5 * Math.min(...colours), name + ": they follow what is under the glass (" + colours + ")");
+          assert.ok(Math.max(...colours) > 100 && Math.min(...colours) > 50, name + ": colours part at the rim, wherever the lens is (" + colours + ")");
+          assert.ok(Math.min(...ends[1.5]) > 20, name + ": between two tabs both ends are coloured (" + ends[1.5] + ")");
+          for (const k of [1.1, 2]) assert.ok(ends[1.5][0] + ends[1.5][1] > 4 * (ends[k][0] + ends[k][1]), name + ": over one tab the ends are plain (" + ends[k] + " against " + ends[1.5] + ")");
           await page.evaluate(TOUCH, ["pointerup", 2]);
           await page.waitForFunction(() => location.hash === "#/challenge");
           await lifted(page, false);
@@ -131,7 +148,7 @@ test("the bottom bar's lens", { timeout: 240000 }, async (t) => {
           await page.setViewportSize({ width: 430, height: 844 });
           await page.evaluate(TOUCH, ["pointerup", 0]);
           await lifted(page, false);
-          assert.deepStrictEqual(await page.evaluate(LENS), { painted: 0, parted: 0, cut: [false, false, false, false] }, engine + ": turning the phone during a press leaves nothing behind");
+          assert.deepStrictEqual(await page.evaluate(LENS), { painted: 0, parted: 0, where: [0, 0, 0], centre: 0, cut: [false, false, false, false] }, engine + ": turning the phone during a press leaves nothing behind");
           await page.context().close();
         }
         for (const [name, set, motion] of [["calm motion", { cm: true }], ["reduced motion", {}, "reduce"]]) {

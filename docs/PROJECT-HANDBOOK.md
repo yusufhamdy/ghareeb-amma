@@ -347,8 +347,16 @@ Every path below is readable by admins only; the public site never reads Firesto
   - `also`: the other places of the same word, `[{no, label, segments}]` (`no` is the surah number). One word is one page and
     counts once; its page shows a chip for each place («وردت في»), and it is listed in every surah of `also` too, with a link
     that opens the page at that place (`#/word/<id>/<surah>-<ayah>` in the app, `/word/<slug>.html#<surah>-<ayah>`).
+  - `supplement` («ملحق»): a text below the meaning and its source, such as a hadith: `{header, text, badge, ayahRef}`. It shows
+    on the word page only (not in search, the quiz, the saved card or the share image). An ayah in `text` is written between
+    `﴿ ﴾`; it must be one whole ayah and `ayahRef` names it (`83:14`), because the page draws that ayah in the Mushaf's page
+    fonts in its place. The admin and the publish check both refuse anything else (`AyahCheck.supplement` in
+    `public/admin/ayah-check.js`). The English page shows it in Arabic under the label "Hadith"; an approved translation goes
+    into `SUPPLEMENTS` in `shared/english.js` and is then shown below it.
   - `reelIg`, `reelTt`, `reelYt`: links to a video about this word. The word page shows them like the links of its
     challenge day, and before them.
+  `data/approved-meanings.json` holds the 69 new meanings (with their sources) of words the site already had, and the first
+  supplement, as the owner approved them on 2026-12-28; its texts are copied, never edited.
   `data/new-words.json` and `shared/new-words.js` hold the 206 words, the sources and the places added in 2026-12. A correction to one of
   these words before the launch is made in the file (`words` are its positions in the ayah), then in `public/words.json`.
 - **`rev`:** every save of `public/data` raises `rev` by exactly 1, and writes `snapshots/{rev}` and `history/{rev}`
@@ -902,7 +910,11 @@ Instagram reel, TikTok video and YouTube Short on the owner's profiles, writes t
 2. In `MEANINGS` in `shared/english.js`, set that slug to `["<key>", "<the English meaning>"]`. The owner approves the text.
 3. Rebuild the pages, run `node --test test/english.test.js`, and open a pull request.
 
-### 10.12 Adding the words of 2026-12 to Firestore (owner, once, at the launch of the redesign)
+### 10.12 Adding the words and the approved meanings of 2026-12 to Firestore (owner, once, at the launch of the redesign)
+
+The script writes the 206 new words, every word's own source, the 69 approved meanings and the supplement
+(`data/new-words.json`, `data/approved-meanings.json`). An approved meaning replaces only the meaning it was approved
+against (`oldMeaning`). Any other change to an existing word stops it, with no write.
 
 The new code reads the old data, but the code before it refuses the new fields, so the code goes live first. Nobody edits
 in `/admin/` between steps 1 and 5.
@@ -911,7 +923,7 @@ in `/admin/` between steps 1 and 5.
    missing in Firestore as removals.
 2. Merge the redesign's pull request; Release deploys it with the new `words.json`.
 3. `node scripts/add-words-firestore.mjs --dry-run`: it backs up `public/data`, adds to the document as it is now, and must
-   end with "every check passed". Any `STOP` line: stop here, the live site is already right.
+   say "69 meanings, 1 supplement" and end with "every check passed". Any `STOP` line: stop here, the live site is already right.
 4. `node scripts/add-words-firestore.mjs --apply --confirm` writes it in one transaction with its history row.
 5. Turn Publish on again. Its next run finds no change in the words and only records the new revision.
 
@@ -965,6 +977,7 @@ Releases and major changes, newest last. Dates are merge dates on `main`.
 | 2026-11-12 | `618fc31` (#29) | **QCF V2:** every ayah is drawn with the glyphs of its printed Madinah Mushaf page (KFGQPC page fonts V2, pages 582-604, `public/fonts/qcf-v2/`), from the table `public/qcf-v2.json` and `public/qcf.js`; Hafs v22 stays the fallback; stored text unchanged | Owner decision: the ayat look exactly as printed in the Mushaf |
 | 2026-11-12 | (owner decision) | **QCF V2 font licence: the owner chose to proceed** with serving the page fonts on the live site and committing them to the public repository. The font files carry no licence text, and the Complex's official download could not be reached to compare them (`public/fonts/qcf-v2/SOURCE.md`) | The owner's decision, 2026-11-12, made with that known |
 | not merged | branch `redesign-2026` | New look on every public page (glass, colours, navigation, headwords in Mushaf glyphs), a drawing for 87 words, recitation with a choice of reciter. An English version under `/en/` (section 3.1a). A first visit opens in night, the turquoise palette and the clearest glass (it was day and medium glass); saved settings stay. Preview only until the challenge ends | Owner's redesign brief (SPEC approved 2026-12). `?days=open` on localhost or a preview channel shows the challenge with every day open; it does nothing on the live site |
+| not merged | branch `redesign-2026` (owner decision, 2026-12-28) | New meanings and sources for 69 of the 73 first words, exactly as the owner approved them (`data/approved-meanings.json`), and the optional supplement of a word («ملحق»), first used for `al-mutaffifin-14`. Written to Firestore at the launch (runbook 10.12) | Simpler, more exact wording, and the hadith that explains the word |
 
 Decisions not to do something:
 - **SEC-2 (import skips the ayah check): not fixed as a security issue.** The owner is the only editor and is

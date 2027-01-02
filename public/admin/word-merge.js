@@ -18,8 +18,9 @@
 })(typeof window !== "undefined" ? window : null, function () {
   "use strict";
 
-  // EXTRA: optional, kept inside the word's ayah entry: its own source, the other places where it occurs, its video links
-  var EXTRA = ["source", "also", "reelIg", "reelTt", "reelYt"];
+  // EXTRA: optional, kept inside the word's ayah entry: its own source, the other places where it occurs, its
+  // supplement ({ header, text, badge, ayahRef }), its video links
+  var EXTRA = ["source", "also", "supplement", "reelIg", "reelTt", "reelYt"];
   var FIELDS = ["surah", "word", "meaning", "label", "segments"].concat(EXTRA);
 
   // the EXTRA values of an ayah entry (undefined when it has none), and an entry with these values (none: no key)

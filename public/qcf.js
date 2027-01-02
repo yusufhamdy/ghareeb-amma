@@ -40,6 +40,9 @@
  *       has loaded every page font the ayah needs, the glyph layer holds the ayah's final space, invisible (never the
  *       Hafs rendering first); class "on" shows the glyphs, class "hafs" (a font failed or took over ~1 s) the Hafs
  *       rendering. data-qs: the surah, used to warm its other page fonts.
+ *   QCF.quote(table, text, ref, esc, QText)
+ *       A text that quotes one whole ayah (ref: "83:14") between ornate parentheses, as HTML: the ayah drawn like every
+ *       other (QCF.html), the rest as written. Without the table or the ref it is the escaped text.
  *   QCF.headword(table, special, surah, ayah, slug, text, esc)
  *       The headword alone, in the same page glyphs as its ayah: '<span class="qcf qh" ...>' with the same two layers and
  *       states as QCF.html; text is the official headword (QText.displayWord), used for copy, search and screen readers.
@@ -175,6 +178,12 @@
       '</span><span class="qcf-g" aria-hidden="true">' + glyphHtml(parts, esc) + "</span></span>";
   }
 
+  function quote(table, text, ref, esc, QText) {
+    var m = String(text).match(/^([^\ufd3f]*)\ufd3f[^\ufd3e]*\ufd3e([\s\S]*)$/), at = String(ref || "").split(":"), e = entries(table, at[0], at[1]);
+    if (!m || !e) return esc(text);
+    return esc(m[1]) + '<span class="q">' + html(table, at[0], { segments: [{ num: Number(at[1]), before: joined(e).s, hl: "", after: "" }] }, esc, QText) + "</span>" + esc(m[2]);
+  }
+
   var GAP = 0.24, ONE_LINE = 4.6, maskCount = 0;
   function chr(code) { return "&#x" + code + ";"; }
   function num(x) { return String(+x.toFixed(4)); }
@@ -258,5 +267,5 @@
     return lines;
   }
 
-  return { FILE: FILE, family: family, segment: segment, ayah: ayah, glyphHtml: glyphHtml, html: html, headword: headword, layout: layout };
+  return { FILE: FILE, family: family, segment: segment, ayah: ayah, glyphHtml: glyphHtml, html: html, quote: quote, headword: headword, layout: layout };
 });

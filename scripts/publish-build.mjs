@@ -77,6 +77,7 @@ const QText = require("../public/qtext.js");
 // An ayah that does not match the table is shown in Hafs v22 (QCF.html does that) and listed by qcfReport().
 const QCF = require("../public/qcf.js");
 const WordView = require("../public/word-view.js");
+const AyahCheck = require("../public/admin/ayah-check.js");
 const HEADWORDS = require("../public/headwords.json");
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -241,6 +242,17 @@ function renderAyah(surahNo, ayah) {
   // An ayah that does not match the table is the Hafs v22 rendering alone.
   return QCF.html(qcfTableData(), surahNo, { segments: segs }, esc, QText);
 }
+
+// What the word page shows of a word's supplement (WordView.word)
+function supplementOf(r) {
+  const s = r.ayah.supplement;
+  return s ? { header: s.header, html: QCF.quote(qcfTableData(), s.text, s.ayahRef, esc, QText), badge: s.badge, en: r.supplementEn } : null;
+}
+// The official text of an ayah in the page fonts' table, or null
+const tableAyah = (surah, num) => {
+  const words = qcfTableData().ayat[surah + ":" + num];
+  return words ? words.slice(0, -1).map((w) => w[2]).join(" ") : null;
+};
 
 // A headword in the page glyphs of its ayah (QCF.headword); o: { ayah, slug, dw }, glyphs: its key in headwords.json
 // when that is not the slug (another place of a repeated word).
@@ -625,6 +637,7 @@ export function renderWordPage(r, L = AR) {
     meaning: r.meaning,
     meaningAr: r.meaningAr,
     source: r.source,
+    supplement: supplementOf(r),
     links: v ? v.links.map(([key, url]) => ({ k: PLATFORM[key], url })) : [],
     places: r.places.map((p) => ({ ...p, surahAttr: 'href="' + L.base + '/surah/' + p.surahSlug + '.html"', ayah: renderAyah(p.no, p), ayat: WordView.ayatOf(p) })),
   });
@@ -723,7 +736,7 @@ export function englishRecords(records) {
   const around = (x) => x && { ...x, name: name(x.name) };
   return records.map((r) => {
     const t = english.meaningOf(r.slug, r.meaning);
-    return { ...r, surahShort: name(r.surahShort), meaning: t || r.meaning, rawMeaning: t || r.rawMeaning, meaningAr: !t, source: english.sourceOf(r.source), places: r.places.map((p) => ({ ...p, surah: name(p.surah) })),
+    return { ...r, surahShort: name(r.surahShort), meaning: t || r.meaning, rawMeaning: t || r.rawMeaning, meaningAr: !t, source: english.sourceOf(r.source), supplementEn: english.supplementOf(r.slug, r.ayah.supplement), places: r.places.map((p) => ({ ...p, surah: name(p.surah) })),
       wordPrev: near(r.wordPrev), wordNext: near(r.wordNext), surahPrev: around(r.surahPrev), surahNext: around(r.surahNext) };
   });
 }
@@ -739,7 +752,7 @@ function englishFiles(records, index, arabic) {
   files["en/index.html"] = english.appPage(index.replace(SURAH_LINKS, () => "<!-- surah-links:begin -->" + list + "<!-- surah-links:end -->"));
   files["en/manifest.json"] = english.manifest(fs.readFileSync(path.join(ROOT, "public", "manifest.json"), "utf8"));
   const translated = records.filter((r) => !r.meaningAr);
-  files["en/meanings.json"] = JSON.stringify({ meanings: Object.fromEntries(translated.map((r) => [r.slug, r.meaning])), sources: Object.fromEntries([...new Set(arabic.map((r) => r.source))].sort().map((x) => [x, english.sourceOf(x)])) }, null, 1) + "\n";
+  files["en/meanings.json"] = JSON.stringify({ meanings: Object.fromEntries(translated.map((r) => [r.slug, r.meaning])), sources: Object.fromEntries([...new Set(arabic.map((r) => r.source))].sort().map((x) => [x, english.sourceOf(x)])), supplements: Object.fromEntries(records.filter((r) => r.supplementEn).map((r) => [r.slug, r.supplementEn])) }, null, 1) + "\n";
   for (const r of records) files["en/word/" + r.slug + ".html"] = renderWordPage(r, EN);
   for (const x of surahList) files["en/surah/" + x.slug + ".html"] = renderSurahPage(x, EN);
   for (const e of ENGLISH_LEGAL) files["en/" + e.slug + "/index.html"] = renderLegalPage(e, EN);
@@ -854,8 +867,9 @@ export function publicChallenge(state) {
 export const SURAH_KEYS = ["surah", "words", "meanings", "ayahs", "source"];
 export const AYAH_KEYS = ["label", "segments"];
 // What an ayah entry may also carry for its word: its own source line (else the surah's), the other places where the word
-// occurs ({ no: surah, label, segments }), and its own video links (else those of its challenge day).
-export const WORD_KEYS = ["source", "also", "reelIg", "reelTt", "reelYt"];
+// occurs ({ no: surah, label, segments }), a supplement (a text below the meaning, such as a hadith), and its own video links (else those of its challenge day).
+export const WORD_KEYS = ["source", "also", "supplement", "reelIg", "reelTt", "reelYt"];
+export const SUPPLEMENT_KEYS = ["header", "text", "badge", "ayahRef"];
 export const PLACE_KEYS = ["no", "label", "segments"];
 export const SEGMENT_KEYS = ["num", "before", "hl", "after"];
 // Hard ceiling on the words one publish may remove, whatever --allow-removals says: 10% of the committed words.
@@ -914,6 +928,14 @@ export function validateShape(surahs) {
       p.push(...placeProblems(a, aw, AYAH_KEYS.concat(WORD_KEYS)));
       if ("source" in a && (typeof a.source !== "string" || !a.source.trim())) p.push(aw + ": source is not a non-empty string");
       for (const [k, hosts] of REEL_LINKS) if (k in a && !reelLinkOk(a[k], hosts)) p.push(aw + ": " + k + " is not a link of its platform");
+      if ("supplement" in a) {
+        const sw = aw + " supplement";
+        if (!isObj(a.supplement)) p.push(sw + ": not an object");
+        else {
+          for (const k of Object.keys(a.supplement)) if (!SUPPLEMENT_KEYS.includes(k)) p.push(sw + ": unknown key " + JSON.stringify(k));
+          for (const k of AyahCheck.supplement(a.supplement, tableAyah)) p.push(sw + ": " + k + (k === "ayahRef" ? " is not an ayah of the page fonts" : k === "text" ? " is empty, or quotes another ayah than ayahRef" : " is not a non-empty string"));
+        }
+      }
       if (!("also" in a)) return;
       if (!Array.isArray(a.also) || !a.also.length) return p.push(aw + ": also is not a non-empty list");
       const taken = new Set([no + "-" + a.label]);
@@ -939,6 +961,7 @@ export function normaliseSurahs(surahs) {
   const entry = (a) => {
     const out = { ...text(a), ...pick(a, WORD_KEYS) };
     if (a.also) out.also = a.also.map((x) => ({ no: x.no, ...text(x) }));
+    if (a.supplement) out.supplement = pick(a.supplement, SUPPLEMENT_KEYS);
     return out;
   };
   return surahs
@@ -1158,7 +1181,7 @@ export function makeShareImages(site, ids) {
 // (UTC). So the dates don't move on a rebuild or a deploy, only when a page changes.
 // The hash covers only the page's own content, the data it shows, never its HTML: a template change (scripts, CSS,
 // head tags, ?v= strings, the footer year) moves no date. Word page: headword, ayah, meaning, source, surah and ayah
-// label, and its video link when it has one. Surah page: its name and its words (headword and ayah label). Legal
+// label, its supplement and its video link when it has one. Surah page: its name and its words (headword and ayah label). Legal
 // page: its title and paragraphs. Home: words.json and the home's own text in index.html (its <title> and meta
 // description), not the page's code.
 export const DATES_FILE = ".sitemap-dates.json";
@@ -1166,7 +1189,7 @@ export function pageContents(surahs, records, surahList, homeHtml, legal = LEGAL
   const head = String(homeHtml || "");
   const tag = (re) => (head.match(re) || [])[1] || "";
   const c = { "/": [JSON.stringify(surahs), tag(/<title>([^<]*)<\/title>/), tag(/<meta name="description" content="([^"]*)">/)] };
-  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, { label: r.ayah.label, segments: r.ayah.segments }, r.meaning, r.source || "", r.surahShort, r.label].concat(r.video && r.video.id ? [r.video.url] : [], r.places.length > 1 ? [r.places.map((p) => p.key)] : []);
+  for (const r of records) c["/word/" + r.slug + ".html"] = [r.dw, { label: r.ayah.label, segments: r.ayah.segments }, r.meaning, r.source || "", r.surahShort, r.label].concat(r.video && r.video.id ? [r.video.url] : [], r.places.length > 1 ? [r.places.map((p) => p.key)] : [], r.ayah.supplement ? [SUPPLEMENT_KEYS.map((k) => r.ayah.supplement[k] || "")] : []);
   for (const x of surahList) c["/surah/" + x.slug + ".html"] = [x.name, x.words.map((w) => [w.dw, w.label])];
   for (const e of legal) c["/" + e.slug + "/"] = [e.title, e.paras].concat(e.books ? [e.books] : []);
   return c;

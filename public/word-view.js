@@ -5,7 +5,9 @@
  *
  *   WordView.word(o)      the word page above the prev/next row. o: { no, slug, surah, label, surahAttr, title (the
  *                         headword's HTML), ayah (the ayah's HTML), ayat (ayah numbers), meaning, meaningAr (an
- *                         English page showing the Arabic meaning), source, links }
+ *                         English page showing the Arabic meaning), source, links, supplement }
+ *   supplement            null or { header, html (its text, the ayah in it drawn: QCF.quote), badge, en }: a text below
+ *                         the meaning, such as a hadith; Arabic on the English page too, en: its approved translation
  *   WordView.playIds()    "087005" or "081015,081016": the recitation files of a word's ayat (player.js)
  *   WordView.play()       a play button; WordView.reciter() the chip that opens the reciter picker
  *   WordView.related()    the other words of the surah; WordView.tabs() and nav(): the four tabs
@@ -271,7 +273,7 @@
     yt: svg(20, 1.7, '<rect x="2.500" y="5.500" width="19" height="13" rx="4"/><path d="M10 9.500l5 2.500-5 2.500z" fill="currentColor"/>', ' class="im i-pf"')
   };
   var T = lang === "en" ? {
-    AYAH: "Ayah ", DOT: " \u00b7 ", SURAH: "Surah ", MEANING: "Meaning", LISTEN: "Listen to the ayah", RECITER: "Reciter",
+    AYAH: "Ayah ", DOT: " \u00b7 ", SURAH: "Surah ", MEANING: "Meaning", HADITH: "Hadith", LISTEN: "Listen to the ayah", RECITER: "Reciter",
     WATCH: "Watch the explanation", WATCH_CARD: "Watch the video to understand the meaning", REPLAY: "Play the drawing again", OTHERS: "Other words from this surah", ALL: "All words of the surah", ALSO: "Appears in", NAV: "Main navigation",
     ig: "Instagram", tt: "TikTok", yt: "YouTube", FIRST: ["Siddiq Al-Minshawi", "Al-Minshawi"], TABS: ["Home", "Surahs", "Challenge", "Quiz"], HOME: "/en/"
   } : {
@@ -328,7 +330,12 @@
       "</a><b>" + T.WATCH_CARD + '</b><div class="vbs" data-n="' + links.length + '">' + links.map(function (l) { return link(l, "vb", true); }).join("") + "</div></div>";
   }
   function meaningText(o) {
-    return '<div class="mlb">' + T.MEANING + '</div><div class="mn"' + (o.meaningAr ? ' lang="ar"' : "") + '>' + esc(o.meaning) + "</div>" + (o.source ? '<div class="msr">' + esc(o.source) + "</div>" : "") + also(o.places);
+    return '<div class="mlb">' + T.MEANING + '</div><div class="mn"' + (o.meaningAr ? ' lang="ar"' : "") + '>' + esc(o.meaning) + "</div>" + (o.source ? '<div class="msr">' + esc(o.source) + "</div>" : "") + supplement(o.supplement) + also(o.places);
+  }
+  function supplement(s) {
+    if (!s) return "";
+    return '<div class="sup">' + (T.HADITH ? '<div class="mlb">' + T.HADITH + "</div>" : "") + '<div lang="ar" dir="rtl"><p class="sph">' + esc(s.header) + '</p><p class="spt">' + s.html + '</p><p class="spb">' + esc(s.badge) + "</p></div>" +
+      (s.en ? '<p class="spt">' + esc(s.en) + "</p>" : "") + "</div>";
   }
   // the places of a repeated word: each one shows its ayah in the page
   function also(list) {
